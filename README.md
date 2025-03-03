@@ -1,9 +1,13 @@
-# :exclamation: READ FIRST :exclamation:
-Before committing anything, set up [gitignore](.gitignore) and [gitattributes](.gitattributes) correctly for your project and your programming environment. When gitignore and git LFS are configured, remove this section from the readme.
-
-# ENTER YOUR GAME TITLE HERE
+# Loot & Leave
 # :video_game: Game Programming Lab 2025 - Town - Team 1
 
-ENTER DESCRIPTION HERE
+Loot & Leave is a 2v2 cooperative multiplayer game that combines time trial challenges with
+puzzle-solving mechanics. Set in a bustling harbor village on a hidden 16th-century island in
+the Gulf of Thailand, each player takes control of a character navigating a vibrant 2.5D map.
+Working as part of a pirate crew, teams compete to complete a series of orders by gathering scat-
+tered resources, crafting necessary items, and delivering them to their respective ships. Strategic
+gameplay elements allow teams to create shortcuts for quicker resource transport or sabotage
+areas to slow down their opponents. The first team to finish their list of orders wins, making
+every decision crucial in this dynamic race against time.
 
 Members: Jens Brunner, Alexander Frey, Gilles Vogt, Tobias Boschung, Mario San-Bento Furtado, and Soroush Jahanzad
