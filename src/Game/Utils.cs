@@ -1,0 +1,39 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace GameLab
+{
+    public class Utils
+    {
+        public static Texture2D CreateCircleTexture(
+            GraphicsDevice graphics, 
+            int radius
+        )
+        {
+            Texture2D texture = new Texture2D(graphics, radius * 2, radius * 2);
+
+            Color[] data = new Color[(radius * 2) * (radius * 2)];
+
+            for (int i = 0; i < data.Length; i++)
+            {
+                data[i] = Color.Transparent;
+            }
+
+            for (int i = 0; i < radius * 2; i++)
+            {
+                for (int j = 0; j < radius * 2; j++)
+                {
+                    if (Math.Sqrt(Math.Pow(i - radius, 2) + Math.Pow(j - radius, 2)) < radius)
+                    {
+                        data[i * radius * 2 + j] = Color.Red;
+                    }
+                }
+            }
+
+            texture.SetData(data);
+
+            return texture;
+        }
+    }
+}
