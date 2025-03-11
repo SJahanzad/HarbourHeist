@@ -1,0 +1,65 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace GameLab
+{
+    public class SpriteBatchWrapper
+    {
+        private GameLabGame _game;
+        private SpriteBatch _spriteBatch;
+        public GraphicsDevice GraphicsDevice { get; }
+        public bool Isometric { get; }
+        public SpriteBatchWrapper(GameLabGame game, GraphicsDevice graphicsDevice, bool isometric = false)
+        {
+            _game = game;
+            _spriteBatch = new SpriteBatch(graphicsDevice);
+            GraphicsDevice = graphicsDevice;
+            Isometric = isometric;
+        }
+
+        public void Draw(Texture2D texture, Vector2 position, Color color)
+        {
+            _spriteBatch.Draw(texture, position, color);
+        }
+
+        public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color)
+        {
+            _spriteBatch.Draw(texture, destinationRectangle, color);
+        }
+
+        public Vector2 ToIsometric(Vector2 position)
+        {
+            return position;
+        }
+        
+
+        public void Begin()
+        {
+            if (Isometric)
+            {
+                float skewFactor = 0.5f;
+                float scale = 0.5f;
+                Matrix isometricMatrix = (
+                    Matrix.CreateRotationZ(MathHelper.ToRadians(45)) *
+                    Matrix.CreateScale(scale, skewFactor * scale, 1)
+                    + Matrix.CreateTranslation(new Vector3(GraphicsDevice.Viewport.Width / 3, 0, 0))
+                );
+
+                _spriteBatch.Begin(
+                    transformMatrix: isometricMatrix,
+                    sortMode: SpriteSortMode.BackToFront,
+                    blendState: BlendState.AlphaBlend
+                );
+            }
+            else
+            {
+                _spriteBatch.Begin(sortMode: SpriteSortMode.BackToFront, blendState: BlendState.AlphaBlend);
+            }
+        }
+
+        public void End()
+        {
+            _spriteBatch.End();
+        }
+    }
+}

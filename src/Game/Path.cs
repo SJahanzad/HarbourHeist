@@ -22,7 +22,7 @@ namespace GameLab
             );
         }
 
-        public override void Draw(GameLabGame game, SpriteBatch spriteBatch)
+        public override void Draw(GameLabGame game, SpriteBatchWrapper spriteBatch)
         {
             Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
             spriteBatch.Draw(_texture, position, Color.White);

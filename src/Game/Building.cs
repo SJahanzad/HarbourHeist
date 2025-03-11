@@ -20,7 +20,7 @@ namespace GameLab
         protected Texture2D _texture;
 
         abstract public void LoadContent(GameLabGame game);
-        abstract public void Draw(GameLabGame game, SpriteBatch spriteBatch);
+        abstract public void Draw(GameLabGame game, SpriteBatchWrapper spriteBatch);
         abstract public void Update(GameTime gameTime, GameLabGame game);
 
         public Building(int squareX, int squareY, int width, int height)

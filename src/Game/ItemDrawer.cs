@@ -38,7 +38,7 @@ namespace GameLab
         /**
          * Draw an item
          */
-        public static void Draw(SpriteBatch spriteBatch, Item item, Vector2 position)
+        public static void Draw(SpriteBatchWrapper spriteBatch, Item item, Vector2 position)
         {
             spriteBatch.Draw(_textures[item], position, Color.White);
         }

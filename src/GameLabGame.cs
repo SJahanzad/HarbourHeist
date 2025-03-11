@@ -9,11 +9,15 @@ namespace GameLab
     public class GameLabGame : Game
     {
         private GraphicsDeviceManager _graphics;
-        private SpriteBatch _spriteBatch;
+        private SpriteBatchWrapper _spriteBatch;
         private Texture2D _texture;
 
         public Building[,] Map { get; set; }
-        public readonly int SquareSize = 200;
+        
+        public static readonly float GlobalScale = 0.75f;
+        public readonly int SquareSize = (int)(200 * GlobalScale);
+        public readonly int MapWidth = 6;
+        public readonly int MapHeight = 5;
 
         Player _player;
 
@@ -28,8 +32,8 @@ namespace GameLab
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
-            _graphics.PreferredBackBufferWidth = 1200;
-            _graphics.PreferredBackBufferHeight = 1000;
+            _graphics.PreferredBackBufferWidth = MapWidth * SquareSize;
+            _graphics.PreferredBackBufferHeight = MapHeight * SquareSize;
             _graphics.ApplyChanges();
 
             Team team = new Team(0);
@@ -78,7 +82,7 @@ namespace GameLab
 
         protected override void LoadContent()
         {
-            _spriteBatch = new SpriteBatch(GraphicsDevice);
+            _spriteBatch = new SpriteBatchWrapper(this, GraphicsDevice);
 
             _texture = new Texture2D(_spriteBatch.GraphicsDevice, 1, 1);
             _texture.SetData(new[] { Color.Black });
@@ -107,7 +111,7 @@ namespace GameLab
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.White);
+            GraphicsDevice.Clear(Color.SkyBlue);
 
             _spriteBatch.Begin();
 

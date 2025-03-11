@@ -12,7 +12,7 @@ namespace GameLab
         // Player's texture
         private Texture2D _texture;
         // Hitbox radius
-        private float _radius = 50;
+        private float _radius = (int)(50 * GameLabGame.GlobalScale);
 
         // Player's index (used for gamepad input)
         private PlayerIndex _playerIndex;
@@ -32,7 +32,7 @@ namespace GameLab
          */
         public Player(PlayerIndex playerIndex, Team team)
         {
-            Location = new Vector2(50, 50);
+            Location = new Vector2(_radius, _radius);
             _playerIndex = playerIndex;
 
             Team = team;
@@ -51,7 +51,7 @@ namespace GameLab
         public void Initialize(GraphicsDevice graphics)
         {
             // TODO: Load texture in a LoadContent function
-            _texture = Utils.CreateCircleTexture(graphics, 50, Color.Red);
+            _texture = Utils.CreateCircleTexture(graphics, (int)_radius, Color.Red);
             _playerInput = new KeyboardInputWrapper();
         }
 
@@ -70,7 +70,7 @@ namespace GameLab
          * Draw the player.
          * Needs to be called in the GameLabGame.Draw method.
          */
-        public void Draw(SpriteBatch spriteBatch)
+        public void Draw(SpriteBatchWrapper spriteBatch)
         {
             spriteBatch.Draw(
                 _texture, 
@@ -85,14 +85,14 @@ namespace GameLab
         /** 
          * Draw the player's inventory.
          */
-        public void DrawInventory(SpriteBatch spriteBatch, Vector2 location)
+        public void DrawInventory(SpriteBatchWrapper spriteBatch, Vector2 location)
         {
             for (int i = 0; i < Inventory.Length; i++)
             {
                 ItemDrawer.Draw(
                     spriteBatch, 
                     Inventory[i], 
-                    location +new Vector2(50 * i, 0)
+                    location +new Vector2(_radius * i, 0)
                 );
             }
         }
