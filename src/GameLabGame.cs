@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
+using System.Diagnostics;
 
 namespace GameLab
 {
@@ -11,7 +12,7 @@ namespace GameLab
         private SpriteBatch _spriteBatch;
         private Texture2D _texture;
 
-        public bool[,] Solid { get; set; }
+        public Building[,] Map { get; set; }
         public readonly int SquareSize = 200;
 
         Player _player;
@@ -37,10 +38,10 @@ namespace GameLab
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
 
-            int _numSquaresX = (int) (_width - SquareSize) / SquareSize;
-            int _numSquaresY = (int) _height / SquareSize;
+            int _numSquaresX = (int)(_width - SquareSize) / SquareSize;
+            int _numSquaresY = (int)_height / SquareSize;
 
-            Solid = new bool[_numSquaresY, _numSquaresX];
+            Map = new Building[_numSquaresY, _numSquaresX];
 
             Random random = new Random();
 
@@ -48,7 +49,24 @@ namespace GameLab
             {
                 for (int j = 0; j < _numSquaresX; j++)
                 {
-                    Solid[i, j] = !(i == 0 && j == 0) && random.Next(0, 5) == 1;
+                    if (!(i == 0 && j == 0) && random.Next(0, 5) == 1)
+                    {
+                        Map[i, j] = new ItemSourceBuilding(
+                            new Vector2(j, i),
+                            1, 
+                            1,
+                            Item.Wood
+                        );
+                            
+                    }
+                    else
+                    {
+                        Map[i, j] = new Path(
+                            new Vector2(j, i),
+                            1,
+                            1
+                        );
+                    }
                 }
             }
             _player.Initialize(_graphics.GraphicsDevice);
@@ -64,6 +82,15 @@ namespace GameLab
             _texture.SetData(new[] { Color.Black });
 
             ItemDrawer.Initialize(this);
+
+            for (int i = 0; i < Map.GetLength(0); i++)
+            {
+                for (int j = 0; j < Map.GetLength(1); j++)
+                {
+                    Debug.Assert(Map[i, j] != null);
+                    Map[i, j].LoadContent(this);
+                }
+            }
         }
 
         protected override void Update(GameTime gameTime)
@@ -82,20 +109,17 @@ namespace GameLab
 
             _spriteBatch.Begin();
 
-            for (int i = 0; i < Solid.GetLength(0); i++)
+            for (int i = 0; i < Map.GetLength(0); i++)
             {
-                for (int j = 0; j < Solid.GetLength(1); j++)
+                for (int j = 0; j < Map.GetLength(1); j++)
                 {
-                    if (Solid[i, j])
-                    {
-                        _spriteBatch.Draw(_texture, new Rectangle(j * SquareSize, i * SquareSize, SquareSize, SquareSize), Color.White);
-                    }
+                    Map[i, j].Draw(this, _spriteBatch);
                 }
             }
 
             // Draw player inventory
             _player.DrawInventory(
-                _spriteBatch, 
+                _spriteBatch,
                 new Vector2(
                     _graphics.GraphicsDevice.Viewport.Width - SquareSize,
                     100

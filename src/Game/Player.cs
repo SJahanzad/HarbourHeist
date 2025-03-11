@@ -50,6 +50,7 @@ namespace GameLab
          */
         public void Initialize(GraphicsDevice graphics)
         {
+            // TODO: Load texture in a LoadContent function
             _texture = Utils.CreateCircleTexture(graphics, 50, Color.Red);
             _gamePad = new GamePadWrapper(_playerIndex);
         }
@@ -127,29 +128,26 @@ namespace GameLab
          */
         private Vector2 ClipDelta(GameLabGame game, Vector2 location, Vector2 delta)
         {
-            int _squareSize = game.SquareSize;
-            bool[,] _solid = game.Solid;
-
-            int squareX = (int)(location.X / _squareSize);
-            int squareY = (int)(location.Y / _squareSize);
+            int squareX = (int)(location.X / game.SquareSize);
+            int squareY = (int)(location.Y / game.SquareSize);
 
             // Check collisions with edges
-            if (squareX + 1 >= _solid.GetLength(1) || _solid[squareY, squareX + 1])
+            if (squareX + 1 >= game.Map.GetLength(1) || game.Map[squareY, squareX + 1].Solid)
             {
-                delta.X = Math.Min(delta.X, _squareSize - (location.X % _squareSize) - _radius);
+                delta.X = Math.Min(delta.X, game.SquareSize - (location.X % game.SquareSize) - _radius);
             }
-            if (squareX - 1 < 0 || _solid[squareY, squareX - 1])
+            if (squareX - 1 < 0 || game.Map[squareY, squareX - 1].Solid)
             {
-                delta.X = Math.Max(delta.X, -(location.X % _squareSize) + _radius);
+                delta.X = Math.Max(delta.X, -(location.X % game.SquareSize) + _radius);
             }
 
-            if (squareY + 1 >= _solid.GetLength(0) || _solid[squareY + 1, squareX])
+            if (squareY + 1 >= game.Map.GetLength(0) || game.Map[squareY + 1, squareX].Solid)
             {
-                delta.Y = Math.Min(delta.Y, _squareSize - (location.Y % _squareSize) - _radius);
+                delta.Y = Math.Min(delta.Y, game.SquareSize - (location.Y % game.SquareSize) - _radius);
             }
-            if (squareY - 1 < 0 || _solid[squareY - 1, squareX])
+            if (squareY - 1 < 0 || game.Map[squareY - 1, squareX].Solid)
             {
-                delta.Y = Math.Max(delta.Y, -(location.Y % _squareSize) + _radius);
+                delta.Y = Math.Max(delta.Y, -(location.Y % game.SquareSize) + _radius);
             }
 
             // Check collisions with corners
@@ -159,16 +157,16 @@ namespace GameLab
                 {
                     // Check whether neighbour in direction deltaX, deltaY is solid
                     if (
-                            squareX + deltaX >= _solid.GetLength(1) ||
+                            squareX + deltaX >= game.Map.GetLength(1) ||
                             squareX + deltaX < 0 ||
-                            squareY + deltaY >= _solid.GetLength(0) ||
+                            squareY + deltaY >= game.Map.GetLength(0) ||
                             squareY + deltaY < 0 ||
-                            _solid[squareY + deltaY, squareX + deltaX]
+                            game.Map[squareY + deltaY, squareX + deltaX].Solid
                        )
                     {
                         Vector2 corner = new Vector2(
-                            (squareX + Math.Max(0, deltaX)) * _squareSize,
-                            (squareY + Math.Max(0, deltaY)) * _squareSize
+                            (squareX + Math.Max(0, deltaX)) * game.SquareSize,
+                            (squareY + Math.Max(0, deltaY)) * game.SquareSize
                         );
 
 

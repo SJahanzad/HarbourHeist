@@ -39,5 +39,21 @@ namespace GameLab
 
             return texture;
         }
+
+        /**
+         * Create the texture of a rectangle
+         */
+        public static Texture2D CreateRectangleTexture(
+            GraphicsDevice graphics,
+            int width,
+            int height,
+            Color color
+        )
+        {
+            Texture2D texture = new Texture2D(graphics, 1, 1);
+            texture.SetData(new[] { color });
+
+            return texture;
+        }
     }
 }
