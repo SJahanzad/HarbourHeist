@@ -6,31 +6,78 @@ namespace GameLab
 {
     public class Player
     {
+        // Player's current velocity
         private float _velocity = 400;
-        private Texture2D _texture;
-        private float _radius = 50;
-        private PlayerIndex _playerIndex;
 
+        // Player's texture
+        private Texture2D _texture;
+        // Hitbox radius
+        private float _radius = 50;
+
+        // Player's index (used for gamepad input)
+        private PlayerIndex _playerIndex;
         private GamePadWrapper _gamePad;
 
+        // Current location of the player
         public Vector2 Location { get; set; }
 
-        public Player(PlayerIndex playerIndex)
+        // Team the player is a member of
+        public Team Team { get; }
+
+        /**
+         * Create a new player
+         */
+        public Player(PlayerIndex playerIndex, Team team)
         {
             Location = new Vector2(50, 50);
             _playerIndex = playerIndex;
+
+            Team = team;
+            team.AddPlayer(this);
         }
 
+        /**
+         * Initialize the player.
+         * Needs to be called in the GameLabGame.Initialize method.
+         */
         public void Initialize(GraphicsDevice graphics)
         {
             _texture = Utils.CreateCircleTexture(graphics, 50);
             _gamePad = new GamePadWrapper(_playerIndex);
         }
 
-        public void Update(GameTime gameTime, GameLabGame game)
+        /**
+         * Update the player.
+         * Needs to be called in the GameLabGame.Update method.
+         */
+        public void Update(GameLabGame game, GameTime gameTime)
         {
             _gamePad.Update();
 
+            this.UpdateLocation(game, gameTime);
+        }
+
+        /**
+         * Draw the player.
+         * Needs to be called in the GameLabGame.Draw method.
+         */
+        public void Draw(SpriteBatch spriteBatch)
+        {
+            spriteBatch.Draw(
+                _texture, 
+                new Vector2(
+                    Location.X - _radius, 
+                    Location.Y - _radius
+                ), 
+                Color.White
+            );
+        }
+
+        /**
+         * Move the player based on the gamepad input.
+         */
+        private void UpdateLocation(GameLabGame game, GameTime gameTime)
+        {
             Vector2 delta = _gamePad.MovementDirection;
             
             // Normalize delta
@@ -38,7 +85,6 @@ namespace GameLab
             {
                 delta.Normalize();
             }
-
             
             // Scale delta by velocity
             delta *= _velocity * (float) gameTime.ElapsedGameTime.TotalSeconds;
@@ -53,18 +99,9 @@ namespace GameLab
             Location += delta;
         }
 
-        public void Draw(SpriteBatch spriteBatch)
-        {
-            spriteBatch.Draw(
-                _texture, 
-                new Vector2(
-                    Location.X - _radius, 
-                    Location.Y - _radius
-                ), 
-                Color.White
-            );
-        }
-
+        /**
+         * Clip player movement to prevent the player from moving through walls.
+         */
         private Vector2 ClipDelta(GameLabGame game, Vector2 location, Vector2 delta)
         {
             int _squareSize = game.SquareSize;

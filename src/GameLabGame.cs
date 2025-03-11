@@ -31,7 +31,8 @@ namespace GameLab
             _graphics.PreferredBackBufferHeight = 1000;
             _graphics.ApplyChanges();
 
-            _player = new Player(PlayerIndex.One);
+            Team team = new Team(0);
+            _player = new Player(PlayerIndex.One, team);
 
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
@@ -68,7 +69,7 @@ namespace GameLab
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
 
-            _player.Update(gameTime, this);
+            _player.Update(this, gameTime);
 
             base.Update(gameTime);
         }

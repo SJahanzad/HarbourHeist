@@ -1,0 +1,41 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+
+namespace GameLab
+{
+    /**
+     * Represents a team in the game.
+     */
+    public class Team
+    {
+        // Identifier of the team
+        public int TeamNumber { get; }
+
+        // Players in the team
+        public List<Player> Players { get; }
+
+        /**
+         * Constructor for the Team class.
+         * @param teamNumber The identifier of the team.
+         */
+        public Team(int teamNumber)
+        {
+            // Ensure that the team number is either 0 or 1
+            Debug.Assert(teamNumber == 0 || teamNumber == 1);
+            TeamNumber = teamNumber;
+
+            // Intialise player list
+            Players = new List<Player>();
+        }
+
+        /**
+         * Adds a player to the team.
+         * @param player The player to add to the team.
+         */
+        public void AddPlayer(Player player)
+        {
+            // Add the player to the team
+            Players.Add(player);
+        }
+    }
+}
