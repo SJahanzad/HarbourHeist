@@ -20,7 +20,7 @@ namespace GameLab
         // Queue of items ready for pickup 
         private Queue<Team> readyItems;
 
-        protected CraftingBuilding(Vector2 squareCoords, int width, int height) : base(squareCoords, width, height)
+        protected CraftingBuilding(int squareX, int squareY, int width, int height) : base(squareX, squareY, width, height)
         {
         }
     }

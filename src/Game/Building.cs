@@ -6,7 +6,8 @@ namespace GameLab
     abstract public class Building
     {
         // Coordinates of the building in squares
-        public Vector2 SquareCoords { get; }
+        public int SquareX { get; }
+        public int SquareY { get; }
 
         // Whether the building is solid (does the player collide with it)
         public abstract bool Solid { get; }
@@ -22,9 +23,11 @@ namespace GameLab
         abstract public void Draw(GameLabGame game, SpriteBatch spriteBatch);
         abstract public void Update(GameTime gameTime, GameLabGame game);
 
-        public Building(Vector2 squareCoords, int width, int height)
+        public Building(int squareX, int squareY, int width, int height)
         {
-            SquareCoords = squareCoords;
+            SquareX = squareX;
+            SquareY = squareY;
+
             Width = width;
             Height = height;
         }

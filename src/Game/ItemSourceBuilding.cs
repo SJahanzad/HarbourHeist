@@ -11,7 +11,8 @@ namespace GameLab
         // Record when players started picking up an item
         private Dictionary<Player, double> _playerPickUpStarts;
 
-        public ItemSourceBuilding(Vector2 squareCoords, int width, int height, Item item) : base(squareCoords, width, height)
+        public ItemSourceBuilding(int squareX, int squareY, int width, int height, Item item) 
+            : base(squareX, squareY, width, height)
         {
             Item = item;
             _playerPickUpStarts = new Dictionary<Player, double>();

@@ -52,7 +52,8 @@ namespace GameLab
                     if (!(i == 0 && j == 0) && random.Next(0, 5) == 1)
                     {
                         Map[i, j] = new ItemSourceBuilding(
-                            new Vector2(j, i),
+                            j, 
+                            i,
                             1, 
                             1,
                             Item.Wood
@@ -62,7 +63,8 @@ namespace GameLab
                     else
                     {
                         Map[i, j] = new Path(
-                            new Vector2(j, i),
+                            j,
+                            i,
                             1,
                             1
                         );

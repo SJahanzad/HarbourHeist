@@ -7,7 +7,7 @@ namespace GameLab
     {
         public override bool Solid { get; } = false;
 
-        public Path(Vector2 squareCoords, int width, int height) : base(squareCoords, width, height)
+        public Path(int squareX, int squareY, int width, int height) : base(squareX, squareY, width, height)
         {
             this.Solid = false;
         }
@@ -24,7 +24,7 @@ namespace GameLab
 
         public override void Draw(GameLabGame game, SpriteBatch spriteBatch)
         {
-            Vector2 position = SquareCoords * game.SquareSize;
+            Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
             spriteBatch.Draw(_texture, position, Color.White);
         }
 

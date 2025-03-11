@@ -18,24 +18,33 @@ namespace GameLab
 
         public override bool Solid => true;
 
-        protected InteractiveBuilding(Vector2 squareCoords, int width, int height) : base(squareCoords, width, height)
+        protected InteractiveBuilding(int squareX, int squareY, int width, int height) : base(squareX, squareY, width, height)
         {
         }
 
         public override void Draw(GameLabGame game, SpriteBatch spriteBatch)
         {
-            Vector2 position = SquareCoords * game.SquareSize;
+            Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
+            System.Console.WriteLine("Drawing building at " + position);
 
             // Draw the building
             if (Focused)
             {
                 // Draw the focused texture
-                spriteBatch.Draw(_focusedTexture, position, Color.White);
+                spriteBatch.Draw(
+                    _focusedTexture, 
+                    new Rectangle((int) position.X, (int) position.Y, game.SquareSize * Width, game.SquareSize * Height),
+                    Color.White
+                );
             }
             else
             {
                 // Draw regular texture
-                spriteBatch.Draw(_texture, position, Color.White);
+                spriteBatch.Draw(
+                    _texture, 
+                    new Rectangle((int) position.X, (int) position.Y, game.SquareSize * Width, game.SquareSize * Height),
+                    Color.White
+                );
             }
         }
     }
