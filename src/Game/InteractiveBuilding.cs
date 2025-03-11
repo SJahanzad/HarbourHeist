@@ -25,7 +25,6 @@ namespace GameLab
         public override void Draw(GameLabGame game, SpriteBatch spriteBatch)
         {
             Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
-            System.Console.WriteLine("Drawing building at " + position);
 
             // Draw the building
             if (Focused)

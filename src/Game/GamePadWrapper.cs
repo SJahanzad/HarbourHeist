@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Input;
 namespace GameLab 
 {
 
-    public class GamePadWrapper
+    public class GamePadWrapper : IPlayerInputWrapper
     {
         private GamePadState _currentState;
         private GamePadState _oldState;
@@ -49,7 +49,7 @@ namespace GameLab
             }
         }
 
-        public Vector2 RightThumbStick
+        public Vector2 LookDirection
         {
             get { return _currentState.ThumbSticks.Right; }
         }

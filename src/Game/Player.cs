@@ -16,7 +16,7 @@ namespace GameLab
 
         // Player's index (used for gamepad input)
         private PlayerIndex _playerIndex;
-        private GamePadWrapper _gamePad;
+        private IPlayerInputWrapper _playerInput;
 
         // Current location of the player
         public Vector2 Location { get; set; }
@@ -52,7 +52,7 @@ namespace GameLab
         {
             // TODO: Load texture in a LoadContent function
             _texture = Utils.CreateCircleTexture(graphics, 50, Color.Red);
-            _gamePad = new GamePadWrapper(_playerIndex);
+            _playerInput = new KeyboardInputWrapper();
         }
 
         /**
@@ -61,7 +61,7 @@ namespace GameLab
          */
         public void Update(GameLabGame game, GameTime gameTime)
         {
-            _gamePad.Update();
+            _playerInput.Update();
 
             this.UpdateLocation(game, gameTime);
         }
@@ -102,7 +102,7 @@ namespace GameLab
          */
         private void UpdateLocation(GameLabGame game, GameTime gameTime)
         {
-            Vector2 delta = _gamePad.MovementDirection;
+            Vector2 delta = _playerInput.MovementDirection;
             
             // Normalize delta
             if (delta.LengthSquared() > 0)
