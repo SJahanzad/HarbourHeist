@@ -24,6 +24,9 @@ namespace GameLab
         // Team the player is a member of
         public Team Team { get; }
 
+        // Player inventory
+        public Item[] Inventory { get; } = new Item[3];
+
         /**
          * Create a new player
          */
@@ -34,6 +37,11 @@ namespace GameLab
 
             Team = team;
             team.AddPlayer(this);
+
+            for (int i = 0; i < Inventory.Length; i++)
+            {
+                Inventory[i] = Item.None;
+            }
         }
 
         /**
@@ -42,7 +50,7 @@ namespace GameLab
          */
         public void Initialize(GraphicsDevice graphics)
         {
-            _texture = Utils.CreateCircleTexture(graphics, 50);
+            _texture = Utils.CreateCircleTexture(graphics, 50, Color.Red);
             _gamePad = new GamePadWrapper(_playerIndex);
         }
 
@@ -71,6 +79,21 @@ namespace GameLab
                 ), 
                 Color.White
             );
+        }
+
+        /** 
+         * Draw the player's inventory.
+         */
+        public void DrawInventory(SpriteBatch spriteBatch, Vector2 location)
+        {
+            for (int i = 0; i < Inventory.Length; i++)
+            {
+                ItemDrawer.Draw(
+                    spriteBatch, 
+                    Inventory[i], 
+                    location +new Vector2(50 * i, 0)
+                );
+            }
         }
 
         /**

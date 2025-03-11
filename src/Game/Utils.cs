@@ -11,7 +11,8 @@ namespace GameLab
          */
         public static Texture2D CreateCircleTexture(
             GraphicsDevice graphics, 
-            int radius
+            int radius,
+            Color color
         )
         {
             Texture2D texture = new Texture2D(graphics, radius * 2, radius * 2);
@@ -29,7 +30,7 @@ namespace GameLab
                 {
                     if (Math.Sqrt(Math.Pow(i - radius, 2) + Math.Pow(j - radius, 2)) < radius)
                     {
-                        data[i * radius * 2 + j] = Color.Red;
+                        data[i * radius * 2 + j] = color;
                     }
                 }
             }

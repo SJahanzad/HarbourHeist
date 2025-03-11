@@ -37,7 +37,7 @@ namespace GameLab
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
 
-            int _numSquaresX = (int) _width / SquareSize;
+            int _numSquaresX = (int) (_width - SquareSize) / SquareSize;
             int _numSquaresY = (int) _height / SquareSize;
 
             Solid = new bool[_numSquaresY, _numSquaresX];
@@ -62,6 +62,8 @@ namespace GameLab
 
             _texture = new Texture2D(_spriteBatch.GraphicsDevice, 1, 1);
             _texture.SetData(new[] { Color.Black });
+
+            ItemDrawer.Initialize(this);
         }
 
         protected override void Update(GameTime gameTime)
@@ -90,6 +92,15 @@ namespace GameLab
                     }
                 }
             }
+
+            // Draw player inventory
+            _player.DrawInventory(
+                _spriteBatch, 
+                new Vector2(
+                    _graphics.GraphicsDevice.Viewport.Width - SquareSize,
+                    100
+                )
+            );
 
             _player.Draw(_spriteBatch);
 
