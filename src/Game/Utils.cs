@@ -6,6 +6,9 @@ namespace GameLab
 {
     public class Utils
     {
+        /**
+         * Create the texture of a circle
+         */
         public static Texture2D CreateCircleTexture(
             GraphicsDevice graphics, 
             int radius
