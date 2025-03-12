@@ -85,24 +85,7 @@ namespace GameLab
         {
             _playerInput.Update();
 
-            double totalSeconds = gameTime.TotalGameTime.TotalSeconds;
-
-            // Start dashing
-            if (_playerInput.DashPressed() && totalSeconds - _dashStartTime > DASH_COOLDOWN)
-            {
-                _dashStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
-                _acceleration = DASH_ACCELERATION;
-                _maxVelocity = DASH_MAX_VELOCITY;
-                _deceleration = DASH_DECELERATION;
-            }
-            // Stop dashing
-            if (totalSeconds - _dashStartTime > DASH_DURATION)
-            {
-                _acceleration = ACCELERATION;
-                _maxVelocity = MAX_VELOCITY;
-                _deceleration = DECELERATION;
-            }
-
+            this.UpdateDash(gameTime);
             this.UpdateLocation(game, gameTime);
         }
 
@@ -134,6 +117,30 @@ namespace GameLab
                     Inventory[i], 
                     location +new Vector2(_radius * i, 0)
                 );
+            }
+        }
+
+        /**
+         * Handle player's dashing.
+         */
+        private void UpdateDash(GameTime gameTime)
+        {
+            double totalSeconds = gameTime.TotalGameTime.TotalSeconds;
+
+            // Start dashing
+            if (_playerInput.DashPressed() && totalSeconds - _dashStartTime > DASH_COOLDOWN)
+            {
+                _dashStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+                _acceleration = DASH_ACCELERATION;
+                _maxVelocity = DASH_MAX_VELOCITY;
+                _deceleration = DASH_DECELERATION;
+            }
+            // Stop dashing
+            if (totalSeconds - _dashStartTime > DASH_DURATION)
+            {
+                _acceleration = ACCELERATION;
+                _maxVelocity = MAX_VELOCITY;
+                _deceleration = DECELERATION;
             }
         }
 
