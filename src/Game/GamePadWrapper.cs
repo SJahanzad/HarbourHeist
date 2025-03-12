@@ -36,7 +36,7 @@ namespace GameLab
         
         public bool IsButtonPressed(Buttons button)
         {
-            return _currentState.IsButtonDown(button) && !_oldState.IsButtonUp(button);
+            return _currentState.IsButtonDown(button) && _oldState.IsButtonUp(button);
         }
 
         public Vector2 MovementDirection
@@ -74,7 +74,14 @@ namespace GameLab
             return IsButtonPressed(Buttons.B);
         }
 
+        public bool InventoryLeftPressed()
+        {
+            return IsButtonPressed(Buttons.LeftShoulder);
+        }
+
+        public bool InventoryRightPressed()
+        {
+            return IsButtonPressed(Buttons.RightShoulder);
+        }
     }
-
-
 }

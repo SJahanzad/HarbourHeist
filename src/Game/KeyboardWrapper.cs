@@ -50,36 +50,6 @@ namespace GameLab
             return _currentState.IsKeyDown(key) && _oldState.IsKeyUp(key);
         }
 
-        public Vector2 LookDirection
-        {
-            get
-            {
-                Vector2 direction = Vector2.Zero;
-
-                if (_currentState.IsKeyDown(Keys.Up))
-                {
-                    direction.Y -= 1;
-                }
-                if (_currentState.IsKeyDown(Keys.Down))
-                {
-                    direction.Y += 1;
-                }
-                if (_currentState.IsKeyDown(Keys.Left))
-                {
-                    direction.X -= 1;
-                }
-                if (_currentState.IsKeyDown(Keys.Right))
-                {
-                    direction.X += 1;
-                }
-
-                if (direction != Vector2.Zero)
-                    direction.Normalize();
-
-                return direction;
-            }
-        }
-
         public bool DropOffPressed()
         {
             throw new System.NotImplementedException();
@@ -106,6 +76,16 @@ namespace GameLab
         public bool DashPressed()
         {
             return IsButtonPressed(Keys.Space);
+        }
+
+        public bool InventoryLeftPressed()
+        {
+            return IsButtonPressed(Keys.Left);
+        }
+
+        public bool InventoryRightPressed()
+        {
+            return IsButtonPressed(Keys.Right);
         }
     }
 }

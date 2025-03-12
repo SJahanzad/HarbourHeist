@@ -11,8 +11,6 @@ namespace GameLab
 
         public Vector2 MovementDirection { get; }
 
-        public Vector2 LookDirection { get; }
-
         public bool DropOffPressed();
 
         public bool PickUpPressed();
@@ -21,5 +19,8 @@ namespace GameLab
 
         public bool DashPressed();
 
+        public bool InventoryLeftPressed();
+
+        public bool InventoryRightPressed();
     }
 }

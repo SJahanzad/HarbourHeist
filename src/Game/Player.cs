@@ -33,6 +33,8 @@ namespace GameLab
 
         // Player inventory
         public Item[] Inventory { get; } = new Item[3];
+        // Index of the currently selected item in the inventory
+        private int _inventoryIndex = 0; 
 
         // Manage dashing
         private float _dashStartTime = 0;
@@ -80,6 +82,7 @@ namespace GameLab
         {
             _playerInput.Update();
 
+            this.UpdateInventoryIndex(gameTime);
             this.UpdateDash(gameTime);
             this.UpdateLocation(game, gameTime);
         }
@@ -110,7 +113,8 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch, 
                     Inventory[i], 
-                    location +new Vector2(_radius * i, 0)
+                    location + new Vector2(_radius * i + 30, 0),
+                    i == _inventoryIndex 
                 );
             }
         }
@@ -141,6 +145,21 @@ namespace GameLab
                 _acceleration = config.PlayerAcceleration;
                 _maxVelocity = config.MaxPlayerVelocity;
                 _deceleration = config.PlayerDeceleration;
+            }
+        }
+
+        /**
+         * Update the player's inventory index.
+         */
+        private void UpdateInventoryIndex(GameTime gameTime)
+        {
+            if (_playerInput.InventoryLeftPressed())
+            {
+                _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+            }
+            if (_playerInput.InventoryRightPressed())
+            {
+                _inventoryIndex = (_inventoryIndex + 1) % Inventory.Length;
             }
         }
 
