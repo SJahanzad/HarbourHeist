@@ -8,14 +8,56 @@ namespace GameLab
     {
         public Item Item { get; }
 
+        class Interaction
+        {
+            public enum InteractionStatus
+            {
+                Started,
+                Finished,
+                Cancelled
+            }
+
+            public Player Player { get; }
+            public double StartTime { get; }
+            public InteractionStatus Status { get; private set; }
+
+            private double _lastContinueTime;
+
+            public Interaction(Player player, double startTime)
+            {
+                Player = player;
+                StartTime = startTime;
+                Status = InteractionStatus.Started;
+                _lastContinueTime = startTime;
+            }
+
+            public InteractionStatus Continue(GameTime gameTime)
+            {
+                double time = gameTime.TotalGameTime.TotalSeconds;
+                var config = ConfigurationManager.GetConfig();
+
+                if (time - _lastContinueTime > config.ItemSourceCancelThreshold)
+                {
+                    Status = InteractionStatus.Cancelled;
+                }
+                else if (time - StartTime > config.ItemSourcePickUpDuration)
+                {
+                    Status = InteractionStatus.Finished;
+                }
+
+                _lastContinueTime = time;
+                return Status;
+            }
+        }
+
         // Record when players started picking up an item
-        private Dictionary<Player, double> _playerPickUpStarts;
+        private Dictionary<Player, Interaction> _playerInteractions;
 
         public ItemSourceBuilding(int squareX, int squareY, int width, int height, Item item) 
             : base(squareX, squareY, width, height)
         {
             Item = item;
-            _playerPickUpStarts = new Dictionary<Player, double>();
+            _playerInteractions = new Dictionary<Player, Interaction>();
         }
 
         public override void LoadContent(GameLabGame game)
@@ -34,18 +76,34 @@ namespace GameLab
             );
         }
 
-        // public bool StartPickUp(GameTime game, Player p)
-        // {
-        //     // Save current time in _playerPickUpStarts  
-        //     _playerPickUpStarts[p] = game.TotalGameTime.TotalMilliseconds;
-        // }
-        //
-        // public bool StopPickUp(Player p)
-        // {
-        //     // Remove player from _playerPickUpStarts
-        //     return _playerPickUpStarts.Remove(p);
-        // }
-        //
+        public void Interact(GameTime gameTime, Player p)
+        {
+            // Check if player is already interacting
+            if (_playerInteractions.ContainsKey(p))
+            {
+                // Continue interaction
+                Interaction interaction = _playerInteractions[p];
+
+                var status = interaction.Continue(gameTime);
+
+                if (status == Interaction.InteractionStatus.Finished)
+                {
+                    p.GiveItem(gameTime, Item);
+                    _playerInteractions.Remove(p);
+                } 
+                else if (status == Interaction.InteractionStatus.Cancelled)
+                {
+                    _playerInteractions.Remove(p);
+                } 
+            }
+
+            // If player is not interacting, start interaction
+            // (Not else if because interaction might have been stopped in the previous block)
+            if (!_playerInteractions.ContainsKey(p))
+            {
+                _playerInteractions[p] = new Interaction(p, gameTime.TotalGameTime.TotalSeconds);
+            }
+        }
         
         public override void Update(GameTime gameTime, GameLabGame game)
         {

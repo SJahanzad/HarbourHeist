@@ -24,6 +24,13 @@ namespace GameLab
 
             // Player-building interaction 
             public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
+
+            // Item source buildings
+            // How long it takes to pick up an item (seconds)
+            public float ItemSourcePickUpDuration { get; set; } 
+            // How long a player can release the pick up button before the pick up is cancelled 
+            // (seconds)
+            public float ItemSourceCancelThreshold { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();

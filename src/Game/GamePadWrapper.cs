@@ -6,9 +6,19 @@ namespace GameLab
 
     public class GamePadWrapper : IPlayerInputWrapper
     {
+        private const Buttons PICK_UP_KEY = Buttons.Y;
+        private const Buttons DROP_OFF_KEY = Buttons.A;
+        private const Buttons DASH_KEY = Buttons.B;
+        private const Buttons INVENTORY_LEFT_KEY = Buttons.LeftShoulder;
+        private const Buttons INVENTORY_RIGHT_KEY = Buttons.RightShoulder;
+        
         private GamePadState _currentState;
         private GamePadState _oldState;
         private PlayerIndex _playerIndex;
+
+        // Manage rumble
+        private float _rumbleStart; 
+        private float _rumbleDuration = 0;
 
         public GamePadWrapper(PlayerIndex playerIndex) 
         {
@@ -16,12 +26,22 @@ namespace GameLab
             _playerIndex = playerIndex;
         }
 
-        public void Update()
+        public void Update(GameTime gameTime)
         {
             GamePadState newState = GamePad.GetState(_playerIndex);
 
             _oldState = _currentState;
             _currentState = newState;
+
+            // Check if rumble should stop
+            if (_rumbleDuration > 0)
+            {
+                if (gameTime.TotalGameTime.TotalSeconds - _rumbleStart > _rumbleDuration)
+                {
+                    GamePad.SetVibration(_playerIndex, 0.0f, 0.0f);
+                    _rumbleDuration = 0;
+                }
+            }
         }
 
         public bool Connected
@@ -56,32 +76,44 @@ namespace GameLab
 
         public bool DropOffPressed()
         {
-            return IsButtonPressed(Buttons.A);
+            return IsButtonPressed(DROP_OFF_KEY);
+        }
+
+        public bool DropOffDown()
+        {
+            return IsButtonDown(DROP_OFF_KEY);
         }
 
         public bool PickUpPressed()
         {
-            return IsButtonPressed(Buttons.Y);
+            return IsButtonPressed(PICK_UP_KEY);
         }
 
-        public void Vibrate()
+        public bool PickUpDown()
         {
-            GamePad.SetVibration(_playerIndex, 1.0f, 1.0f);
+            return IsButtonDown(PICK_UP_KEY);
         }
 
         public bool DashPressed()
         {
-            return IsButtonPressed(Buttons.B);
+            return IsButtonPressed(DASH_KEY);
         }
 
         public bool InventoryLeftPressed()
         {
-            return IsButtonPressed(Buttons.LeftShoulder);
+            return IsButtonPressed(INVENTORY_LEFT_KEY);
         }
 
         public bool InventoryRightPressed()
         {
-            return IsButtonPressed(Buttons.RightShoulder);
+            return IsButtonPressed(INVENTORY_RIGHT_KEY);
+        }
+
+        public void Rumble(GameTime gameTime, float duration)
+        {
+            _rumbleStart = (float) gameTime.TotalGameTime.TotalSeconds;
+            _rumbleDuration = duration;
+            GamePad.SetVibration(_playerIndex, 1.0f, 1.0f);
         }
     }
 }

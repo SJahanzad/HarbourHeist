@@ -9,5 +9,8 @@
     "dashAcceleration": 10000,
     "dashDeceleration": 10000,
 
-    "playerRange": 1
+    "playerRange": 1,
+
+    "itemSourcePickUpDuration": 0.5,
+    "itemSourceCancelThreshold": 0.5
 }

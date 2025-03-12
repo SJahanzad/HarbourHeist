@@ -1,26 +1,27 @@
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 
 namespace GameLab 
 {
     public interface IPlayerInputWrapper
     {
-        public void Update();
+        public void Update(GameTime gameTime);
 
         public bool Connected { get; }
 
         public Vector2 MovementDirection { get; }
 
         public bool DropOffPressed();
+        public bool DropOffDown();
 
         public bool PickUpPressed();
-
-        public void Vibrate();
+        public bool PickUpDown();
 
         public bool DashPressed();
 
         public bool InventoryLeftPressed();
 
         public bool InventoryRightPressed();
+
+        public void Rumble(GameTime gameTime, float duration);
     }
 }

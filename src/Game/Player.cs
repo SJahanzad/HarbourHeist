@@ -39,6 +39,9 @@ namespace GameLab
         // Manage dashing
         private float _dashStartTime = 0;
 
+        // Focussed building
+        private InteractiveBuilding _focussedBuilding = null;
+
         /**
          * Create a new player
          */
@@ -80,7 +83,7 @@ namespace GameLab
          */
         public void Update(GameLabGame game, GameTime gameTime)
         {
-            _playerInput.Update();
+            _playerInput.Update(gameTime);
 
             this.UpdateInventoryIndex(gameTime);
             this.UpdateDash(gameTime);
@@ -220,6 +223,8 @@ namespace GameLab
                 }
             }
 
+            _focussedBuilding = closestInteractiveBuilding;
+
             // Stop if there is no building to interact with
             if (closestInteractiveBuilding == null)
             {
@@ -228,6 +233,15 @@ namespace GameLab
 
             // Focus building 
             closestInteractiveBuilding.Focused = true;
+
+            // Handle interactions with item source buildings
+            if (closestInteractiveBuilding is ItemSourceBuilding itemSourceBuilding)
+            {
+                if (_playerInput.PickUpDown())
+                {
+                    itemSourceBuilding.Interact(gameTime, this);
+                }
+            }
 
         }
 
@@ -382,6 +396,25 @@ namespace GameLab
             }
 
             return delta;
+        }
+
+        /**
+         * Give player an item.
+         */
+        public void GiveItem(GameTime gameTime, Item item)
+        {
+            for (int i = 0; i < Inventory.Length; i++)
+            {
+                int index = (i + _inventoryIndex) % Inventory.Length;
+                if (Inventory[index] == Item.None)
+                {
+                    Inventory[index] = item;
+                    return;
+                }
+            }
+
+            // TODO: Handle case where inventory is full (for now vibrate)
+            _playerInput.Rumble(gameTime, 0.2f);
         }
 
     }

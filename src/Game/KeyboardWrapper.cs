@@ -54,10 +54,23 @@ namespace GameLab
         {
             throw new System.NotImplementedException();
         }
+        public bool DropOffDown()
+        {
+            throw new System.NotImplementedException();
+        }
 
         public bool PickUpPressed()
         {
             throw new System.NotImplementedException();
+        }
+        public bool PickUpDown()
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public void Update(GameTime gameTime)
+        {
+            this.Update();
         }
 
         public void Update()
@@ -66,11 +79,7 @@ namespace GameLab
 
             _oldState = _currentState;
             _currentState = newState;
-        }
 
-        public void Vibrate()
-        {
-            
         }
 
         public bool DashPressed()
@@ -86,6 +95,11 @@ namespace GameLab
         public bool InventoryRightPressed()
         {
             return IsButtonPressed(Keys.Right);
+        }
+
+        public void Rumble(GameTime gameTime, float duration)
+        {
+
         }
     }
 }
