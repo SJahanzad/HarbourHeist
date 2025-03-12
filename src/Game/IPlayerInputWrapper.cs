@@ -17,5 +17,9 @@ namespace GameLab
 
         public bool PickUpPressed();
 
+        public void Vibrate();
+
+        public bool DashPressed();
+
     }
 }

@@ -6,8 +6,26 @@ namespace GameLab
 {
     public class Player
     {
+        // Default values (power-ups may temporarily change these values)
+        private const float MAX_VELOCITY = 800;
+        private const float ACCELERATION = 2400;
+        private const float DECELERATION = 9600;
+
+        private const float DASH_DURATION = 0.2f;
+        private const float DASH_MAX_VELOCITY = 2000;
+        private const float DASH_COOLDOWN = 1.0f;
+        private const float DASH_ACCELERATION = 8000;
+        private const float DASH_DECELERATION = 16000;
+
+
         // Player's current velocity
-        private float _velocity = 400;
+        private Vector2 _velocity;
+        // Player max velocity (in pixels per second)
+        private float _maxVelocity = MAX_VELOCITY;
+        // Player acceleration
+        private float _acceleration = ACCELERATION;
+        // Player deceleration
+        private float _deceleration = DECELERATION;
 
         // Player's texture
         private Texture2D _texture;
@@ -27,6 +45,9 @@ namespace GameLab
         // Player inventory
         public Item[] Inventory { get; } = new Item[3];
 
+        // Manage dashing
+        private float _dashStartTime = 0;
+
         /**
          * Create a new player
          */
@@ -34,6 +55,7 @@ namespace GameLab
         {
             Location = new Vector2(_radius, _radius);
             _playerIndex = playerIndex;
+            _velocity = Vector2.Zero;
 
             Team = team;
             team.AddPlayer(this);
@@ -52,7 +74,7 @@ namespace GameLab
         {
             // TODO: Load texture in a LoadContent function
             _texture = Utils.CreateCircleTexture(graphics, (int)_radius, Color.Red);
-            _playerInput = new KeyboardInputWrapper();
+            _playerInput = new GamePadWrapper(PlayerIndex.One);
         }
 
         /**
@@ -62,6 +84,24 @@ namespace GameLab
         public void Update(GameLabGame game, GameTime gameTime)
         {
             _playerInput.Update();
+
+            double totalSeconds = gameTime.TotalGameTime.TotalSeconds;
+
+            // Start dashing
+            if (_playerInput.DashPressed() && totalSeconds - _dashStartTime > DASH_COOLDOWN)
+            {
+                _dashStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+                _acceleration = DASH_ACCELERATION;
+                _maxVelocity = DASH_MAX_VELOCITY;
+                _deceleration = DASH_DECELERATION;
+            }
+            // Stop dashing
+            if (totalSeconds - _dashStartTime > DASH_DURATION)
+            {
+                _acceleration = ACCELERATION;
+                _maxVelocity = MAX_VELOCITY;
+                _deceleration = DECELERATION;
+            }
 
             this.UpdateLocation(game, gameTime);
         }
@@ -102,22 +142,79 @@ namespace GameLab
          */
         private void UpdateLocation(GameLabGame game, GameTime gameTime)
         {
-            Vector2 delta = _playerInput.MovementDirection;
-            
-            // Normalize delta
-            if (delta.LengthSquared() > 0)
+            Vector2 direction = _playerInput.MovementDirection;
+
+            // Only noramlise if the direction is greater than 1
+            // Allows players to move slowly by only slightly tilting the stick
+            if (direction.LengthSquared() > 1)
             {
-                delta.Normalize();
+                direction.Normalize();
             }
             
-            // Scale delta by velocity
-            delta *= _velocity * (float) gameTime.ElapsedGameTime.TotalSeconds;
+            if (direction.LengthSquared() > 0)
+            {
+                // Apply acceleration
+                _velocity += _acceleration * direction * (float) gameTime.ElapsedGameTime.TotalSeconds;
 
-            Vector2 offsetX = new Vector2(_radius, 0);
-            Vector2 offsetY = new Vector2(0, _radius);
+                if (_velocity.LengthSquared() > _maxVelocity * _maxVelocity)
+                {
+                    _velocity.Normalize();
+                    _velocity *= _maxVelocity;
+                }
+            } 
+
+            // Compute deceleration
+            float deltaVelocity = _deceleration * (float) gameTime.ElapsedGameTime.TotalSeconds;
+
+            if (direction.X == 0)
+            {
+                
+                // Decelerate X
+                if (_velocity.X > deltaVelocity)
+                {
+                    _velocity.X -= deltaVelocity;
+                }
+                else if (_velocity.X < -deltaVelocity)
+                {
+                    // Negative velocity
+                    _velocity.X += deltaVelocity;
+                }
+                else
+                {
+                    // Applying deceleration would overshoot 0
+                    _velocity.X = 0;
+                }
+            }
+
+            if (direction.Y == 0)
+            {
+                // Decelerate Y
+                if (_velocity.Y > deltaVelocity)
+                {
+                    // Positive velocity
+                    _velocity.Y -= deltaVelocity;
+                }
+                else if (_velocity.Y < -deltaVelocity)
+                {
+                    // Negative velocity
+                    _velocity.Y += deltaVelocity;
+                }
+                else
+                {
+                    // Applying deceleration would overshoot 0
+                    _velocity.Y = 0;
+                }
+            }
+
+            
+            // Scale delta by velocity
+            Vector2 delta = _velocity * (float) gameTime.ElapsedGameTime.TotalSeconds;
 
             // Calculate where to move to
             delta = ClipDelta(game, Location, delta);
+
+            if (gameTime.ElapsedGameTime.TotalSeconds > 0)
+                _velocity = delta / (float) gameTime.ElapsedGameTime.TotalSeconds;
 
             // Update location
             Location += delta;

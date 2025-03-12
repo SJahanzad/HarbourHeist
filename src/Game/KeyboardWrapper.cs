@@ -44,6 +44,11 @@ namespace GameLab
                 return direction;
             }
         }
+        
+        private bool IsButtonPressed(Keys key)
+        {
+            return _currentState.IsKeyDown(key) && _oldState.IsKeyUp(key);
+        }
 
         public Vector2 LookDirection
         {
@@ -91,6 +96,16 @@ namespace GameLab
 
             _oldState = _currentState;
             _currentState = newState;
+        }
+
+        public void Vibrate()
+        {
+            
+        }
+
+        public bool DashPressed()
+        {
+            return IsButtonPressed(Keys.Space);
         }
     }
 }

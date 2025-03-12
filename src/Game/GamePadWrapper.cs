@@ -64,6 +64,16 @@ namespace GameLab
             return IsButtonPressed(Buttons.Y);
         }
 
+        public void Vibrate()
+        {
+            GamePad.SetVibration(_playerIndex, 1.0f, 1.0f);
+        }
+
+        public bool DashPressed()
+        {
+            return IsButtonPressed(Buttons.B);
+        }
+
     }
 
 
