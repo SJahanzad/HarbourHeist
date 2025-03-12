@@ -7,5 +7,7 @@
     "dashDuration": 0.2,
     "dashCooldown": 1,
     "dashAcceleration": 10000,
-    "dashDeceleration": 10000
+    "dashDeceleration": 10000,
+
+    "playerRange": 1
 }

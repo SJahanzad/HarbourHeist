@@ -45,6 +45,8 @@ namespace GameLab
                     Color.White
                 );
             }
+
+            Focused = false;
         }
     }
 }

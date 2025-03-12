@@ -85,6 +85,7 @@ namespace GameLab
             this.UpdateInventoryIndex(gameTime);
             this.UpdateDash(gameTime);
             this.UpdateLocation(game, gameTime);
+            this.UpdateBuildingInteraction(game, gameTime);
         }
 
         /**
@@ -161,6 +162,73 @@ namespace GameLab
             {
                 _inventoryIndex = (_inventoryIndex + 1) % Inventory.Length;
             }
+        }
+
+        /**
+         * Handle player's interaction with buildings.
+         */
+        private void UpdateBuildingInteraction(GameLabGame game, GameTime gameTime)
+        {
+            // Find buildings
+            int squareX = (int)(Location.X / game.SquareSize);
+            int squareY = (int)(Location.Y / game.SquareSize);
+            
+            float minDistance = float.MaxValue;
+            InteractiveBuilding closestInteractiveBuilding = null;
+
+            int playerRange = ConfigurationManager.GetConfig().PlayerRange;
+
+            for (int  deltaY = -playerRange; deltaY <= playerRange; deltaY++)
+            {
+                for (int deltaX = -playerRange; deltaX <= playerRange; deltaX++)
+                {
+                    int x = squareX + deltaX;
+                    int y = squareY + deltaY;
+
+                    // Ignore square that the player is on 
+                    if (deltaX == 0 && deltaY == 0)
+                    {
+                        continue;
+                    }
+
+                    // Bounds checks
+                    if (x < 0 || x >= game.Map.GetLength(1) || y < 0 || y >= game.Map.GetLength(0))
+                    {
+                        continue;
+                    }
+
+                    // Compute distance from location to center of the square
+                    float distance = Vector2.DistanceSquared(
+                        Location,
+                        new Vector2(
+                            x * game.SquareSize + game.SquareSize / 2,
+                            y * game.SquareSize + game.SquareSize / 2
+                        )
+                    );
+
+                    // Check if the building is closer than the current closest building
+                    if (distance < minDistance)
+                    {
+                        Building building = game.Map[y, x];
+
+                        if (building is InteractiveBuilding interactiveBuilding)
+                        {
+                            minDistance = distance;
+                            closestInteractiveBuilding = interactiveBuilding;
+                        }
+                    }
+                }
+            }
+
+            // Stop if there is no building to interact with
+            if (closestInteractiveBuilding == null)
+            {
+                return;
+            }
+
+            // Focus building 
+            closestInteractiveBuilding.Focused = true;
+
         }
 
         /**

@@ -21,6 +21,9 @@ namespace GameLab
             public float DashCooldown { get; set; }
             public float DashAcceleration { get; set; }
             public float DashDeceleration { get; set; }
+
+            // Player-building interaction 
+            public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();
