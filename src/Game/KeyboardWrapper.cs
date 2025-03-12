@@ -45,7 +45,7 @@ namespace GameLab
             }
         }
         
-        private bool IsButtonPressed(Keys key)
+        public bool IsButtonPressed(Keys key)
         {
             return _currentState.IsKeyDown(key) && _oldState.IsKeyUp(key);
         }

@@ -1,0 +1,11 @@
+{
+    "maxPlayerVelocity": 800,
+    "playerAcceleration": 2400,
+    "playerDeceleration": 2400,
+
+    "dashMaxVelocity": 2000,
+    "dashDuration": 0.2,
+    "dashCooldown": 1,
+    "dashAcceleration": 10000,
+    "dashDeceleration": 10000
+}

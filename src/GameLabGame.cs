@@ -31,10 +31,11 @@ namespace GameLab
 
         protected override void Initialize()
         {
-            // TODO: Add your initialization logic here
             _graphics.PreferredBackBufferWidth = MapWidth * SquareSize;
             _graphics.PreferredBackBufferHeight = MapHeight * SquareSize;
             _graphics.ApplyChanges();
+
+            ConfigurationManager.Initialize();
 
             Team team = new Team(0);
             _player = new Player(PlayerIndex.One, team);
@@ -103,6 +104,8 @@ namespace GameLab
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
+
+            ConfigurationManager.Update();
 
             _player.Update(this, gameTime);
 

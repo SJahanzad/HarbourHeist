@@ -1,0 +1,89 @@
+using System;
+using System.IO;
+using Microsoft.Xna.Framework.Input;
+using Newtonsoft.Json;
+
+namespace GameLab
+{
+    public class ConfigurationManager
+    {
+        // Configuration object: contains a field for each configuration value
+        // in the JSON file
+        public class Config {
+            // Player movement configurations
+            public float MaxPlayerVelocity { get; set; }
+            public float PlayerAcceleration { get; set; }
+            public float PlayerDeceleration { get; set; }
+
+            // Player dash configurations
+            public float DashMaxVelocity { get; set; }
+            public float DashDuration { get; set; }
+            public float DashCooldown { get; set; }
+            public float DashAcceleration { get; set; }
+            public float DashDeceleration { get; set; }
+        }
+
+        private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();
+
+        private static Config config;
+
+        /**
+         * Initializes the configuration manager.
+         * This should be called early in GameLabGame.Initialize().
+         */
+        public static void Initialize()
+        {
+            LoadConfig();
+        }
+
+        /**
+         * Updates the configuration manager.
+         * This should be called in GameLabGame.Update().
+         */
+        public static void Update()
+        {
+            _keyboardInputWrapper.Update();
+
+            // Reload the configuration file if F5 is pressed
+            if (_keyboardInputWrapper.IsButtonPressed(Keys.F5))
+            {
+                LoadConfig();
+            }
+        }
+
+        /**
+         * Exposes the configuration object to the rest of the application.
+         */ 
+        public static Config GetConfig()
+        {
+            // Ensure configuration has been loaded
+            if (config == null)
+            {
+                throw new Exception("Configuration not loaded. Make sure to call ConfigurationManager.Initialize() first.");
+            }
+            return config;
+        }
+
+        
+        /**
+         * Loads the configuration file into the config object.
+         */
+        private static void LoadConfig()
+        {
+            Console.WriteLine("Loading configuration...");
+            try 
+            {
+                using (StreamReader r = new StreamReader("config.json"))
+                {
+                    string json = r.ReadToEnd();
+                    config = JsonConvert.DeserializeObject<Config>(json);
+                }
+            }
+            catch (FileNotFoundException e)
+            {
+                System.Console.WriteLine("Missing configuration file: " + e.Message);
+                throw e;
+            }
+        }
+    }
+}

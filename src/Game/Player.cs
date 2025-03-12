@@ -1,31 +1,20 @@
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using static GameLab.ConfigurationManager;
 
 namespace GameLab
 {
     public class Player
     {
-        // Default values (power-ups may temporarily change these values)
-        private const float MAX_VELOCITY = 800;
-        private const float ACCELERATION = 2400;
-        private const float DECELERATION = 9600;
-
-        private const float DASH_DURATION = 0.2f;
-        private const float DASH_MAX_VELOCITY = 2000;
-        private const float DASH_COOLDOWN = 1.0f;
-        private const float DASH_ACCELERATION = 8000;
-        private const float DASH_DECELERATION = 16000;
-
-
         // Player's current velocity
         private Vector2 _velocity;
         // Player max velocity (in pixels per second)
-        private float _maxVelocity = MAX_VELOCITY;
+        private float _maxVelocity;
         // Player acceleration
-        private float _acceleration = ACCELERATION;
+        private float _acceleration;
         // Player deceleration
-        private float _deceleration = DECELERATION;
+        private float _deceleration;
 
         // Player's texture
         private Texture2D _texture;
@@ -75,6 +64,12 @@ namespace GameLab
             // TODO: Load texture in a LoadContent function
             _texture = Utils.CreateCircleTexture(graphics, (int)_radius, Color.Red);
             _playerInput = new GamePadWrapper(PlayerIndex.One);
+
+            Config config = ConfigurationManager.GetConfig();
+
+            _maxVelocity = config.MaxPlayerVelocity;
+            _acceleration = config.PlayerAcceleration;
+            _deceleration = config.PlayerDeceleration;
         }
 
         /**
@@ -125,22 +120,27 @@ namespace GameLab
          */
         private void UpdateDash(GameTime gameTime)
         {
+            Config config = ConfigurationManager.GetConfig();
+
             double totalSeconds = gameTime.TotalGameTime.TotalSeconds;
 
             // Start dashing
-            if (_playerInput.DashPressed() && totalSeconds - _dashStartTime > DASH_COOLDOWN)
+            if (
+                _playerInput.DashPressed() && 
+                totalSeconds - _dashStartTime > config.DashCooldown
+            )
             {
                 _dashStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
-                _acceleration = DASH_ACCELERATION;
-                _maxVelocity = DASH_MAX_VELOCITY;
-                _deceleration = DASH_DECELERATION;
+                _acceleration = config.DashAcceleration;
+                _maxVelocity = config.DashMaxVelocity;
+                _deceleration = config.DashDeceleration;
             }
             // Stop dashing
-            if (totalSeconds - _dashStartTime > DASH_DURATION)
+            if (totalSeconds - _dashStartTime > config.DashDuration)
             {
-                _acceleration = ACCELERATION;
-                _maxVelocity = MAX_VELOCITY;
-                _deceleration = DECELERATION;
+                _acceleration = config.PlayerAcceleration;
+                _maxVelocity = config.MaxPlayerVelocity;
+                _deceleration = config.PlayerDeceleration;
             }
         }
 
