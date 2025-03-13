@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace GameLab
 {
@@ -12,20 +11,19 @@ namespace GameLab
             this.Solid = false;
         }
 
-        public override void LoadContent(GameLabGame game)
-        {
-            _texture = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.LightGray
-            );
-        }
-
         public override void Draw(GameLabGame game, SpriteBatchWrapper spriteBatch)
         {
             Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
-            spriteBatch.Draw(_texture, position, Color.White);
+            spriteBatch.Draw(
+                Art.Path, 
+                new Rectangle(
+                    (int) position.X,
+                    (int) position.Y,
+                    game.SquareSize * Width,
+                    game.SquareSize * Height
+                ), 
+                Color.White
+            );
         }
 
         public override void Update(GameTime gameTime, GameLabGame game)
