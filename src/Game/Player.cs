@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using static GameLab.ConfigurationManager;
 
 namespace GameLab
@@ -71,7 +72,14 @@ namespace GameLab
         {
             // TODO: Load texture in a LoadContent function
             _texture = Utils.CreateCircleTexture(graphics, (int)_radius, Color.Red);
-            _playerInput = new GamePadWrapper(PlayerIndex.One);
+            if (GamePad.GetState(_playerIndex).IsConnected)
+            {
+                _playerInput = new GamePadWrapper(_playerIndex);
+            }
+            else
+            {
+                _playerInput = new KeyboardInputWrapper();
+            }
 
             Config config = ConfigurationManager.GetConfig();
 

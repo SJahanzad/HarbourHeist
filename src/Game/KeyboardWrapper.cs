@@ -50,22 +50,27 @@ namespace GameLab
             return _currentState.IsKeyDown(key) && _oldState.IsKeyUp(key);
         }
 
+        public bool IsButtonDown(Keys key)
+        {
+            return _currentState.IsKeyDown(key);
+        }
+
         public bool DropOffPressed()
         {
-            throw new System.NotImplementedException();
+            return IsButtonPressed(Keys.Q);
         }
         public bool DropOffDown()
         {
-            throw new System.NotImplementedException();
+            return IsButtonDown(Keys.Q);
         }
 
         public bool PickUpPressed()
         {
-            throw new System.NotImplementedException();
+            return IsButtonPressed(Keys.E);
         }
         public bool PickUpDown()
         {
-            throw new System.NotImplementedException();
+            return IsButtonDown(Keys.E);
         }
 
         public void Update(GameTime gameTime)
