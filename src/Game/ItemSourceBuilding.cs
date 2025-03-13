@@ -80,6 +80,7 @@ namespace GameLab
 
                 if (status == Interaction.InteractionStatus.Finished)
                 {
+                    // Handle this inside the player class
                     p.GiveItem(gameTime, Item);
                     _playerInteractions.Remove(p);
                 } 

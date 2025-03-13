@@ -250,6 +250,24 @@ namespace GameLab
                 }
             }
 
+            // Handle interactions with workshops
+            if (closestInteractiveBuilding is Workshop workshop)
+            {
+                // Handle dropping off
+                if (_playerInput.DropOffPressed())
+                {
+                    bool droppedOff = workshop.DropOff(this, Inventory[_inventoryIndex]);
+                
+                    if (droppedOff)
+                    {
+                        Inventory[_inventoryIndex] = Item.None;
+                    }
+                    else
+                    {
+                        _playerInput.Rumble(gameTime, 0.2f);
+                    }
+                }
+            }
         }
 
         /**
