@@ -53,28 +53,20 @@ namespace GameLab
         // Record when players started picking up an item
         private Dictionary<Player, Interaction> _playerInteractions;
 
-        public ItemSourceBuilding(int squareX, int squareY, int width, int height, Item item) 
-            : base(squareX, squareY, width, height)
+        public ItemSourceBuilding(
+            GameLabGame game,
+            int squareX,
+            int squareY,
+            int width,
+            int height,
+            Item item
+        ) 
+            : base(game, squareX, squareY, width, height)
         {
             Item = item;
             _playerInteractions = new Dictionary<Player, Interaction>();
         }
 
-        public override void LoadContent(GameLabGame game)
-        {
-            _texture = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.Blue
-            );
-            _focusedTexture = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.MediumSlateBlue
-            );
-        }
 
         public void Interact(GameTime gameTime, Player p)
         {
@@ -105,9 +97,31 @@ namespace GameLab
             }
         }
         
-        public override void Update(GameTime gameTime, GameLabGame game)
+        public override void Update(GameTime gameTime)
         {
             throw new System.NotImplementedException();
+        }
+
+        public override void Draw(
+            SpriteBatchWrapper spriteBatch
+        )
+        {
+            Texture2D texture = null;
+            switch (Item)
+            {
+                case Item.Wood:
+                    texture = Art.Lumberjack;
+                    break;
+                case Item.Iron:
+                    texture = Art.Mine;
+                    break;
+                default:
+                    throw new System.ArgumentOutOfRangeException(
+                        "Cannot have item source building for item type " + Item
+                    );
+            }
+
+            base.Draw(_game, spriteBatch, texture);
         }
     }
 }
