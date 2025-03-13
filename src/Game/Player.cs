@@ -7,6 +7,8 @@ namespace GameLab
 {
     public class Player
     {
+        private GameLabGame _game;
+
         // Player's current velocity
         private Vector2 _velocity;
         // Player max velocity (in pixels per second)
@@ -45,11 +47,12 @@ namespace GameLab
         /**
          * Create a new player
          */
-        public Player(PlayerIndex playerIndex, Team team)
+        public Player(PlayerIndex playerIndex, Team team, GameLabGame game)
         {
             Location = new Vector2(_radius, _radius);
             _playerIndex = playerIndex;
             _velocity = Vector2.Zero;
+            _game = game;
 
             Team = team;
             team.AddPlayer(this);
@@ -81,14 +84,14 @@ namespace GameLab
          * Update the player.
          * Needs to be called in the GameLabGame.Update method.
          */
-        public void Update(GameLabGame game, GameTime gameTime)
+        public void Update(GameTime gameTime)
         {
             _playerInput.Update(gameTime);
 
             this.UpdateInventoryIndex(gameTime);
             this.UpdateDash(gameTime);
-            this.UpdateLocation(game, gameTime);
-            this.UpdateBuildingInteraction(game, gameTime);
+            this.UpdateLocation(gameTime);
+            this.UpdateBuildingInteraction(gameTime);
         }
 
         /**
@@ -170,11 +173,11 @@ namespace GameLab
         /**
          * Handle player's interaction with buildings.
          */
-        private void UpdateBuildingInteraction(GameLabGame game, GameTime gameTime)
+        private void UpdateBuildingInteraction(GameTime gameTime)
         {
             // Find buildings
-            int squareX = (int)(Location.X / game.SquareSize);
-            int squareY = (int)(Location.Y / game.SquareSize);
+            int squareX = (int)(Location.X / _game.SquareSize);
+            int squareY = (int)(Location.Y / _game.SquareSize);
             
             float minDistance = float.MaxValue;
             InteractiveBuilding closestInteractiveBuilding = null;
@@ -195,7 +198,7 @@ namespace GameLab
                     }
 
                     // Bounds checks
-                    if (x < 0 || x >= game.Map.GetLength(1) || y < 0 || y >= game.Map.GetLength(0))
+                    if (x < 0 || x >= _game.Map.GetLength(1) || y < 0 || y >= _game.Map.GetLength(0))
                     {
                         continue;
                     }
@@ -204,15 +207,15 @@ namespace GameLab
                     float distance = Vector2.DistanceSquared(
                         Location,
                         new Vector2(
-                            x * game.SquareSize + game.SquareSize / 2,
-                            y * game.SquareSize + game.SquareSize / 2
+                            x * _game.SquareSize + _game.SquareSize / 2,
+                            y * _game.SquareSize + _game.SquareSize / 2
                         )
                     );
 
                     // Check if the building is closer than the current closest building
                     if (distance < minDistance)
                     {
-                        Building building = game.Map[y, x];
+                        Building building = _game.Map[y, x];
 
                         if (building is InteractiveBuilding interactiveBuilding)
                         {
@@ -248,7 +251,7 @@ namespace GameLab
         /**
          * Move the player based on the gamepad input.
          */
-        private void UpdateLocation(GameLabGame game, GameTime gameTime)
+        private void UpdateLocation(GameTime gameTime)
         {
             Vector2 direction = _playerInput.MovementDirection;
 
@@ -319,7 +322,7 @@ namespace GameLab
             Vector2 delta = _velocity * (float) gameTime.ElapsedGameTime.TotalSeconds;
 
             // Calculate where to move to
-            delta = ClipDelta(game, Location, delta);
+            delta = ClipDelta(Location, delta);
 
             if (gameTime.ElapsedGameTime.TotalSeconds > 0)
                 _velocity = delta / (float) gameTime.ElapsedGameTime.TotalSeconds;
@@ -331,28 +334,28 @@ namespace GameLab
         /**
          * Clip player movement to prevent the player from moving through walls.
          */
-        private Vector2 ClipDelta(GameLabGame game, Vector2 location, Vector2 delta)
+        private Vector2 ClipDelta(Vector2 location, Vector2 delta)
         {
-            int squareX = (int)(location.X / game.SquareSize);
-            int squareY = (int)(location.Y / game.SquareSize);
+            int squareX = (int)(location.X / _game.SquareSize);
+            int squareY = (int)(location.Y / _game.SquareSize);
 
             // Check collisions with edges
-            if (squareX + 1 >= game.Map.GetLength(1) || game.Map[squareY, squareX + 1].Solid)
+            if (squareX + 1 >= _game.Map.GetLength(1) || _game.Map[squareY, squareX + 1].Solid)
             {
-                delta.X = Math.Min(delta.X, game.SquareSize - (location.X % game.SquareSize) - _radius);
+                delta.X = Math.Min(delta.X, _game.SquareSize - (location.X % _game.SquareSize) - _radius);
             }
-            if (squareX - 1 < 0 || game.Map[squareY, squareX - 1].Solid)
+            if (squareX - 1 < 0 || _game.Map[squareY, squareX - 1].Solid)
             {
-                delta.X = Math.Max(delta.X, -(location.X % game.SquareSize) + _radius);
+                delta.X = Math.Max(delta.X, -(location.X % _game.SquareSize) + _radius);
             }
 
-            if (squareY + 1 >= game.Map.GetLength(0) || game.Map[squareY + 1, squareX].Solid)
+            if (squareY + 1 >= _game.Map.GetLength(0) || _game.Map[squareY + 1, squareX].Solid)
             {
-                delta.Y = Math.Min(delta.Y, game.SquareSize - (location.Y % game.SquareSize) - _radius);
+                delta.Y = Math.Min(delta.Y, _game.SquareSize - (location.Y % _game.SquareSize) - _radius);
             }
-            if (squareY - 1 < 0 || game.Map[squareY - 1, squareX].Solid)
+            if (squareY - 1 < 0 || _game.Map[squareY - 1, squareX].Solid)
             {
-                delta.Y = Math.Max(delta.Y, -(location.Y % game.SquareSize) + _radius);
+                delta.Y = Math.Max(delta.Y, -(location.Y % _game.SquareSize) + _radius);
             }
 
             // Check collisions with corners
@@ -362,16 +365,16 @@ namespace GameLab
                 {
                     // Check whether neighbour in direction deltaX, deltaY is solid
                     if (
-                            squareX + deltaX >= game.Map.GetLength(1) ||
+                            squareX + deltaX >= _game.Map.GetLength(1) ||
                             squareX + deltaX < 0 ||
-                            squareY + deltaY >= game.Map.GetLength(0) ||
+                            squareY + deltaY >= _game.Map.GetLength(0) ||
                             squareY + deltaY < 0 ||
-                            game.Map[squareY + deltaY, squareX + deltaX].Solid
+                            _game.Map[squareY + deltaY, squareX + deltaX].Solid
                        )
                     {
                         Vector2 corner = new Vector2(
-                            (squareX + Math.Max(0, deltaX)) * game.SquareSize,
-                            (squareY + Math.Max(0, deltaY)) * game.SquareSize
+                            (squareX + Math.Max(0, deltaX)) * _game.SquareSize,
+                            (squareY + Math.Max(0, deltaY)) * _game.SquareSize
                         );
 
 

@@ -38,7 +38,7 @@ namespace GameLab
             ConfigurationManager.Initialize();
 
             Team team = new Team(0);
-            _player = new Player(PlayerIndex.One, team);
+            _player = new Player(PlayerIndex.One, team, this);
 
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
@@ -107,7 +107,7 @@ namespace GameLab
 
             ConfigurationManager.Update();
 
-            _player.Update(this, gameTime);
+            _player.Update(gameTime);
 
             base.Update(gameTime);
         }
