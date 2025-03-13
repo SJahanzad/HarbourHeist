@@ -34,6 +34,11 @@ namespace GameLab
         {
             Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
 
+            // Highlight the building when focused
+            // Keep the original color when not focused
+            Color normalTint = Color.White;
+            Color focusedTint = new Color(255, 255, 255, 128);
+
             // Draw the building
             spriteBatch.Draw(
                 texture,
@@ -43,7 +48,7 @@ namespace GameLab
                     game.SquareSize * Width,
                     game.SquareSize * Height
                 ),
-                Focused ? Color.White : Color.White * 0.5f
+                Focused ? focusedTint : normalTint
             );
 
             Focused = false;
