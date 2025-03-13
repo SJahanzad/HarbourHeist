@@ -35,6 +35,7 @@ namespace GameLab
             _graphics.ApplyChanges();
 
             ConfigurationManager.Initialize();
+            WorkshopConfigManager.Initialize();
 
             Team team = new Team(0);
             _player = new Player(PlayerIndex.One, team, this);

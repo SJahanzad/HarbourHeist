@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GameLab
 {
-    abstract public class CraftingBuilding : InteractiveBuilding
+    abstract public class Workshop : InteractiveBuilding
     {
         // The item that the building can craft
         private Item output;
@@ -19,13 +19,12 @@ namespace GameLab
         // Queue of items ready for pickup 
         private Queue<Team> readyItems;
 
-        protected CraftingBuilding(
+        protected Workshop(
             GameLabGame game,
             int squareX,
             int squareY,
-            int width,
-            int height
-        ) : base(game, squareX, squareY, width, height)
+            WorkshopConfigManager.WorkshopConfig config
+        ) : base(game, squareX, squareY, config.Width, config.Height)
         {
         }
     }

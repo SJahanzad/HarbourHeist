@@ -5,5 +5,6 @@ namespace GameLab
         None,
         Wood,
         Iron,
+        Barrel
     }
 }
