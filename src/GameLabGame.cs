@@ -54,7 +54,16 @@ namespace GameLab
             {
                 for (int j = 0; j < _numSquaresX; j++)
                 {
-                    if (!(i == 0 && j == 0) && random.Next(0, 5) == 1)
+                    if (i == 0 && j == 1)
+                    {
+                        Map[i, j] = new Workshop(
+                            this,
+                            j,
+                            i,
+                            WorkshopConfigManager.GetConfig(WorkshopType.Cooper)
+                        );
+                    }
+                    else if (!(i == 0 && j == 0) && random.Next(0, 5) == 1)
                     {
                         Map[i, j] = new ItemSourceBuilding(
                             this,

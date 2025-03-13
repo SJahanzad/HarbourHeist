@@ -1,31 +1,47 @@
+using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 
 namespace GameLab
 {
-    abstract public class Workshop : InteractiveBuilding
+    public class Workshop : InteractiveBuilding
     {
-        // The item that the building can craft
-        private Item output;
-
-        // List of ingredients needed to craft the output
-        private readonly Item[] ingredients;
-
         // How many of each ingredient is stored in the building
         private int[] storage;
-
-        // The maximum amount of each ingredient that can be stored in the building
-        private int storageLimit;
 
         // Queue of items ready for pickup 
         private Queue<Team> readyItems;
 
-        protected Workshop(
+        // The configuration of the workshop
+        private WorkshopConfig _config;
+
+        public Workshop(
             GameLabGame game,
             int squareX,
             int squareY,
-            WorkshopConfigManager.WorkshopConfig config
+            WorkshopConfig config
         ) : base(game, squareX, squareY, config.Width, config.Height)
         {
+            _config = config;
+            storage = new int[config.Ingredients.Length];
+            readyItems = new Queue<Team>();
+        }
+
+        public override void Update(GameTime gameTime)
+        {
+            throw new System.NotImplementedException();
+        }
+
+        public override void Draw(SpriteBatchWrapper spriteBatch)
+        {
+            switch (_config.Type)
+            {
+                case WorkshopType.Cooper:
+                    Draw(spriteBatch, Art.Cooper);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException("Unknown workshop type");
+            }
         }
     }
 }

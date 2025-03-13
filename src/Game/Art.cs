@@ -25,6 +25,7 @@ namespace GameLab
         public static Texture2D Lumberjack { get; private set; }
         public static Texture2D Mine { get; private set; }
         public static Texture2D Path { get; private set; }
+        public static Texture2D Cooper { get; private set; }
 
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
@@ -61,6 +62,13 @@ namespace GameLab
                 game.SquareSize,
                 game.SquareSize,
                 Color.White
+            );
+
+            Cooper = Utils.CreateRectangleTexture(
+                game.GraphicsDevice,
+                game.SquareSize,
+                game.SquareSize,
+                Color.Turquoise
             );
         }
     }
