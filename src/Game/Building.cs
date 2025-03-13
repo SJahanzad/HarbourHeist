@@ -15,11 +15,16 @@ namespace GameLab
         public int Width { get; }
         public int Height { get; }
 
-        abstract public void Draw(GameLabGame game, SpriteBatchWrapper spriteBatch);
-        abstract public void Update(GameTime gameTime, GameLabGame game);
+        // Copy of the game object
+        protected GameLabGame _game;
 
-        public Building(int squareX, int squareY, int width, int height)
+        abstract public void Draw(SpriteBatchWrapper spriteBatch);
+        abstract public void Update(GameTime gameTime);
+
+        public Building(GameLabGame game, int squareX, int squareY, int width, int height)
         {
+            _game = game;
+
             SquareX = squareX;
             SquareY = squareY;
 

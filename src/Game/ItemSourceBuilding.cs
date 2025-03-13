@@ -53,8 +53,15 @@ namespace GameLab
         // Record when players started picking up an item
         private Dictionary<Player, Interaction> _playerInteractions;
 
-        public ItemSourceBuilding(int squareX, int squareY, int width, int height, Item item) 
-            : base(squareX, squareY, width, height)
+        public ItemSourceBuilding(
+            GameLabGame game,
+            int squareX,
+            int squareY,
+            int width,
+            int height,
+            Item item
+        ) 
+            : base(game, squareX, squareY, width, height)
         {
             Item = item;
             _playerInteractions = new Dictionary<Player, Interaction>();
@@ -90,13 +97,12 @@ namespace GameLab
             }
         }
         
-        public override void Update(GameTime gameTime, GameLabGame game)
+        public override void Update(GameTime gameTime)
         {
             throw new System.NotImplementedException();
         }
 
         public override void Draw(
-            GameLabGame game,
             SpriteBatchWrapper spriteBatch
         )
         {
@@ -115,7 +121,7 @@ namespace GameLab
                     );
             }
 
-            base.Draw(game, spriteBatch, texture);
+            base.Draw(_game, spriteBatch, texture);
         }
     }
 }

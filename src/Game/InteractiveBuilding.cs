@@ -16,7 +16,13 @@ namespace GameLab
         public bool Focused { get; set; }
         public override bool Solid => true;
 
-        protected InteractiveBuilding(int squareX, int squareY, int width, int height) : base(squareX, squareY, width, height)
+        protected InteractiveBuilding(
+            GameLabGame game,
+            int squareX, 
+            int squareY, 
+            int width, 
+            int height
+        ) : base(game, squareX, squareY, width, height)
         {
         }
 

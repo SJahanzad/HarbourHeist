@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
 
 namespace GameLab
 {
@@ -20,7 +19,13 @@ namespace GameLab
         // Queue of items ready for pickup 
         private Queue<Team> readyItems;
 
-        protected CraftingBuilding(int squareX, int squareY, int width, int height) : base(squareX, squareY, width, height)
+        protected CraftingBuilding(
+            GameLabGame game,
+            int squareX,
+            int squareY,
+            int width,
+            int height
+        ) : base(game, squareX, squareY, width, height)
         {
         }
     }

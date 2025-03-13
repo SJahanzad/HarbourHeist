@@ -56,6 +56,7 @@ namespace GameLab
                     if (!(i == 0 && j == 0) && random.Next(0, 5) == 1)
                     {
                         Map[i, j] = new ItemSourceBuilding(
+                            this,
                             j, 
                             i,
                             1, 
@@ -67,6 +68,7 @@ namespace GameLab
                     else
                     {
                         Map[i, j] = new Path(
+                            this,
                             j,
                             i,
                             1,
@@ -109,7 +111,7 @@ namespace GameLab
             {
                 for (int j = 0; j < Map.GetLength(1); j++)
                 {
-                    Map[i, j].Draw(this, _spriteBatch);
+                    Map[i, j].Draw(_spriteBatch);
                 }
             }
 

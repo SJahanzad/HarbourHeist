@@ -6,27 +6,33 @@ namespace GameLab
     {
         public override bool Solid { get; } = false;
 
-        public Path(int squareX, int squareY, int width, int height) : base(squareX, squareY, width, height)
+        public Path(
+            GameLabGame game,
+            int squareX,
+            int squareY,
+            int width,
+            int height
+        ) : base(game, squareX, squareY, width, height)
         {
             this.Solid = false;
         }
 
-        public override void Draw(GameLabGame game, SpriteBatchWrapper spriteBatch)
+        public override void Draw(SpriteBatchWrapper spriteBatch)
         {
-            Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
+            Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
             spriteBatch.Draw(
                 Art.Path, 
                 new Rectangle(
                     (int) position.X,
                     (int) position.Y,
-                    game.SquareSize * Width,
-                    game.SquareSize * Height
+                    _game.SquareSize * Width,
+                    _game.SquareSize * Height
                 ), 
                 Color.White
             );
         }
 
-        public override void Update(GameTime gameTime, GameLabGame game)
+        public override void Update(GameTime gameTime)
         {
             throw new System.NotImplementedException();
         }
