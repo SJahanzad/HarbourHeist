@@ -121,7 +121,7 @@ namespace GameLab
                     );
             }
 
-            base.Draw(_game, spriteBatch, texture);
+            base.Draw(spriteBatch, texture);
         }
     }
 }

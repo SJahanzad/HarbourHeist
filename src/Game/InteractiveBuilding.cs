@@ -27,12 +27,11 @@ namespace GameLab
         }
 
         protected void Draw(
-            GameLabGame game, 
             SpriteBatchWrapper spriteBatch,
             Texture2D texture
         )
         {
-            Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
+            Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
 
             // Highlight the building when focused
             // Keep the original color when not focused
@@ -45,8 +44,8 @@ namespace GameLab
                 new Rectangle(
                     (int) position.X,
                     (int) position.Y,
-                    game.SquareSize * Width,
-                    game.SquareSize * Height
+                    _game.SquareSize * Width,
+                    _game.SquareSize * Height
                 ),
                 Focused ? focusedTint : normalTint
             );
