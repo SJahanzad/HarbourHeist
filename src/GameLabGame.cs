@@ -88,7 +88,7 @@ namespace GameLab
             _texture = new Texture2D(_spriteBatch.GraphicsDevice, 1, 1);
             _texture.SetData(new[] { Color.Black });
 
-            ItemDrawer.LoadContent(this);
+            ItemDrawer.LoadContent(this, Content);
 
             for (int i = 0; i < Map.GetLength(0); i++)
             {

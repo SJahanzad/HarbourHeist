@@ -22,6 +22,11 @@ namespace GameLab
             _spriteBatch.Draw(texture, position, color);
         }
 
+        public void Draw(Texture2D texture, Rectangle destinationRectangle, Rectangle sourceRectangle, Color color)
+        {
+            _spriteBatch.Draw(texture, destinationRectangle, sourceRectangle, color);
+        }
+
         public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color)
         {
             _spriteBatch.Draw(texture, destinationRectangle, color);
