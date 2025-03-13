@@ -1,5 +1,5 @@
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace GameLab
 {
@@ -14,37 +14,31 @@ namespace GameLab
     abstract public class InteractiveBuilding : Building
     {
         public bool Focused { get; set; }
-        protected Texture2D _focusedTexture;
-
         public override bool Solid => true;
 
         protected InteractiveBuilding(int squareX, int squareY, int width, int height) : base(squareX, squareY, width, height)
         {
         }
 
-        public override void Draw(GameLabGame game, SpriteBatchWrapper spriteBatch)
+        protected void Draw(
+            GameLabGame game, 
+            SpriteBatchWrapper spriteBatch,
+            Texture2D texture
+        )
         {
             Vector2 position = new Vector2(SquareX, SquareY) * game.SquareSize;
 
             // Draw the building
-            if (Focused)
-            {
-                // Draw the focused texture
-                spriteBatch.Draw(
-                    _focusedTexture, 
-                    new Rectangle((int) position.X, (int) position.Y, game.SquareSize * Width, game.SquareSize * Height),
-                    Color.White
-                );
-            }
-            else
-            {
-                // Draw regular texture
-                spriteBatch.Draw(
-                    _texture, 
-                    new Rectangle((int) position.X, (int) position.Y, game.SquareSize * Width, game.SquareSize * Height),
-                    Color.White
-                );
-            }
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(
+                    (int) position.X,
+                    (int) position.Y,
+                    game.SquareSize * Width,
+                    game.SquareSize * Height
+                ),
+                Focused ? Color.White : Color.White * 0.5f
+            );
 
             Focused = false;
         }

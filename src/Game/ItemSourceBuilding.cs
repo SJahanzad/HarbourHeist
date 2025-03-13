@@ -60,21 +60,6 @@ namespace GameLab
             _playerInteractions = new Dictionary<Player, Interaction>();
         }
 
-        public override void LoadContent(GameLabGame game)
-        {
-            _texture = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.Blue
-            );
-            _focusedTexture = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.MediumSlateBlue
-            );
-        }
 
         public void Interact(GameTime gameTime, Player p)
         {
@@ -108,6 +93,29 @@ namespace GameLab
         public override void Update(GameTime gameTime, GameLabGame game)
         {
             throw new System.NotImplementedException();
+        }
+
+        public override void Draw(
+            GameLabGame game,
+            SpriteBatchWrapper spriteBatch
+        )
+        {
+            Texture2D texture = null;
+            switch (Item)
+            {
+                case Item.Wood:
+                    texture = Art.Lumberjack;
+                    break;
+                case Item.Iron:
+                    texture = Art.Mine;
+                    break;
+                default:
+                    throw new System.ArgumentOutOfRangeException(
+                        "Cannot have item source building for item type " + Item
+                    );
+            }
+
+            base.Draw(game, spriteBatch, texture);
         }
     }
 }

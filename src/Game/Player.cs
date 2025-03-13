@@ -19,8 +19,6 @@ namespace GameLab
         // Player deceleration
         private float _deceleration;
 
-        // Player's texture
-        private Texture2D _texture;
         // Hitbox radius
         private float _radius = (int)(50 * GameLabGame.GlobalScale);
 
@@ -70,8 +68,6 @@ namespace GameLab
          */
         public void Initialize(GraphicsDevice graphics)
         {
-            // TODO: Load texture in a LoadContent function
-            _texture = Utils.CreateCircleTexture(graphics, (int)_radius, Color.Red);
             if (GamePad.GetState(_playerIndex).IsConnected)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
@@ -109,7 +105,7 @@ namespace GameLab
         public void Draw(SpriteBatchWrapper spriteBatch)
         {
             spriteBatch.Draw(
-                _texture, 
+                Art.Pirate,
                 new Vector2(
                     Location.X - _radius, 
                     Location.Y - _radius

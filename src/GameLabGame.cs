@@ -10,7 +10,6 @@ namespace GameLab
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatchWrapper _spriteBatch;
-        private Texture2D _texture;
 
         public Building[,] Map { get; set; }
         
@@ -85,19 +84,7 @@ namespace GameLab
         {
             _spriteBatch = new SpriteBatchWrapper(this, GraphicsDevice);
 
-            _texture = new Texture2D(_spriteBatch.GraphicsDevice, 1, 1);
-            _texture.SetData(new[] { Color.Black });
-
-            ItemDrawer.LoadContent(this, Content);
-
-            for (int i = 0; i < Map.GetLength(0); i++)
-            {
-                for (int j = 0; j < Map.GetLength(1); j++)
-                {
-                    Debug.Assert(Map[i, j] != null);
-                    Map[i, j].LoadContent(this);
-                }
-            }
+            Art.LoadContent(this, Content);
         }
 
         protected override void Update(GameTime gameTime)
