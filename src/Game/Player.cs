@@ -435,6 +435,7 @@ namespace GameLab
                 if (Inventory[index] == Item.None)
                 {
                     Inventory[index] = item;
+                    _inventoryIndex = index;
                     return;
                 }
             }
