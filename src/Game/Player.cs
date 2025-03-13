@@ -261,6 +261,7 @@ namespace GameLab
                     if (droppedOff)
                     {
                         Inventory[_inventoryIndex] = Item.None;
+                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
                     }
                     else
                     {
