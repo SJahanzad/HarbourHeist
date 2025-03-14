@@ -41,6 +41,11 @@ namespace GameLab
             _spriteBatch.Draw(texture, destinationRectangle, color);
         }
 
+        public void DrawString(SpriteFont font, string text, Vector2 position, Color color)
+        {
+            _spriteBatch.DrawString(font, text, position, color);
+        }
+
         public Vector2 ToIsometric(Vector2 position)
         {
             return position;
@@ -69,9 +74,9 @@ namespace GameLab
             else
             {
                 _spriteBatch.Begin(
-                    sortMode: SpriteSortMode.BackToFront,
-                    blendState: BlendState.AlphaBlend,
-                    samplerState: SamplerState.PointClamp);
+                    samplerState: SamplerState.PointClamp,
+                    blendState: BlendState.AlphaBlend
+                );
             }
         }
 
