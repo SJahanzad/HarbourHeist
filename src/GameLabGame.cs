@@ -131,7 +131,7 @@ namespace GameLab
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.SkyBlue);
+            GraphicsDevice.Clear(Color.White);
 
             _spriteBatch.Begin();
 

@@ -102,6 +102,35 @@ namespace GameLab
                 default:
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }
+
+            Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
+
+            // Draw ingredients in storage
+            int i = 0;
+            Vector2 storagePosition = position + new Vector2(32, 32);
+
+            foreach (KeyValuePair<Item, int> entry in storage)
+            {
+                Item item = entry.Key;
+                int count = entry.Value;
+
+                ItemDrawer.Draw(
+                    spriteBatch,
+                    item,
+                    storagePosition + new Vector2(32, 0) * i,
+                    false
+                );
+
+                // Draw count
+                spriteBatch.DrawString(
+                    Art.Arial,
+                    count.ToString(),
+                    storagePosition + new Vector2(32, 0) * i + Vector2.One * 5,
+                    Color.Black
+                );
+
+                i++;
+            }
         }
 
         /**

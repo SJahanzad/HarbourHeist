@@ -32,6 +32,9 @@ namespace GameLab
         public static Texture2D Path { get; private set; }
         public static Texture2D Cooper { get; private set; }
 
+        // Fonts
+        public static SpriteFont Arial { get; private set; }
+
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
             // Player textures
@@ -84,6 +87,9 @@ namespace GameLab
                 game.SquareSize,
                 Color.Turquoise
             );
+
+            // Fonts
+            Arial = content.Load<SpriteFont>("Arial");
         }
     }
 }
