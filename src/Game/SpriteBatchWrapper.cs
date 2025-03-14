@@ -17,9 +17,18 @@ namespace GameLab
             Isometric = isometric;
         }
 
-        public void Draw(Texture2D texture, Vector2 position, Color color)
+        public void Draw(Texture2D texture, Vector2 position, Color color, float spriteScale = 1f)
         {
-            _spriteBatch.Draw(texture, position, color);
+            _spriteBatch.Draw(
+                texture,
+                position,
+                null, //Source rectangle
+                color,
+                0f, //Rotation
+                Vector2.Zero, //Center of rotation
+                spriteScale,
+                SpriteEffects.None,
+                0f); //A depth of the layer
         }
 
         public void Draw(Texture2D texture, Rectangle destinationRectangle, Rectangle sourceRectangle, Color color)
@@ -53,12 +62,16 @@ namespace GameLab
                 _spriteBatch.Begin(
                     transformMatrix: isometricMatrix,
                     sortMode: SpriteSortMode.BackToFront,
-                    blendState: BlendState.AlphaBlend
+                    blendState: BlendState.AlphaBlend,
+                    samplerState: SamplerState.PointClamp
                 );
             }
             else
             {
-                _spriteBatch.Begin(sortMode: SpriteSortMode.BackToFront, blendState: BlendState.AlphaBlend);
+                _spriteBatch.Begin(
+                    sortMode: SpriteSortMode.BackToFront,
+                    blendState: BlendState.AlphaBlend,
+                    samplerState: SamplerState.PointClamp);
             }
         }
 

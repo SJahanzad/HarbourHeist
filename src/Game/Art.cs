@@ -21,6 +21,10 @@ namespace GameLab
         // Inventory textures
         public static Texture2D ItemSelected { get; private set; }
 
+        // Tile textures
+        public static Texture2D Pier { get; private set; }
+        public static Texture2D Water { get; private set; }
+
         // Building textures
         public static Texture2D Lumberjack { get; private set; }
         public static Texture2D Mine { get; private set; }
@@ -43,6 +47,10 @@ namespace GameLab
                 ItemWood.Height,
                 new Microsoft.Xna.Framework.Color(0, 0, 0, 50)
             );
+
+            //Tile textures
+            Pier = content.Load<Texture2D>("pier");
+            Water = content.Load<Texture2D>("water_option1");
 
             // Building textures
             Lumberjack = Utils.CreateRectangleTexture(

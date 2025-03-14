@@ -21,7 +21,7 @@ namespace GameLab
         {
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
             spriteBatch.Draw(
-                Art.Path, 
+                Art.Pier, 
                 new Rectangle(
                     (int) position.X,
                     (int) position.Y,

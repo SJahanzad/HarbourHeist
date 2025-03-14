@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using MonoGame.Extended.Particles.Modifiers.Interpolators;
 using static GameLab.ConfigurationManager;
 
 namespace GameLab
@@ -109,8 +110,9 @@ namespace GameLab
                 new Vector2(
                     Location.X - _radius, 
                     Location.Y - _radius
-                ), 
-                Color.White
+                ),
+                Color.White,
+                2f
             );
         }
 
