@@ -12,7 +12,7 @@ namespace GameLab
         private SpriteBatchWrapper _spriteBatch;
 
         public Building[,] Map { get; set; }
-        
+
         public static readonly float GlobalScale = 0.75f;
         public readonly int SquareSize = (int)(200 * GlobalScale);
         public readonly int MapWidth = 6;
@@ -63,17 +63,27 @@ namespace GameLab
                             WorkshopConfigManager.GetConfig(WorkshopType.Cooper)
                         );
                     }
-                    else if (!(i == 0 && j == 0) && random.Next(0, 5) == 1)
+                    else if (i == 0 && j == 2)
                     {
                         Map[i, j] = new ItemSourceBuilding(
                             this,
-                            j, 
+                            j,
                             i,
-                            1, 
+                            1,
                             1,
                             Item.Wood
                         );
-                            
+                    }
+                    else if (i == 0 && j == 3)
+                    {
+                        Map[i, j] = new ItemSourceBuilding(
+                            this,
+                            j,
+                            i,
+                            1,
+                            1,
+                            Item.Iron
+                        );
                     }
                     else
                     {
@@ -107,6 +117,14 @@ namespace GameLab
             ConfigurationManager.Update();
 
             _player.Update(gameTime);
+
+            for (int i = 0; i < Map.GetLength(0); i++)
+            {
+                for (int j = 0; j < Map.GetLength(1); j++)
+                {
+                    Map[i, j].Update(gameTime);
+                }
+            }
 
             base.Update(gameTime);
         }

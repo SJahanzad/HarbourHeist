@@ -6,6 +6,39 @@ namespace GameLab
 {
     public class Workshop : InteractiveBuilding
     {
+        private class Order
+        {
+            public Team team;
+            public float OrderPlacedTime;
+            public float OrderStartTime;
+            public float OrderDuration;
+
+            public Order(Team team, float orderPlacedTime, float orderDuration)
+            {
+                this.team = team;
+                this.OrderPlacedTime = orderPlacedTime;
+                this.OrderDuration = orderDuration;
+                this.OrderStartTime = -1;
+            }
+
+            public bool Started(GameTime gameTime)
+            {
+                return OrderStartTime != -1;
+            }
+
+            public bool Complete(GameTime gameTime)
+            {
+                return 
+                    Started(gameTime) &&
+                    OrderStartTime + OrderDuration < gameTime.TotalGameTime.TotalSeconds;
+            }
+
+            public void Start(GameTime gameTime)
+            {
+                OrderStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+            }
+        }
+
         // How many of each ingredient is stored in the building
         private Dictionary<Item, int> storage;
 
@@ -14,6 +47,9 @@ namespace GameLab
 
         // The configuration of the workshop
         private WorkshopConfig _config;
+
+        // Queue of orders
+        private Queue<Order> orders;
 
         public Workshop(
             GameLabGame game,
@@ -31,11 +67,29 @@ namespace GameLab
             }
             
             readyItems = new Queue<Team>();
+            orders = new Queue<Order>();
         }
 
         public override void Update(GameTime gameTime)
         {
-            throw new System.NotImplementedException();
+            // Process orders
+            if (orders.Count > 0)
+            {
+                Order order = orders.Peek();
+                if (!order.Started(gameTime))
+                {
+                    System.Console.WriteLine("Crafting started");
+                    order.Start(gameTime);
+                }
+
+                // Check if order is done
+                if (order.Complete(gameTime))
+                {
+                    System.Console.WriteLine("Crafting complete");
+                    readyItems.Enqueue(order.team);
+                    orders.Dequeue();
+                }
+            }
         }
 
         public override void Draw(SpriteBatchWrapper spriteBatch)
@@ -56,16 +110,75 @@ namespace GameLab
          * @param player The player picking up the item
          * @return The item picked up, or null if no item is available
          */
-        public bool DropOff(Player player, Item item)
+        public bool DropOff(GameTime gameTime, Player player, Item item)
         {
             // Check if the workshop can store the item
-            if (storage.ContainsKey(item) && storage[item] < _config.StorageLimit)
+            if (!storage.ContainsKey(item) || storage[item] > _config.StorageLimit)
             {
-                storage[item]++;
-                return true;
+                return false;
+            }
+            
+            // Workshop can store the item
+            storage[item]++;
+
+            // Check if the workshop has all the ingredients to start crafting
+            bool allIngredientsAvailable = true;
+            foreach (Item ingredient in _config.Ingredients)
+            {
+                if (!storage.ContainsKey(ingredient) || storage[ingredient] == 0)
+                {
+                    allIngredientsAvailable = false;
+                    break;
+                }
             }
 
-            return false;
+            if (allIngredientsAvailable)
+            {
+                // Start crafting
+                float duration = _config.CraftingDuration;
+                orders.Enqueue(
+                    new Order(
+                        player.Team, 
+                        (float) gameTime.TotalGameTime.TotalSeconds, 
+                        duration
+                    )
+                );
+                System.Console.WriteLine("Crafting started");
+
+                // Remove ingredients from storage
+                foreach (Item ingredient in _config.Ingredients)
+                {
+                    storage[ingredient]--;
+                }
+            }
+
+            return true;
+        }
+
+        /**
+         * Pick up an item from the workshop.
+         * 
+         * @param player The player picking up the item
+         * @return The item picked up, or Item.None if no item is available
+         */
+        public Item PickUp(Player player)
+        {
+            // Check if there is an item ready for pickup
+            if (readyItems.Count == 0)
+            {
+                return Item.None;
+            }
+
+            // Check if the player is on the correct team
+            Team team = readyItems.Peek();
+            if (team != player.Team)
+            {
+                return Item.None;
+            }
+
+            // Player is on the correct team
+            readyItems.Dequeue();
+            return _config.Output;
         }
     }
 }

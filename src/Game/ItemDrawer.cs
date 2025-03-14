@@ -40,6 +40,9 @@ namespace GameLab
                 case Item.Iron:
                     texture = Art.ItemIron;
                     break;
+                case Item.Barrel:
+                    texture = Art.ItemBarrel;
+                    break;
                 case Item.None:
                     break;
                 default:

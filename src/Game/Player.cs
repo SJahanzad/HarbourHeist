@@ -258,7 +258,7 @@ namespace GameLab
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
-                    bool droppedOff = workshop.DropOff(this, Inventory[_inventoryIndex]);
+                    bool droppedOff = workshop.DropOff(gameTime, this, Inventory[_inventoryIndex]);
                 
                     if (droppedOff)
                     {
@@ -268,6 +268,29 @@ namespace GameLab
                     else
                     {
                         _playerInput.Rumble(gameTime, 0.2f);
+                    }
+                }
+
+                // Handle picking up
+                if (_playerInput.PickUpPressed())
+                {
+                    if (InventoryFull())
+                    {
+                        // TODO: Handle full inventories (for now vibrate)
+                        _playerInput.Rumble(gameTime, 0.2f);
+                    }  
+                    else
+                    {
+                        Item item = workshop.PickUp(this);
+                        if (item != Item.None)
+                        {
+                            GiveItem(gameTime, item);
+                        }
+                        else
+                        {
+                            // TODO> Handle case where workshop has no items to pick up
+                            _playerInput.Rumble(gameTime, 0.2f);
+                        }
                     }
                 }
             }
@@ -444,6 +467,22 @@ namespace GameLab
 
             // TODO: Handle case where inventory is full (for now vibrate)
             _playerInput.Rumble(gameTime, 0.2f);
+        }
+
+        /**
+         * Check if the player's inventory is full.
+         */
+        public bool InventoryFull()
+        {
+            for (int i = 0; i < Inventory.Length; i++)
+            {
+                if (Inventory[i] == Item.None)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
     }
