@@ -37,5 +37,31 @@ namespace GameLab
             // Add the player to the team
             Players.Add(player);
         }
+
+        /**
+         * Equals method for the Team class.
+         * @param obj The object to compare to.
+         * @return True if the objects are equal, false otherwise.
+         */
+        public override bool Equals(object obj)
+        {
+            // Check if the object is null
+            if (obj == null)
+            {
+                return false;
+            }
+
+            // Check if the object is the same type
+            if (obj.GetType() != GetType())
+            {
+                return false;
+            }
+
+            // Cast the object to a Team
+            Team other = (Team)obj;
+
+            // Check if the team numbers are equal
+            return TeamNumber == other.TeamNumber;
+        }
     }
 }
