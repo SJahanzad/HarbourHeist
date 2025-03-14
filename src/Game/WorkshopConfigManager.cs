@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Microsoft.Xna.Framework.Input;
 using Newtonsoft.Json;
 
 namespace GameLab
@@ -35,11 +36,25 @@ namespace GameLab
         // Width and height in number of tiles
         public int Width { get; set; }
         public int Height { get; set; }
+
+        /**
+         * Update existing config with new values.
+         */
+        public void Update(WorkshopConfig newConfig)
+        {
+            Ingredients = newConfig.Ingredients;
+            Output = newConfig.Output;
+            StorageLimit = newConfig.StorageLimit;
+            CraftingDuration = newConfig.CraftingDuration;
+            Width = newConfig.Width;
+            Height = newConfig.Height;
+        }
     }
 
     public static class WorkshopConfigManager
     {
         private static Dictionary<WorkshopType, WorkshopConfig> _workshopConfigs = new Dictionary<WorkshopType, WorkshopConfig>();
+        private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();
 
         /**
          * Initializes the building config manager.
@@ -78,10 +93,37 @@ namespace GameLab
             foreach (WorkshopConfig config in configFile)
             {
                 System.Console.WriteLine("Loaded workshop config: " + config.Type);
+
+                if (_workshopConfigs.ContainsKey(config.Type))
+                {
+                    // Config already exists, overwrite it
+                    WorkshopConfig existingConfig = _workshopConfigs[config.Type];
+                    existingConfig.Update(config);
+                }
                 _workshopConfigs[config.Type] = config;
             }
         }
 
+        /**
+         * Updates the building configuration manager.
+         * This should be called in the game's update loop.
+         */
+        public static void Update()
+        {
+            _keyboardInputWrapper.Update();
+
+            // Reload the configuration file if F5 is pressed
+            if (_keyboardInputWrapper.IsButtonPressed(Keys.F5))
+            {
+                LoadConfig();
+            }
+        }
+
+        /**
+         * Get the configuration for a specific building type.
+         * If the config is not passed by reference, then reloading
+         * the config will not update the config in the game.
+         */
         public static WorkshopConfig GetConfig(WorkshopType workshopType)
         {
             if (_workshopConfigs == null)

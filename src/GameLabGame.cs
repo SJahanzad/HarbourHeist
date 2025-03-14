@@ -115,6 +115,7 @@ namespace GameLab
                 Exit();
 
             ConfigurationManager.Update();
+            WorkshopConfigManager.Update();
 
             _player.Update(gameTime);
 
