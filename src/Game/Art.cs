@@ -17,6 +17,7 @@ namespace GameLab
         // Item textures
         public static Texture2D ItemWood { get; private set; }
         public static Texture2D ItemIron { get; private set; }
+        public static Texture2D ItemBarrel { get; private set; }
 
         // Inventory textures
         public static Texture2D ItemSelected { get; private set; }
@@ -39,6 +40,11 @@ namespace GameLab
             // Item textures
             ItemWood = content.Load<Texture2D>("item_wood");
             ItemIron = content.Load<Texture2D>("iron");
+            ItemBarrel = Utils.CreateRectangleTexture(
+                game.GraphicsDevice,
+                32, 32,
+                Color.DarkRed
+            );
 
             // Inventory textures
             ItemSelected = Utils.CreateRectangleTexture(
