@@ -102,9 +102,7 @@ namespace GameLab
         {
         }
 
-        public override void Draw(
-            SpriteBatchWrapper spriteBatch
-        )
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             Texture2D texture = null;
             switch (Item)

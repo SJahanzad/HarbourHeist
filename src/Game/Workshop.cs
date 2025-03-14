@@ -37,6 +37,17 @@ namespace GameLab
             {
                 OrderStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
             }
+
+            public float PercentageComplete(GameTime gameTime)
+            {
+                if (!Started(gameTime))
+                {
+                    return 0;
+                }
+
+                float timeElapsed = (float) gameTime.TotalGameTime.TotalSeconds - OrderStartTime;
+                return timeElapsed / OrderDuration;
+            }
         }
 
         // How many of each ingredient is stored in the building
@@ -92,7 +103,7 @@ namespace GameLab
             }
         }
 
-        public override void Draw(SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             switch (_config.Type)
             {
@@ -130,6 +141,40 @@ namespace GameLab
                 );
 
                 i++;
+            }
+
+            // Show percentage complete 
+            Vector2 progressBarPosition = storagePosition + Vector2.UnitY * 40;
+            if (orders.Count > 0)
+            {
+                Order order = orders.Peek();
+                float percentage = order.PercentageComplete(gameTime);
+                spriteBatch.DrawString(
+                    Art.Arial,
+                    (percentage * 100).ToString("0") + "%",
+                    progressBarPosition,
+                    Color.Black
+                );
+            }
+
+            // Draw ready item
+            Vector2 readyItemPosition = progressBarPosition + Vector2.UnitY * 40;
+            if (readyItems.Count > 0)
+            {
+                ItemDrawer.Draw(
+                    spriteBatch,
+                    _config.Output,
+                    readyItemPosition,
+                    false
+                );
+
+                // Draw team number
+                spriteBatch.DrawString(
+                    Art.Arial,
+                    readyItems.Peek().TeamNumber.ToString(),
+                    readyItemPosition + Vector2.One * 5,
+                    Color.Black
+                );
             }
         }
 

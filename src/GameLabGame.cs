@@ -139,7 +139,7 @@ namespace GameLab
             {
                 for (int j = 0; j < Map.GetLength(1); j++)
                 {
-                    Map[i, j].Draw(_spriteBatch);
+                    Map[i, j].Draw(gameTime, _spriteBatch);
                 }
             }
 

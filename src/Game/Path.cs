@@ -17,7 +17,7 @@ namespace GameLab
             this.Solid = false;
         }
 
-        public override void Draw(SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
             spriteBatch.Draw(

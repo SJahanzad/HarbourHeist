@@ -18,7 +18,7 @@ namespace GameLab
         // Copy of the game object
         protected GameLabGame _game;
 
-        abstract public void Draw(SpriteBatchWrapper spriteBatch);
+        abstract public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch);
         abstract public void Update(GameTime gameTime);
 
         public Building(GameLabGame game, int squareX, int squareY, int width, int height)
