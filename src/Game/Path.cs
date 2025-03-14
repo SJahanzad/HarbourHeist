@@ -34,7 +34,6 @@ namespace GameLab
 
         public override void Update(GameTime gameTime)
         {
-            throw new System.NotImplementedException();
         }
     }
 }
