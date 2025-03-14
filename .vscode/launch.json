@@ -6,9 +6,9 @@
              "type": "coreclr",
              "request": "launch",
              "preLaunchTask": "Development Build (for testing)",
-             "program": "${workspaceFolder}/src/bin/Debug/net6.0/GameLab.dll",
+             "program": "${workspaceFolder}/src/bin/Debug/net8.0/GameLab.dll",
              "args": [],
-             "cwd": "${workspaceFolder}",
+             "cwd": "${workspaceFolder}/src",
              "console": "internalConsole",
              "stopAtEntry": false
          }
