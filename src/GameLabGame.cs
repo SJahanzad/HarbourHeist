@@ -3,8 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using Myra;
-using Myra.Graphics2D.UI;
-using System.IO;
+using System.Threading;
 
 namespace GameLab
 {
@@ -21,16 +20,14 @@ namespace GameLab
         public readonly int MapHeight = 5;
 
         Player _player;
-        private bool _isMainMenu = true;
-        private Desktop _desktop;
-        private MenuItem _startGameMenuItem;
-        private MenuItem _exitGameMenuItem;
+        private UI _ui;
 
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
+            _ui = new UI(this);
         }
 
         protected override void Initialize()
@@ -114,6 +111,8 @@ namespace GameLab
             _player.Initialize(_graphics.GraphicsDevice);
 
             base.Initialize();
+
+            _ui.showMainMenu();
         }
 
         protected override void LoadContent()
@@ -122,48 +121,26 @@ namespace GameLab
 
             Art.LoadContent(this, Content);
 
-            // Load the main menu content
-            MyraEnvironment.Game = this;
-
-            var panel = new Panel();
-
-            VerticalMenu menu = new VerticalMenu{
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            _startGameMenuItem = new MenuItem 
-            {
-                Text = "Start Game",
-            };
-            _startGameMenuItem.Selected += (sender, args) =>
-            {
-                _isMainMenu = false;
-            };
-            _exitGameMenuItem = new MenuItem 
-            {
-                Text = "Exit Game",
-            };
-            _exitGameMenuItem.Selected += (sender, args) =>
-            {
-                Exit();
-            };
-            menu.Items.Add(_startGameMenuItem);
-            menu.Items.Add(_exitGameMenuItem);
-            panel.Widgets.Add(menu);
-            _desktop = new Desktop();
-            _desktop.Root = panel;
+            _ui.Load();
         }
 
         protected override void Update(GameTime gameTime)
         {
-            if (_isMainMenu)
+            if (_ui.isMainMenu || _ui.isOptions)
             {
-                //do nothing
+                if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+                {
+                    _ui.isMainMenu = false;
+                    Thread.Sleep(100); //ugly hack until we fix key down vs key press (currently spams the menu open/close)
+                }
             }
             else
             {
                 if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
-                    _isMainMenu = true;
+                {
+                    _ui.isMainMenu = true;
+                    Thread.Sleep(100);//ugly hack until we fix key down vs key press (currently spams the menu open/close)
+                }
 
                 ConfigurationManager.Update();
                 WorkshopConfigManager.Update();
@@ -184,16 +161,15 @@ namespace GameLab
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.Black);
-
-            if (_isMainMenu)
+            if(_ui.isMainMenu || _ui.isOptions)
             {
-                //_desktop.Bounds = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
-                _desktop.Render();
-                return;
+                GraphicsDevice.Clear(Color.Black);
+                _ui.Draw();
             }
             else
             {
+                GraphicsDevice.Clear(Color.White);
+
                 _spriteBatch.Begin();
 
                 for (int i = 0; i < Map.GetLength(0); i++)

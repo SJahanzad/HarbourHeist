@@ -101,7 +101,7 @@ namespace GameLab
             catch (FileNotFoundException e)
             {
                 System.Console.WriteLine("Missing configuration file: " + e.Message);
-                throw e;
+                //throw e;
             }
         }
     }
