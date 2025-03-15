@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Input;
 using System;
 using Myra;
 using Myra.Graphics2D.UI;
+using System.IO;
 
 namespace GameLab
 {
@@ -20,13 +21,16 @@ namespace GameLab
         public readonly int MapHeight = 5;
 
         Player _player;
+        private bool _isMainMenu = true;
+        private Desktop _desktop;
+        private MenuItem _startGameMenuItem;
+        private MenuItem _exitGameMenuItem;
 
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
-
         }
 
         protected override void Initialize()
@@ -86,7 +90,7 @@ namespace GameLab
                             Item.Iron
                         );
                     }
-                    else if (i == _numSquaresY-1 && j == _numSquaresX-1)
+                    else if (i == _numSquaresY - 1 && j == _numSquaresX - 1)
                     {
                         Map[i, j] = new Ship(
                             this,
@@ -117,57 +121,104 @@ namespace GameLab
             _spriteBatch = new SpriteBatchWrapper(this, GraphicsDevice);
 
             Art.LoadContent(this, Content);
+
+            // Load the main menu content
+            MyraEnvironment.Game = this;
+
+            var panel = new Panel();
+
+            VerticalMenu menu = new VerticalMenu{
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            _startGameMenuItem = new MenuItem 
+            {
+                Text = "Start Game",
+            };
+            _startGameMenuItem.Selected += (sender, args) =>
+            {
+                _isMainMenu = false;
+            };
+            _exitGameMenuItem = new MenuItem 
+            {
+                Text = "Exit Game",
+            };
+            _exitGameMenuItem.Selected += (sender, args) =>
+            {
+                Exit();
+            };
+            menu.Items.Add(_startGameMenuItem);
+            menu.Items.Add(_exitGameMenuItem);
+            panel.Widgets.Add(menu);
+            _desktop = new Desktop();
+            _desktop.Root = panel;
         }
 
         protected override void Update(GameTime gameTime)
         {
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
-                Exit();
-
-            ConfigurationManager.Update();
-            WorkshopConfigManager.Update();
-
-            _player.Update(gameTime);
-
-            for (int i = 0; i < Map.GetLength(0); i++)
+            if (_isMainMenu)
             {
-                for (int j = 0; j < Map.GetLength(1); j++)
-                {
-                    Map[i, j].Update(gameTime);
-                }
+                //do nothing
             }
+            else
+            {
+                if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+                    _isMainMenu = true;
 
-            base.Update(gameTime);
+                ConfigurationManager.Update();
+                WorkshopConfigManager.Update();
+
+                _player.Update(gameTime);
+
+                for (int i = 0; i < Map.GetLength(0); i++)
+                {
+                    for (int j = 0; j < Map.GetLength(1); j++)
+                    {
+                        Map[i, j].Update(gameTime);
+                    }
+                }
+
+                base.Update(gameTime);
+            }
         }
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.White);
+            GraphicsDevice.Clear(Color.Black);
 
-            _spriteBatch.Begin();
-
-            for (int i = 0; i < Map.GetLength(0); i++)
+            if (_isMainMenu)
             {
-                for (int j = 0; j < Map.GetLength(1); j++)
-                {
-                    Map[i, j].Draw(gameTime, _spriteBatch);
-                }
+                //_desktop.Bounds = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
+                _desktop.Render();
+                return;
             }
+            else
+            {
+                _spriteBatch.Begin();
 
-            // Draw player inventory
-            _player.DrawInventory(
-                _spriteBatch,
-                new Vector2(
-                    _graphics.GraphicsDevice.Viewport.Width - SquareSize,
-                    100
-                )
-            );
+                for (int i = 0; i < Map.GetLength(0); i++)
+                {
+                    for (int j = 0; j < Map.GetLength(1); j++)
+                    {
+                        Map[i, j].Draw(gameTime, _spriteBatch);
+                    }
+                }
 
-            _player.Draw(_spriteBatch);
+                // Draw player inventory
+                _player.DrawInventory(
+                    _spriteBatch,
+                    new Vector2(
+                        _graphics.GraphicsDevice.Viewport.Width - SquareSize,
+                        100
+                    )
+                );
 
-            _spriteBatch.End();
+                _player.Draw(_spriteBatch);
 
-            base.Draw(gameTime);
+                _spriteBatch.End();
+
+                base.Draw(gameTime);
+            }
         }
     }
 }

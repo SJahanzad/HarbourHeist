@@ -1,0 +1,9 @@
+<Project>
+  <Panel>
+    <VerticalMenu HorizontalAlignment="Center" VerticalAlignment="Center" >
+      <MenuItem Id="_menuStartNewGame" Text="Start Game" />
+      <MenuItem Id="_menuOptions" Text="Options" />
+      <MenuItem Id="_menuQuit" Text="Quit" />
+    </VerticalMenu>
+  </Panel>
+</Project>
