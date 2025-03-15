@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+
+namespace GameLab
+{
+    public class Ship : InteractiveBuilding
+    {
+
+        // items stored in the ship
+        private Dictionary<Item, int> storage;
+
+        private Dictionary<Item, int> _orderList;
+
+        // private ConfigurationManager.Config _config;
+
+        public Ship(
+            GameLabGame game,
+            int squareX,
+            int squareY,
+            ConfigurationManager.Config config
+        ) : base(game, squareX, squareY, config.ShipWidth, config.ShipHeight)
+        {
+
+            _orderList = ConvertToEnumDictionary(config.OrderList);
+            
+            storage = new Dictionary<Item, int>();
+
+            foreach (Item item in _orderList.Keys)
+            {
+                storage[item] = 0;
+            }
+
+        }
+
+    public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
+    {
+        var result = new Dictionary<Item, int>();
+
+        foreach (var kvp in input)
+        {
+            if (Enum.TryParse(kvp.Key, out Item item))
+            {
+                result[item] = kvp.Value;
+            }
+        }
+        return result;
+    }
+
+        public override void Update(GameTime gameTime) { }
+
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        {
+            Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
+
+            // Draw items in ship storage
+            int i = 0;
+            Vector2 storagePosition = position + new Vector2(32, 32);
+
+            foreach (KeyValuePair<Item, int> entry in storage)
+            {
+                Item item = entry.Key;
+                int count = entry.Value;
+
+                ItemDrawer.Draw(
+                    spriteBatch,
+                    item,
+                    storagePosition + new Vector2(32, 0) * i,
+                    false
+                );
+
+                // Draw count
+                spriteBatch.DrawString(
+                    Art.Arial,
+                    count.ToString(),
+                    storagePosition + new Vector2(32, 0) * i + Vector2.One * 5,
+                    Color.Black
+                );
+
+                i++;
+            }
+        }
+
+        /**
+         * Drop off an item at the ship.
+         */
+        public bool DropOff(GameTime gameTime, Player player, Item item)
+        {
+            // Check if the ship can store the item
+            if (!storage.ContainsKey(item))
+            {
+                return false;
+            }
+
+            // TODO: do not allow dropoff of items not on the orderlist or more than on the orderlist
+            
+            // Workshop can store the item
+            storage[item]++;
+
+            return true;
+        }
+    }
+}

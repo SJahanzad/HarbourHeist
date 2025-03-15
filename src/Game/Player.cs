@@ -294,6 +294,26 @@ namespace GameLab
                     }
                 }
             }
+
+            // Handle interactions with the ship
+            if (closestInteractiveBuilding is Ship ship)
+            {
+                // Handle dropping off
+                if (_playerInput.DropOffPressed())
+                {
+                    bool droppedOff = ship.DropOff(gameTime, this, Inventory[_inventoryIndex]);
+                
+                    if (droppedOff)
+                    {
+                        Inventory[_inventoryIndex] = Item.None;
+                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                    }
+                    else
+                    {
+                        _playerInput.Rumble(gameTime, 0.2f);
+                    }
+                }
+            }
         }
 
         /**

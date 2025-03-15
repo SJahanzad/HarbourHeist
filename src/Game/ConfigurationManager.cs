@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Microsoft.Xna.Framework.Input;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace GameLab
 {
@@ -31,6 +32,14 @@ namespace GameLab
             // How long a player can release the pick up button before the pick up is cancelled 
             // (seconds)
             public float ItemSourceCancelThreshold { get; set; }
+
+            //Ship config
+
+            public int ShipWidth { get; set; }
+            public int ShipHeight { get; set; }
+
+            // Round configuration
+            public Dictionary<String, int> OrderList; //convert upon load, otherwise the json load gets messy
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();

@@ -12,5 +12,13 @@
     "playerRange": 1,
 
     "itemSourcePickUpDuration": 0.5,
-    "itemSourceCancelThreshold": 0.5
+    "itemSourceCancelThreshold": 0.5,
+
+    "ShipHeight": 1,
+    "ShipWidth": 1,
+
+    "OrderList": {
+        "Wood" : 1
+    }
+        
 }

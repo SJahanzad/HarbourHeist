@@ -85,6 +85,15 @@ namespace GameLab
                             Item.Iron
                         );
                     }
+                    else if (i == _numSquaresY-1 && j == _numSquaresX-1)
+                    {
+                        Map[i, j] = new Ship(
+                            this,
+                            j,
+                            i,
+                            ConfigurationManager.GetConfig()
+                        );
+                    }
                     else
                     {
                         Map[i, j] = new Path(

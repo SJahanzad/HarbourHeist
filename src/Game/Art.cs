@@ -32,6 +32,9 @@ namespace GameLab
         public static Texture2D Path { get; private set; }
         public static Texture2D Cooper { get; private set; }
 
+        //ship texture
+        public static Texture2D Ship { get; private set; }
+
         // Fonts
         public static SpriteFont Arial { get; private set; }
 
@@ -86,6 +89,13 @@ namespace GameLab
                 game.SquareSize,
                 game.SquareSize,
                 Color.Turquoise
+            );
+
+            Ship = Utils.CreateRectangleTexture(
+                game.GraphicsDevice,
+                game.SquareSize,
+                game.SquareSize,
+                Color.Tan
             );
 
             // Fonts
