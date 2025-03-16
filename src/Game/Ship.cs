@@ -33,19 +33,19 @@ namespace GameLab
 
         }
 
-    public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
-    {
-        var result = new Dictionary<Item, int>();
-
-        foreach (var kvp in input)
+        public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
         {
-            if (Enum.TryParse(kvp.Key, out Item item))
+            var result = new Dictionary<Item, int>();
+
+            foreach (var kvp in input)
             {
-                result[item] = kvp.Value;
+                if (Enum.TryParse(kvp.Key, out Item item))
+                {
+                    result[item] = kvp.Value;
+                }
             }
+            return result;
         }
-        return result;
-    }
 
         public override void Update(GameTime gameTime) { }
 
