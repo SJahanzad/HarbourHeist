@@ -2,7 +2,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
-using Myra;
 using System.Threading;
 
 namespace GameLab
@@ -21,6 +20,7 @@ namespace GameLab
 
         Player _player;
         private UI _ui;
+
 
         public GameLabGame()
         {
@@ -121,52 +121,36 @@ namespace GameLab
 
             Art.LoadContent(this, Content);
 
+            //Call the UI's load function. This loads/prepares all UI.
             _ui.Load();
         }
 
         protected override void Update(GameTime gameTime)
         {
-            if (_ui.isMainMenu || _ui.isOptions)
+            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+                _ui.showMainMenu();
+            }
+
+            ConfigurationManager.Update();
+            WorkshopConfigManager.Update();
+
+            _player.Update(gameTime);
+
+            for (int i = 0; i < Map.GetLength(0); i++)
+            {
+                for (int j = 0; j < Map.GetLength(1); j++)
                 {
-                    _ui.isMainMenu = false;
-                    Thread.Sleep(100); //ugly hack until we fix key down vs key press (currently spams the menu open/close)
+                    Map[i, j].Update(gameTime);
                 }
             }
-            else
-            {
-                if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
-                {
-                    _ui.isMainMenu = true;
-                    Thread.Sleep(100);//ugly hack until we fix key down vs key press (currently spams the menu open/close)
-                }
 
-                ConfigurationManager.Update();
-                WorkshopConfigManager.Update();
-
-                _player.Update(gameTime);
-
-                for (int i = 0; i < Map.GetLength(0); i++)
-                {
-                    for (int j = 0; j < Map.GetLength(1); j++)
-                    {
-                        Map[i, j].Update(gameTime);
-                    }
-                }
-
-                base.Update(gameTime);
-            }
+            base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
         {
-            if(_ui.isMainMenu || _ui.isOptions)
-            {
-                GraphicsDevice.Clear(Color.Black);
-                _ui.Draw();
-            }
-            else
+            if (_ui.getIsInGame())
             {
                 GraphicsDevice.Clear(Color.White);
 
@@ -195,6 +179,12 @@ namespace GameLab
 
                 base.Draw(gameTime);
             }
+            else
+            {
+                GraphicsDevice.Clear(Color.Black);
+            }
+
+            _ui.Draw();
         }
     }
 }
