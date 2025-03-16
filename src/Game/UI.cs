@@ -1,24 +1,21 @@
 using Microsoft.Xna.Framework;
 using Myra;
 using Myra.Graphics2D.UI;
-using GameLab;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.IO;
-using System;
+using Myra.Graphics2D;
+using Myra.Graphics2D.Brushes;
 
 namespace GameLab
 {
     public class UI
     {
-
-        public bool isMainMenu = true;
-        public bool isOptions = false;
         private Game _game;
+        private UIState UIState;
         private Desktop _desktop;
-        private Panel _mainMenuPanel;
-        private Window _optionsWindow;
-        private MenuItem _startGameMenuItem, _exitGameMenuItem, _optionsMenuItem;
+        private Panel MainMenu;
+        private Window OptionsMenu;
 
         public UI(Game game)
         {
@@ -31,100 +28,187 @@ namespace GameLab
             _desktop = new Desktop();
 
             //Main menu UI
-            _mainMenuPanel = new Panel();
+            MainMenu = new();
 
-            VerticalMenu menu = new VerticalMenu
+            VerticalMenu Menu = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
-            _startGameMenuItem = new MenuItem
+
+            MenuItem start = new()
             {
                 Text = "Start Game",
             };
-            _startGameMenuItem.Selected += (sender, args) =>
+
+            start.Selected += (sender, args) =>
             {
-                isMainMenu = false;
+                showInGame();
             };
-            _optionsMenuItem = new MenuItem
+
+            MenuItem options = new()
             {
                 Text = "Options",
             };
-            _optionsMenuItem.Selected += (sender, args) =>
+
+            options.Selected += (sender, args) =>
             {
-                isOptions = true;
-                isMainMenu = false;
                 showOptions();
             };
-            _exitGameMenuItem = new MenuItem
+
+            MenuItem exit = new()
             {
-                Text = "Exit Game",
+                Text = "Quit",
             };
-            _exitGameMenuItem.Selected += (sender, args) =>
+
+            exit.Selected += (sender, args) =>
             {
                 _game.Exit();
             };
-            menu.Items.Add(_startGameMenuItem);
-            menu.Items.Add(_optionsMenuItem);
-            menu.Items.Add(_exitGameMenuItem);
-            _mainMenuPanel.Widgets.Add(menu);
+
+            Menu.Items.Add(start);
+            Menu.Items.Add(options);
+            Menu.Items.Add(exit);
+            MainMenu.Widgets.Add(Menu);
 
             //Options UI
-            _optionsWindow = new Window
+            OptionsMenu = new()
             {
                 Title = "Options"
             };
-            _optionsWindow.Closed += (sender, args) =>
+
+            OptionsMenu.Closed += (sender, args) =>
             {
-                isOptions = false;
-                isMainMenu = true;
-                showMainMenu();
+                UIState = UIState.Options;
             };
 
-            HorizontalStackPanel main = new HorizontalStackPanel();
-            VerticalStackPanel labels = new VerticalStackPanel();
-            VerticalStackPanel values = new VerticalStackPanel();
+            VerticalStackPanel OptionsMenuContent = new();
+            HorizontalStackPanel OptionsMenuContentSplit = new();
+            VerticalStackPanel OptionsMenuContentSplitLabels = new();
+            VerticalStackPanel OptionsMenuContentSplitValues = new();
+            HorizontalStackPanel optionsMenuContentButtons = new();
 
             string jsonString = File.ReadAllText("config.json");
-            Dictionary<string, JsonElement> config = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(jsonString);
+            Dictionary<string, object> config = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonString);
             foreach (var kvp in config)
             {
                 var label = new Label
                 {
-                    Text = kvp.Key
+                    Text = kvp.Key,
+                    Margin = new Thickness(2)
                 };
-                labels.Widgets.Add(label);
+                OptionsMenuContentSplitLabels.Widgets.Add(label);
 
-                if(((JsonElement)kvp.Value).ValueKind == JsonValueKind.Number)
-                {
                     var textBox = new TextBox
                     {
                         Text = kvp.Value.ToString(),
+                        Margin = new Thickness(2)
                     };
-                    values.Widgets.Add(textBox);
-                }     
+                    textBox.TextChanged += (sender, args) =>
+                    {
+                        config[kvp.Key] = textBox.Text;//JsonDocument.Parse(textBox.Text).RootElement;
+                    };
+                    OptionsMenuContentSplitValues.Widgets.Add(textBox);    
             }
 
-            main.Widgets.Add(labels);
-            main.Widgets.Add(values);
-            _optionsWindow.Content = main;
-        }
+            Label saveButtonLabel = new Label
+            {
+                Text = "Save & Apply"
+            };
 
+            Button saveButton = new Button
+            {
+                Content = saveButtonLabel,
+                Background = new SolidBrush(Color.Blue),
+                Padding = new Thickness(5),
+                Margin = new Thickness(2),
+                Border = new SolidBrush(Color.White),
+                BorderThickness = new Thickness(2)
+            };
+
+            saveButton.Click += (sender, args) =>
+            {
+                Dictionary<string, JsonElement> jsonConfig = _getParsedJsonDict(ref config);
+                File.WriteAllText("config.json", JsonSerializer.Serialize(jsonConfig));
+                ConfigurationManager.LoadConfig();
+            };
+
+            /*Label applyConfigLabel = new Label
+            {
+                Text = "Apply To Game"
+            };
+            Button applyConfigButton = new Button
+            {
+                Content = applyConfigLabel,
+                Background = new SolidBrush(Color.Blue),
+                Padding = new Thickness(5),
+                Margin = new Thickness(2),
+                Border = new SolidBrush(Color.White),
+                BorderThickness = new Thickness(2)
+            };
+            
+            applyConfigButton.Click += (sender, args) =>
+            {
+                ConfigurationManager.LoadConfig();
+            };*/
+
+            OptionsMenuContentSplit.Widgets.Add(OptionsMenuContentSplitLabels);
+            OptionsMenuContentSplit.Widgets.Add(OptionsMenuContentSplitValues);
+            OptionsMenuContent.Widgets.Add(OptionsMenuContentSplit);
+            optionsMenuContentButtons.Widgets.Add(saveButton);
+            //optionsMenuContentButtons.Widgets.Add(applyConfigButton);
+            OptionsMenuContent.Widgets.Add(optionsMenuContentButtons);
+            OptionsMenu.Content = OptionsMenuContent;
+        }
+        public bool getIsMainMenu()
+        {
+            return UIState == UIState.MainMenu;
+        }
+        public bool getIsOptions()
+        {
+            return UIState == UIState.Options;
+        }
+        public bool getIsInGame()
+        {
+            return UIState == UIState.InGame;
+        }
         public void showMainMenu()
         {
-            _desktop.Root = _mainMenuPanel;
+            UIState = UIState.MainMenu;
+            _desktop.Root = MainMenu;
         }
 
         public void showOptions()
         {
-            _desktop.Root = _optionsWindow;
+            MainMenu.Widgets.Add(OptionsMenu);
+        }
+
+        public void showInGame(){
+            UIState = UIState.InGame;
+            _desktop.Root = null;
         }
         public void Draw()
         {
-            if (isMainMenu || isOptions)
+            if (UIState != UIState.InGame)
             {
                 _desktop.Render();
             }
+        }
+
+        /*
+         * Helper function to parse the user-defined option values from strings to JsonElements
+         * which are later saved to configuration file (config.json)
+         */
+        private Dictionary<string, JsonElement> _getParsedJsonDict(ref Dictionary<string, object> dict_in){
+            Dictionary<string, JsonElement> dict_out = new();
+
+            foreach (var kvp in dict_in)
+            {
+                string thing = kvp.Value.ToString();
+                dict_out[kvp.Key] = JsonDocument.Parse(kvp.Value.ToString()).RootElement;
+            }
+
+            return dict_out;
         }
     }
 }

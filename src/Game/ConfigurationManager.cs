@@ -62,12 +62,6 @@ namespace GameLab
         public static void Update()
         {
             _keyboardInputWrapper.Update();
-
-            // Reload the configuration file if F5 is pressed
-            if (_keyboardInputWrapper.IsButtonPressed(Keys.F5))
-            {
-                LoadConfig();
-            }
         }
 
         /**
@@ -87,7 +81,7 @@ namespace GameLab
         /**
          * Loads the configuration file into the config object.
          */
-        private static void LoadConfig()
+        public static void LoadConfig()
         {
             Console.WriteLine("Loading configuration...");
             try 
@@ -95,6 +89,7 @@ namespace GameLab
                 using (StreamReader r = new StreamReader("config.json"))
                 {
                     string json = r.ReadToEnd();
+
                     config = JsonConvert.DeserializeObject<Config>(json);
                 }
             }
@@ -103,6 +98,10 @@ namespace GameLab
                 System.Console.WriteLine("Missing configuration file: " + e.Message);
                 //throw e;
             }
+        }
+
+        public static void SaveConfig(Config config){
+            
         }
     }
 }
