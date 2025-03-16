@@ -21,7 +21,8 @@ namespace GameLab
         private float _deceleration;
 
         // Hitbox radius
-        private float _radius = (int)(50 * GameLabGame.GlobalScale);
+        private float _radius;
+        private float _spriteScale;
 
         // Player's index (used for gamepad input)
         private PlayerIndex _playerIndex;
@@ -61,6 +62,9 @@ namespace GameLab
             {
                 Inventory[i] = Item.None;
             }
+
+            _radius = _game.SquareSize * 0.25f;
+            _spriteScale = _radius / 32 * 2;
         }
 
         /**
@@ -112,7 +116,7 @@ namespace GameLab
                     Location.Y - _radius
                 ),
                 Color.White,
-                2f
+                _spriteScale
             );
         }
 

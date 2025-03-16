@@ -14,10 +14,10 @@ namespace GameLab
 
         public Building[,] Map { get; set; }
 
-        public static readonly float GlobalScale = 0.75f;
-        public readonly int SquareSize = (int)(200 * GlobalScale);
-        public readonly int MapWidth = 6;
-        public readonly int MapHeight = 5;
+        public static readonly float GlobalScale = 1;
+        public readonly int MapWidth = 30;
+        public readonly int MapHeight = 16;
+        public int SquareSize { get; private set; }
 
         Player _player;
         private UI _ui;
@@ -32,6 +32,19 @@ namespace GameLab
 
         protected override void Initialize()
         {
+            // Get screen size
+            int screenWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
+            int screenHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+
+            // Calculate square size based on screen size
+            SquareSize = 
+                (int)(Math.Min(
+                    screenWidth / (MapWidth + 2),
+                    screenHeight / (MapHeight + 2)
+                ) * GlobalScale);
+            Console.WriteLine(SquareSize);
+            Console.WriteLine(_graphics.GraphicsDevice.Viewport.Width);
+            Console.WriteLine(_graphics.GraphicsDevice.Viewport.Height);
             _graphics.PreferredBackBufferWidth = MapWidth * SquareSize;
             _graphics.PreferredBackBufferHeight = MapHeight * SquareSize;
             _graphics.ApplyChanges();
