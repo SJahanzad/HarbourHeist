@@ -10,7 +10,7 @@ namespace GameLab
         private static Dictionary<Item, Texture2D> _textures = new Dictionary<Item, Texture2D>();
         private static Texture2D _selectedTexture;
 
-        private const int ITEM_ICON_HEIGHT = 32;
+        public static int ITEM_ICON_HEIGHT { get; set; }
         
         /**
          * Draw an item

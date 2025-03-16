@@ -49,6 +49,8 @@ namespace GameLab
             _graphics.PreferredBackBufferHeight = MapHeight * SquareSize;
             _graphics.ApplyChanges();
 
+            ItemDrawer.ITEM_ICON_HEIGHT = (int) (SquareSize * 0.25f);
+
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
 

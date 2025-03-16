@@ -130,7 +130,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch, 
                     Inventory[i], 
-                    location + new Vector2(_radius * i + 30, 0),
+                    location + new Vector2((int) (_radius * (i + 1f)), 0),
                     i == _inventoryIndex 
                 );
             }

@@ -55,7 +55,7 @@ namespace GameLab
 
             // Draw items in ship storage
             int i = 0;
-            Vector2 storagePosition = position + new Vector2(32, 32);
+            Vector2 storagePosition = position + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
 
             foreach (KeyValuePair<Item, int> entry in storage)
             {
@@ -65,7 +65,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(32, 0) * i,
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, 0) * i,
                     false
                 );
 
@@ -73,7 +73,7 @@ namespace GameLab
                 spriteBatch.DrawString(
                     Art.Arial,
                     count.ToString(),
-                    storagePosition + new Vector2(32, 0) * i + Vector2.One * 5,
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, 0) * i + Vector2.One * 5,
                     Color.Black
                 );
 

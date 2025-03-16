@@ -118,7 +118,7 @@ namespace GameLab
 
             // Draw ingredients in storage
             int i = 0;
-            Vector2 storagePosition = position + new Vector2(32, 32);
+            Vector2 storagePosition = position + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
 
             foreach (KeyValuePair<Item, int> entry in storage)
             {
@@ -128,7 +128,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(32, 0) * i,
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, 0) * i,
                     false
                 );
 
@@ -136,7 +136,7 @@ namespace GameLab
                 spriteBatch.DrawString(
                     Art.Arial,
                     count.ToString(),
-                    storagePosition + new Vector2(32, 0) * i + Vector2.One * 5,
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, 0) * i + Vector2.One * 5,
                     Color.Black
                 );
 
@@ -144,7 +144,7 @@ namespace GameLab
             }
 
             // Show percentage complete 
-            Vector2 progressBarPosition = storagePosition + Vector2.UnitY * 40;
+            Vector2 progressBarPosition = storagePosition + Vector2.UnitY * ItemDrawer.ITEM_ICON_HEIGHT;
             if (orders.Count > 0)
             {
                 Order order = orders.Peek();
@@ -158,7 +158,7 @@ namespace GameLab
             }
 
             // Draw ready item
-            Vector2 readyItemPosition = progressBarPosition + Vector2.UnitY * 40;
+            Vector2 readyItemPosition = progressBarPosition + Vector2.UnitY * ItemDrawer.ITEM_ICON_HEIGHT;
             if (readyItems.Count > 0)
             {
                 ItemDrawer.Draw(
