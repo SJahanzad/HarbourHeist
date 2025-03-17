@@ -42,9 +42,6 @@ namespace GameLab
                     screenWidth / (MapWidth + 2),
                     screenHeight / (MapHeight + 2)
                 ) * GlobalScale);
-            Console.WriteLine(SquareSize);
-            Console.WriteLine(_graphics.GraphicsDevice.Viewport.Width);
-            Console.WriteLine(_graphics.GraphicsDevice.Viewport.Height);
             _graphics.PreferredBackBufferWidth = MapWidth * SquareSize;
             _graphics.PreferredBackBufferHeight = MapHeight * SquareSize;
             _graphics.ApplyChanges();
@@ -63,9 +60,10 @@ namespace GameLab
             int _numSquaresX = (int)(_width - SquareSize) / SquareSize;
             int _numSquaresY = (int)_height / SquareSize;
 
-            Map = new Building[_numSquaresY, _numSquaresX];
-
             Random random = new Random();
+
+            // Map = new Building[_numSquaresY, _numSquaresX];
+            Map = MapCreator.CreateMap(this);
 
             for (int i = 0; i < _numSquaresY; i++)
             {
@@ -113,13 +111,13 @@ namespace GameLab
                     }
                     else
                     {
-                        Map[i, j] = new Path(
-                            this,
-                            j,
-                            i,
-                            1,
-                            1
-                        );
+                        // Map[i, j] = new Path(
+                        //     this,
+                        //     j,
+                        //     i,
+                        //     1,
+                        //     1
+                        // );
                     }
                 }
             }
