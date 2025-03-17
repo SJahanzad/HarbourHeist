@@ -91,12 +91,7 @@ namespace GameLab
                 Color.Turquoise
             );
 
-            Ship = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.Tan
-            );
+            Ship = content.Load<Texture2D>("ship");
 
             // Fonts
             Arial = content.Load<SpriteFont>("Arial");
