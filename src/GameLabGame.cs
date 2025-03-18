@@ -19,6 +19,8 @@ namespace GameLab
         public int SquareSize { get; private set; }
 
         Player[] _players;
+        Effect[] _playerSpriteEffects;
+
         private UI _ui;
 
 
@@ -137,6 +139,10 @@ namespace GameLab
 
             //Call the UI's load function. This loads/prepares all UI.
             _ui.Load();
+
+            _playerSpriteEffects = new Effect[2];
+            _playerSpriteEffects[0] = null;
+            _playerSpriteEffects[1] = Content.Load<Effect>("Shader");
         }
 
         protected override void Update(GameTime gameTime)
@@ -182,6 +188,7 @@ namespace GameLab
                 }
 
                 // Draw player inventory
+                int playerIndex = 0;
                 foreach (Player player in _players)
                 {
                     player.DrawInventory(
@@ -192,7 +199,8 @@ namespace GameLab
                         )
                     );
 
-                    player.Draw(_spriteBatch);
+                    player.Draw(_spriteBatch, _playerSpriteEffects[playerIndex]);
+                    playerIndex++;
                 }
 
                 _spriteBatch.End();

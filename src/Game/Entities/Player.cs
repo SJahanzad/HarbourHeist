@@ -100,8 +100,12 @@ namespace GameLab
          * Draw the player.
          * Needs to be called in the GameLabGame.Draw method.
          */
-        public void Draw(SpriteBatchWrapper spriteBatch)
+        public void Draw(SpriteBatchWrapper spriteBatch, Effect effect=null)
         {
+            if (_playerIndex == PlayerIndex.Two)
+            {
+                effect?.CurrentTechnique.Passes[0].Apply();
+            }
             spriteBatch.Draw(
                 Art.Pirate,
                 new Vector2(
