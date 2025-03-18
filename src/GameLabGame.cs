@@ -52,7 +52,7 @@ namespace GameLab
             WorkshopConfigManager.Initialize();
 
             Team team = new Team(0);
-            _player = new Player(PlayerIndex.One, team, this);
+            _player = new Player(PlayerIndex.One, team, this, _graphics.GraphicsDevice);
 
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
@@ -121,7 +121,6 @@ namespace GameLab
                     }
                 }
             }
-            _player.Initialize(_graphics.GraphicsDevice);
 
             base.Initialize();
 
