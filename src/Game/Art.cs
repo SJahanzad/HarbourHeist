@@ -45,12 +45,8 @@ namespace GameLab
 
             // Item textures
             ItemWood = content.Load<Texture2D>("item_wood");
-            ItemIron = content.Load<Texture2D>("iron");
-            ItemBarrel = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                32, 32,
-                Color.DarkRed
-            );
+            ItemIron = content.Load<Texture2D>("item_iron");
+            ItemBarrel = content.Load<Texture2D>("item_barrel");
 
             // Inventory textures
             ItemSelected = Utils.CreateRectangleTexture(
