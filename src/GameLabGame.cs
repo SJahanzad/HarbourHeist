@@ -23,6 +23,7 @@ namespace GameLab
 
         private UI _ui;
 
+        public NPC[] NPCs { get; private set; }
 
         public GameLabGame()
         {
@@ -126,6 +127,30 @@ namespace GameLab
                 }
             }
 
+            // Create NPCs
+            NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
+
+            // Find a random location for the NPC that is not solid
+            for (int i = 0; i < NPCs.Length; i++)
+            {
+                int x = random.Next(_numSquaresX);
+                int y = random.Next(_numSquaresY);
+
+                while (Map[y, x].Solid)
+                {
+                    x = random.Next(_numSquaresX);
+                    y = random.Next(_numSquaresY);
+                }
+
+                NPCs[i] = new NPC(
+                    this,
+                    new Vector2(
+                        x * SquareSize + SquareSize / 2,
+                        y * SquareSize + SquareSize / 2
+                    )
+                );
+            }
+
             base.Initialize();
 
             _ui.showMainMenu();
@@ -160,14 +185,29 @@ namespace GameLab
                 player.Update(gameTime);
             }
 
-            for (int i = 0; i < Map.GetLength(0); i++)
+            if (_ui.getIsInGame())
             {
-                for (int j = 0; j < Map.GetLength(1); j++)
+                // Update players
+                foreach (Player player in _players)
                 {
-                    Map[i, j].Update(gameTime);
+                    player.Update(gameTime);
+                }
+
+                // Update NPCs
+                for (int i = 0; i < NPCs.Length; i++)
+                {
+                    NPCs[i].Update(gameTime);
+                }
+
+                // Update buildings
+                for (int i = 0; i < Map.GetLength(0); i++)
+                {
+                    for (int j = 0; j < Map.GetLength(1); j++)
+                    {
+                        Map[i, j].Update(gameTime);
+                    }
                 }
             }
-
             base.Update(gameTime);
         }
 
@@ -185,6 +225,12 @@ namespace GameLab
                     {
                         Map[i, j].Draw(gameTime, _spriteBatch);
                     }
+                }
+
+                // Draw NPCs
+                for (int i = 0; i < NPCs.Length; i++)
+                {
+                    NPCs[i].Draw(_spriteBatch);
                 }
 
                 // Draw player inventory
