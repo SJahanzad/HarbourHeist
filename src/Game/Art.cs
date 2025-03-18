@@ -67,12 +67,8 @@ namespace GameLab
                 game.SquareSize,
                 Color.SaddleBrown
             );
-            Mine = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.Gray
-            );
+            Mine = content.Load<Texture2D>("building_mine");
+            
             Path = Utils.CreateRectangleTexture(
                 game.GraphicsDevice,
                 game.SquareSize,

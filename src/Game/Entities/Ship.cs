@@ -53,6 +53,18 @@ namespace GameLab
         {
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
 
+            //Draw ship
+            spriteBatch.Draw(
+                Art.Ship,
+                new Rectangle(
+                    (int) position.X,
+                    (int) position.Y,
+                    _game.SquareSize * Width,
+                    _game.SquareSize * Height
+                ),
+                Color.White
+            );
+
             // Draw items in ship storage
             int i = 0;
             Vector2 storagePosition = position + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);

@@ -37,7 +37,7 @@ namespace GameLab
             int screenHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
 
             // Calculate square size based on screen size
-            SquareSize = 
+            SquareSize =
                 (int)(Math.Min(
                     screenWidth / (MapWidth + 2),
                     screenHeight / (MapHeight + 2)
@@ -46,7 +46,7 @@ namespace GameLab
             _graphics.PreferredBackBufferHeight = MapHeight * SquareSize;
             _graphics.ApplyChanges();
 
-            ItemDrawer.ITEM_ICON_HEIGHT = (int) (SquareSize * 0.25f);
+            ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.25f);
 
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
@@ -59,6 +59,8 @@ namespace GameLab
 
             int _numSquaresX = (int)(_width - SquareSize) / SquareSize;
             int _numSquaresY = (int)_height / SquareSize;
+
+            Console.WriteLine(_numSquaresX + " and " + _numSquaresY);
 
             Random random = new Random();
 
@@ -167,6 +169,24 @@ namespace GameLab
                 GraphicsDevice.Clear(Color.White);
 
                 _spriteBatch.Begin();
+
+                for (int i = 0; i < Map.GetLength(0); i++)
+                {
+                    for (int j = 0; j < Map.GetLength(1); j++)
+                    {
+                        Vector2 position = new Vector2(j, i) * SquareSize;
+                        _spriteBatch.Draw(
+                            Art.Water,
+                            new Rectangle(
+                                (int)position.X,
+                                (int)position.Y,
+                                SquareSize,
+                                SquareSize
+                            ),
+                            Color.White
+                        );
+                    }
+                }
 
                 for (int i = 0; i < Map.GetLength(0); i++)
                 {
