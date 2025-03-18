@@ -48,7 +48,7 @@ namespace GameLab
         /**
          * Create a new player
          */
-        public Player(PlayerIndex playerIndex, Team team, GameLabGame game)
+        public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics)
         {
             Location = new Vector2(_radius, _radius);
             _playerIndex = playerIndex;
@@ -65,14 +65,7 @@ namespace GameLab
 
             _radius = _game.SquareSize * 0.25f;
             _spriteScale = _radius / 32 * 2;
-        }
 
-        /**
-         * Initialize the player.
-         * Needs to be called in the GameLabGame.Initialize method.
-         */
-        public void Initialize(GraphicsDevice graphics)
-        {
             if (GamePad.GetState(_playerIndex).IsConnected)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);

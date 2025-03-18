@@ -72,7 +72,7 @@ namespace GameLab
             // Ensure configuration has been loaded
             if (config == null)
             {
-                throw new Exception("Configuration not loaded. Make sure to call ConfigurationManager.Initialize() first.");
+                LoadConfig();
             }
             return config;
         }
