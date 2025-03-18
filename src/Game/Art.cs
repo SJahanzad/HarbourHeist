@@ -14,6 +14,9 @@ namespace GameLab
         // Player textures
         public static Texture2D Pirate { get; private set; }
 
+        // NPC textures
+        public static Texture2D NPC { get; private set; }
+
         // Item textures
         public static Texture2D ItemWood { get; private set; }
         public static Texture2D ItemIron { get; private set; }
@@ -42,6 +45,13 @@ namespace GameLab
         {
             // Player textures
             Pirate = content.Load<Texture2D>("pirate");
+
+            // NPC textures
+            NPC = Utils.CreateCircleTexture(
+                game.GraphicsDevice,
+                ConfigurationManager.GetConfig().NPC.HitboxRadius,
+                Color.LightCoral
+            );
 
             // Item textures
             ItemWood = content.Load<Texture2D>("item_wood");

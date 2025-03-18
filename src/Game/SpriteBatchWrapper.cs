@@ -74,6 +74,7 @@ namespace GameLab
             else
             {
                 _spriteBatch.Begin(
+                    sortMode: SpriteSortMode.Immediate,
                     samplerState: SamplerState.PointClamp,
                     blendState: BlendState.AlphaBlend
                 );

@@ -40,6 +40,16 @@ namespace GameLab
 
             // Round configuration
             public Dictionary<String, int> OrderList; //convert upon load, otherwise the json load gets messy
+
+            // NPC configuration
+            public class NPCConfig {
+                public int NumNPCs { get; set; }
+                public float MaxVelocity { get; set; }
+                public float Acceleration { get; set; }
+                public float Deceleration { get; set; }
+                public int HitboxRadius { get; set; }
+            }
+            public NPCConfig NPC { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();
@@ -62,6 +72,11 @@ namespace GameLab
         public static void Update()
         {
             _keyboardInputWrapper.Update();
+            
+            if (_keyboardInputWrapper.IsButtonPressed(Keys.F5))
+            {
+                LoadConfig();
+            }
         }
 
         /**

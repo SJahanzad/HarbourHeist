@@ -24,8 +24,6 @@ namespace GameLab
                         map[y, x] = new ItemSourceBuilding(game, x, y, 1, 1, Item.Iron);
                     } else if (buildingType < 7) {
                         map[y, x] = new ItemSourceBuilding(game, x, y, 1, 1, Item.Wood);
-                    } else if (buildingType < 30) {
-                        map[y, x] = new Water(game, x, y, 1, 1);
                     } else {
                         map[y, x] = new Path(game, x, y, 1, 1);
                     }
