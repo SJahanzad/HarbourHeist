@@ -18,7 +18,7 @@ namespace GameLab
         public readonly int MapHeight = 16;
         public int SquareSize { get; private set; }
 
-        Player _player;
+        Player[] _players;
         private UI _ui;
 
 
@@ -52,7 +52,9 @@ namespace GameLab
             WorkshopConfigManager.Initialize();
 
             Team team = new Team(0);
-            _player = new Player(PlayerIndex.One, team, this, _graphics.GraphicsDevice);
+            _players = new Player[2];
+            _players[0] = new Player(PlayerIndex.One, team, this, _graphics.GraphicsDevice);
+            _players[1] = new Player(PlayerIndex.Two, team, this, _graphics.GraphicsDevice);
 
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
@@ -147,7 +149,10 @@ namespace GameLab
             ConfigurationManager.Update();
             WorkshopConfigManager.Update();
 
-            _player.Update(gameTime);
+            foreach (Player player in _players)
+            {
+                player.Update(gameTime);
+            }
 
             for (int i = 0; i < Map.GetLength(0); i++)
             {
@@ -177,15 +182,18 @@ namespace GameLab
                 }
 
                 // Draw player inventory
-                _player.DrawInventory(
-                    _spriteBatch,
-                    new Vector2(
-                        _graphics.GraphicsDevice.Viewport.Width - SquareSize,
-                        100
-                    )
-                );
+                foreach (Player player in _players)
+                {
+                    player.DrawInventory(
+                        _spriteBatch,
+                        new Vector2(
+                            _graphics.GraphicsDevice.Viewport.Width - SquareSize,
+                            100
+                        )
+                    );
 
-                _player.Draw(_spriteBatch);
+                    player.Draw(_spriteBatch);
+                }
 
                 _spriteBatch.End();
 
