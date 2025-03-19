@@ -151,71 +151,78 @@ namespace GameLab
             optionsMenuContent.Widgets.Add(optionsMenuContentButtons);
             _optionsMenu.Content = optionsMenuContent;
         }
-        private void _initInventory(Player player)
+        private void _initInventory()
         {
             _inventoryPanel = new Panel
             {
                 VerticalAlignment = VerticalAlignment.Top,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 Top = 20
             };
-
-            Grid grid = new Grid
+            HorizontalStackPanel horizontal = new HorizontalStackPanel();
+            int playerIndex = 1;
+            foreach (Player player in _game.GetPlayers())
             {
-                ColumnSpacing = 40,
-                HorizontalAlignment = HorizontalAlignment.Center
-            };
-
-            grid.ColumnsProportions.Add(new Proportion());
-            grid.ColumnsProportions.Add(new Proportion());
-            grid.ColumnsProportions.Add(new Proportion());
-            grid.ColumnsProportions.Add(new Proportion());
-            grid.ColumnsProportions.Add(new Proportion());
-
-            int i = 1;
-            byte[] ttfData = File.ReadAllBytes("Content/Arial.ttf");
-            FontSystem ofs = new FontSystem();
-            ofs.AddFont(ttfData);
-
-            Label inventoryLabel = new()
-            {
-                Text = "Player " + i + ":" 
-            };
-            inventoryLabel.Font = ofs.GetFont(32);
-
-            Grid.SetColumn(inventoryLabel, 0);
-            grid.Widgets.Add(inventoryLabel);
-
-            for(int j = 1; j < 4; j++)
-            {
-                TextureRegion tex;
-                if(player.GetInventoryIndex() == j-1)
+                Grid grid = new Grid
                 {
-                    tex = new TextureRegion(Art.InventoryBackgroundSelected);
-                }else{
-                    tex = new TextureRegion(Art.InventoryBackgroundUnselected);
+                    ColumnSpacing = 40,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+
+                grid.ColumnsProportions.Add(new Proportion());
+                grid.ColumnsProportions.Add(new Proportion());
+                grid.ColumnsProportions.Add(new Proportion());
+                grid.ColumnsProportions.Add(new Proportion());
+                grid.ColumnsProportions.Add(new Proportion());
+
+                byte[] ttfData = File.ReadAllBytes("Content/Arial.ttf");
+                FontSystem ofs = new FontSystem();
+                ofs.AddFont(ttfData);
+
+                Label inventoryLabel = new()
+                {
+                    Text = "Player " + playerIndex + ":" 
+                };
+                inventoryLabel.Font = ofs.GetFont(32);
+
+                Grid.SetColumn(inventoryLabel, 0);
+                grid.Widgets.Add(inventoryLabel);
+
+                for(int j = 1; j < 4; j++)
+                {
+                    TextureRegion tex;
+                    if(player.GetInventoryIndex() == j-1)
+                    {
+                        tex = new TextureRegion(Art.InventoryBackgroundSelected);
+                    }else{
+                        tex = new TextureRegion(Art.InventoryBackgroundUnselected);
+                    }
+                    
+                    var backgroundImage = new Image
+                    {
+                        Renderable = tex,
+                        Scale = new Vector2(2,2)
+                    };
+                    Grid.SetColumn(backgroundImage, j);
+                    grid.Widgets.Add(backgroundImage);
                 }
-                
-                var backgroundImage = new Image
+                int columnIndex = 1;
+                foreach (Item item in player.Inventory)
                 {
-                    Renderable = tex,
-                    Scale = new Vector2(2,2)
-                };
-                Grid.SetColumn(backgroundImage, j);
-                grid.Widgets.Add(backgroundImage);
+                    var itemImage = new Image
+                    {
+                        Renderable = new TextureRegion(Utils.GetItemTexture(item)),
+                        Scale = new Vector2(2,2)
+                    };
+                    Grid.SetColumn(itemImage, columnIndex);
+                    grid.Widgets.Add(itemImage);
+                    columnIndex++;
+                }
+                horizontal.Widgets.Add(grid);
+                playerIndex++;
             }
 
-            foreach (Item item in player.Inventory)
-            {
-                var itemImage = new Image
-                {
-                    Renderable = new TextureRegion(Utils.GetItemTexture(item)),
-                    Scale = new Vector2(2,2)
-                };
-                Grid.SetColumn(itemImage, i);
-                grid.Widgets.Add(itemImage);
-                i++;
-            }
-            _inventoryPanel.Widgets.Add(grid);
+            _inventoryPanel.Widgets.Add(horizontal);
         }
 
         public void Draw()
@@ -224,11 +231,8 @@ namespace GameLab
 
             if(_uiState == UIState.InGame)
             {
-                foreach (Player player in _game.GetPlayers())
-                {
-                    _initInventory(player);
+                    _initInventory();
                     _desktop.Root = _inventoryPanel;
-                }
             }
 
             _desktop.Render();

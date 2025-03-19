@@ -9,12 +9,12 @@ namespace GameLab
     {
         public static Building[,] CreateMap(GameLabGame game)
         {
-            Building[,] map = new Building[game.MapHeight, game.MapWidth - 1];
+            Building[,] map = new Building[game.MapHeight, game.MapWidth];
             Random random = new Random();
 
             for (int y = 0; y < game.MapHeight; y++)
             {
-                for (int x = 0; x < game.MapWidth - 1; x++)
+                for (int x = 0; x < game.MapWidth; x++)
                 {
                     // generate random building
                     int buildingType = random.Next(0, 100);

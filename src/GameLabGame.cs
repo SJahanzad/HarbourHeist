@@ -62,7 +62,8 @@ namespace GameLab
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
 
-            int _numSquaresX = (int)(_width - SquareSize) / SquareSize;
+            //int _numSquaresX = (int)(_width - SquareSize) / SquareSize; this was reserving space for inventory
+            int _numSquaresX = (int)_width / SquareSize;
             int _numSquaresY = (int)_height / SquareSize;
 
             Console.WriteLine(_numSquaresX + " and " + _numSquaresY);
@@ -257,13 +258,13 @@ namespace GameLab
                 int playerIndex = 0;
                 foreach (Player player in _players)
                 {
-                    player.DrawInventory(
+                    /*player.DrawInventory(
                         _spriteBatch,
                         new Vector2(
                             _graphics.GraphicsDevice.Viewport.Width - SquareSize,
                             100
                         )
-                    );
+                    );*/
 
                     player.Draw(_spriteBatch, _playerSpriteEffects[playerIndex]);
                     playerIndex++;
