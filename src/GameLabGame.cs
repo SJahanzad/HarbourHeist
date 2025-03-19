@@ -2,7 +2,10 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
-using System.Threading;
+using MonoGame.Extended.Tiled;
+using MonoGame.Extended.Tiled.Renderers;
+using MonoGame.Extended;
+using MonoGame.Extended.ViewportAdapters;
 
 namespace GameLab
 {
@@ -25,6 +28,11 @@ namespace GameLab
 
         public NPC[] NPCs { get; private set; }
 
+        // Tiled map
+        TiledMap _tiledMap;
+        TiledMapRenderer _tiledMapRenderer;
+        private OrthographicCamera _camera;
+
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -35,19 +43,10 @@ namespace GameLab
 
         protected override void Initialize()
         {
-            // Get screen size
-            int screenWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
-            int screenHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+            int width = GraphicsDevice.DisplayMode.Width;
+            int height = GraphicsDevice.DisplayMode.Height;
 
-            // Calculate square size based on screen size
-            SquareSize =
-                (int)(Math.Min(
-                    screenWidth / (MapWidth + 2),
-                    screenHeight / (MapHeight + 2)
-                ) * GlobalScale);
-            _graphics.PreferredBackBufferWidth = MapWidth * SquareSize;
-            _graphics.PreferredBackBufferHeight = MapHeight * SquareSize;
-            _graphics.ApplyChanges();
+            SquareSize = 32;
 
             ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.25f);
 
@@ -69,7 +68,7 @@ namespace GameLab
 
             Random random = new Random();
 
-            // Map = new Building[_numSquaresY, _numSquaresX];
+            Map = new Building[_numSquaresY, _numSquaresX];
             Map = MapCreator.CreateMap(this);
 
             for (int i = 0; i < _numSquaresY; i++)
@@ -162,6 +161,31 @@ namespace GameLab
         {
             _spriteBatch = new SpriteBatchWrapper(this, GraphicsDevice);
 
+            // Load map
+            _tiledMap = Content.Load<TiledMap>("map/map");
+            _tiledMap.GetLayer("prototype").Opacity = 0;
+            _tiledMapRenderer = new TiledMapRenderer(GraphicsDevice, _tiledMap);
+
+            // Get map width and height
+            var mapLayer = _tiledMap.GetLayer<TiledMapTileLayer>("map");
+
+            var mapWidth = (mapLayer.Width - 1) * mapLayer.TileWidth;
+            var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
+
+            // Set camera zoom and position
+            var viewportAdapter = new BoxingViewportAdapter(
+                Window, 
+                GraphicsDevice, 
+                mapWidth,
+                mapHeight
+            );
+            _camera = new OrthographicCamera(viewportAdapter);
+            _camera.LookAt(new Vector2(
+                _tiledMap.WidthInPixels / 2,
+                _tiledMap.HeightInPixels / 2
+            ));
+
+            // Load all art
             Art.LoadContent(this, Content);
 
             //Call the UI's load function. This loads/prepares all UI.
@@ -170,6 +194,40 @@ namespace GameLab
             _playerSpriteEffects = new Effect[2];
             _playerSpriteEffects[0] = null;
             _playerSpriteEffects[1] = Content.Load<Effect>("Shader");
+
+            // Read map
+            // var tileLayer = _tiledMap.GetLayer<TiledMapTileLayer>("prototype");
+            //
+            // var properties = tileLayer.Properties;
+            //
+            // foreach (var property in properties)
+            // {
+            //     Console.WriteLine("Found a property " + property.Key + " " + property.Value);
+            // }
+            //
+            // foreach (var tile in tileLayer.Tiles)
+            // {
+            //     // var properties = 
+            //
+            //     // Read tile properties
+            //
+            //     foreach (var tileSet in _tiledMap.Tilesets)
+            //     {
+            //         var tileSetTile = tileSet.Tiles.Find(t => t.LocalTileIdentifier == tile.GlobalIdentifier - 1);
+            //
+            //         if (tileSetTile != null)
+            //         {
+            //             foreach (var property in tileSetTile.Properties)
+            //             {
+            //                 Console.WriteLine("Found a property " + property.Key + " " + property.Value);
+            //             }
+            //         }
+            //     }
+            //
+            //
+            //     Console.WriteLine("Found a tile at " + tile.X + " " + tile.Y + " with id " + tile.Flags);
+            // }
+
         }
 
         protected override void Update(GameTime gameTime)
@@ -182,13 +240,10 @@ namespace GameLab
             ConfigurationManager.Update();
             WorkshopConfigManager.Update();
 
-            foreach (Player player in _players)
-            {
-                player.Update(gameTime);
-            }
-
             if (_ui.GetIsInGame())
             {
+                _tiledMapRenderer.Update(gameTime);
+
                 // Update players
                 foreach (Player player in _players)
                 {
@@ -210,11 +265,17 @@ namespace GameLab
                     }
                 }
             }
+
+
+
             base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
         {
+            GraphicsDevice.Clear(Color.Black);
+            _tiledMapRenderer.Draw();
+
             if (_ui.GetIsInGame())
             {
                 GraphicsDevice.Clear(Color.White);
@@ -239,13 +300,15 @@ namespace GameLab
                     }
                 }
 
-                for (int i = 0; i < Map.GetLength(0); i++)
-                {
-                    for (int j = 0; j < Map.GetLength(1); j++)
-                    {
-                        Map[i, j].Draw(gameTime, _spriteBatch);
-                    }
-                }
+                _tiledMapRenderer.Draw(_camera.GetViewMatrix());
+
+                // for (int i = 0; i < Map.GetLength(0); i++)
+                // {
+                //     for (int j = 0; j < Map.GetLength(1); j++)
+                //     {
+                //         Map[i, j].Draw(gameTime, _spriteBatch);
+                //     }
+                // }
 
                 // Draw NPCs
                 for (int i = 0; i < NPCs.Length; i++)

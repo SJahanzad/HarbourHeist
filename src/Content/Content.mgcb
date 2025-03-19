@@ -171,3 +171,7 @@
 /processorParam:TextureFormat=Color
 /build:water_option2.png
 
+#begin map.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/map.tmx

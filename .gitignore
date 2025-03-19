@@ -64,3 +64,6 @@ monodroid*.msi
 
 artifacts/
 .vs/
+
+# Tiled Map Editor
+*.tiled-session
