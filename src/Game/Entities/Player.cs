@@ -99,7 +99,7 @@ namespace GameLab
                 Inventory[i] = Item.None;
             }
 
-            _spriteScale = HitboxRadius / 32 * 2;
+            _spriteScale = 2*HitboxRadius / 32 * 2;
 
             if (GamePad.GetState(_playerIndex).IsConnected)
             {
@@ -201,6 +201,10 @@ namespace GameLab
             {
                 _inventoryIndex = (_inventoryIndex + 1) % Inventory.Length;
             }
+        }
+
+        public int GetInventoryIndex(){
+            return _inventoryIndex;
         }
 
         /**

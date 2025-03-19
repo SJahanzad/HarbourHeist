@@ -24,6 +24,8 @@ namespace GameLab
 
         // Inventory textures
         public static Texture2D ItemSelected { get; private set; }
+        public static Texture2D InventoryBackgroundSelected { get; private set; }
+        public static Texture2D InventoryBackgroundUnselected { get; private set; }
 
         // Tile textures
         public static Texture2D Pier { get; private set; }
@@ -63,8 +65,11 @@ namespace GameLab
                 game.GraphicsDevice,
                 ItemWood.Width,
                 ItemWood.Height,
-                new Microsoft.Xna.Framework.Color(0, 0, 0, 50)
+                new Color(0, 0, 0, 50)
             );
+
+            InventoryBackgroundSelected = content.Load<Texture2D>("inventory_slot");
+            InventoryBackgroundUnselected = content.Load<Texture2D>("inventory_slot_unselected");
 
             //Tile textures
             Pier = content.Load<Texture2D>("pier");
@@ -86,12 +91,7 @@ namespace GameLab
                 Color.White
             );
 
-            Cooper = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.Turquoise
-            );
+            Cooper = content.Load<Texture2D>("building_cooper");
 
             Ship = content.Load<Texture2D>("ship");
 

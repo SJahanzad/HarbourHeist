@@ -6,18 +6,25 @@ using System.Text.Json;
 using System.IO;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
+using Myra.Graphics2D.TextureAtlases;
+using Microsoft.Xna.Framework.Graphics;
+using System.Xml;
+using System;
+using Microsoft.Xna.Framework.Input.Touch;
+using FontStashSharp;
 
 namespace GameLab
 {
     public class UI
     {
-        private Game _game;
-        private UIState UIState;
+        private GameLabGame _game;
+        private UIState _uiState;
         private Desktop _desktop;
-        private Panel MainMenu;
-        private Window OptionsMenu;
+        private Panel _mainMenu;
+        private Window _optionsMenu;
+        private Panel _inventoryPanel;
 
-        public UI(Game game)
+        public UI(GameLabGame game)
         {
             _game = game;
             MyraEnvironment.Game = _game;
@@ -27,13 +34,18 @@ namespace GameLab
         {
             _desktop = new Desktop();
 
-            //Main menu UI
-            MainMenu = new();
+            _initMainMenu();
+        }
 
-            VerticalMenu Menu = new()
+        private void _initMainMenu()
+        {
+            //Main menu UI
+            _mainMenu = new();
+
+            VerticalMenu menu = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = VerticalAlignment.Center,
             };
 
             MenuItem start = new()
@@ -43,7 +55,7 @@ namespace GameLab
 
             start.Selected += (sender, args) =>
             {
-                showInGame();
+                ShowInGame();
             };
 
             MenuItem options = new()
@@ -53,7 +65,7 @@ namespace GameLab
 
             options.Selected += (sender, args) =>
             {
-                showOptions();
+                ShowOptions();
             };
 
             MenuItem exit = new()
@@ -66,26 +78,25 @@ namespace GameLab
                 _game.Exit();
             };
 
-            Menu.Items.Add(start);
-            Menu.Items.Add(options);
-            Menu.Items.Add(exit);
-            MainMenu.Widgets.Add(Menu);
+            menu.Items.Add(start);
+            menu.Items.Add(options);
+            menu.Items.Add(exit);
+            _mainMenu.Widgets.Add(menu);
 
-            //Options UI
-            OptionsMenu = new()
+            _optionsMenu = new()
             {
                 Title = "Options"
             };
 
-            OptionsMenu.Closed += (sender, args) =>
+            _optionsMenu.Closed += (sender, args) =>
             {
-                UIState = UIState.Options;
+                _uiState = UIState.Options;
             };
 
-            VerticalStackPanel OptionsMenuContent = new();
-            HorizontalStackPanel OptionsMenuContentSplit = new();
-            VerticalStackPanel OptionsMenuContentSplitLabels = new();
-            VerticalStackPanel OptionsMenuContentSplitValues = new();
+            VerticalStackPanel optionsMenuContent = new();
+            HorizontalStackPanel optionsMenuContentSplit = new();
+            VerticalStackPanel optionsMenuContentSplitLabels = new();
+            VerticalStackPanel optionsMenuContentSplitValues = new();
             HorizontalStackPanel optionsMenuContentButtons = new();
 
             string jsonString = File.ReadAllText("config.json");
@@ -97,18 +108,18 @@ namespace GameLab
                     Text = kvp.Key,
                     Margin = new Thickness(2)
                 };
-                OptionsMenuContentSplitLabels.Widgets.Add(label);
+                optionsMenuContentSplitLabels.Widgets.Add(label);
 
-                    var textBox = new TextBox
-                    {
-                        Text = kvp.Value.ToString(),
-                        Margin = new Thickness(2)
-                    };
-                    textBox.TextChanged += (sender, args) =>
-                    {
-                        config[kvp.Key] = textBox.Text;//JsonDocument.Parse(textBox.Text).RootElement;
-                    };
-                    OptionsMenuContentSplitValues.Widgets.Add(textBox);    
+                var textBox = new TextBox
+                {
+                    Text = kvp.Value.ToString(),
+                    Margin = new Thickness(2)
+                };
+                textBox.TextChanged += (sender, args) =>
+                {
+                    config[kvp.Key] = textBox.Text;//JsonDocument.Parse(textBox.Text).RootElement;
+                };
+                optionsMenuContentSplitValues.Widgets.Add(textBox);
             }
 
             Label saveButtonLabel = new Label
@@ -133,73 +144,131 @@ namespace GameLab
                 ConfigurationManager.LoadConfig();
             };
 
-            /*Label applyConfigLabel = new Label
-            {
-                Text = "Apply To Game"
-            };
-            Button applyConfigButton = new Button
-            {
-                Content = applyConfigLabel,
-                Background = new SolidBrush(Color.Blue),
-                Padding = new Thickness(5),
-                Margin = new Thickness(2),
-                Border = new SolidBrush(Color.White),
-                BorderThickness = new Thickness(2)
-            };
-            
-            applyConfigButton.Click += (sender, args) =>
-            {
-                ConfigurationManager.LoadConfig();
-            };*/
-
-            OptionsMenuContentSplit.Widgets.Add(OptionsMenuContentSplitLabels);
-            OptionsMenuContentSplit.Widgets.Add(OptionsMenuContentSplitValues);
-            OptionsMenuContent.Widgets.Add(OptionsMenuContentSplit);
+            optionsMenuContentSplit.Widgets.Add(optionsMenuContentSplitLabels);
+            optionsMenuContentSplit.Widgets.Add(optionsMenuContentSplitValues);
+            optionsMenuContent.Widgets.Add(optionsMenuContentSplit);
             optionsMenuContentButtons.Widgets.Add(saveButton);
-            //optionsMenuContentButtons.Widgets.Add(applyConfigButton);
-            OptionsMenuContent.Widgets.Add(optionsMenuContentButtons);
-            OptionsMenu.Content = OptionsMenuContent;
+            optionsMenuContent.Widgets.Add(optionsMenuContentButtons);
+            _optionsMenu.Content = optionsMenuContent;
         }
-        public bool getIsMainMenu()
+        private void _initInventory(Player player)
         {
-            return UIState == UIState.MainMenu;
-        }
-        public bool getIsOptions()
-        {
-            return UIState == UIState.Options;
-        }
-        public bool getIsInGame()
-        {
-            return UIState == UIState.InGame;
-        }
-        public void showMainMenu()
-        {
-            UIState = UIState.MainMenu;
-            _desktop.Root = MainMenu;
+            _inventoryPanel = new Panel
+            {
+                VerticalAlignment = VerticalAlignment.Top,
+                Top = 20
+            };
+
+            Grid grid = new Grid
+            {
+                ColumnSpacing = 40,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+
+            grid.ColumnsProportions.Add(new Proportion());
+            grid.ColumnsProportions.Add(new Proportion());
+            grid.ColumnsProportions.Add(new Proportion());
+            grid.ColumnsProportions.Add(new Proportion());
+            grid.ColumnsProportions.Add(new Proportion());
+
+            int i = 1;
+            byte[] ttfData = File.ReadAllBytes("Content/Arial.ttf");
+            FontSystem ofs = new FontSystem();
+            ofs.AddFont(ttfData);
+
+            Label inventoryLabel = new()
+            {
+                Text = "Player " + i + ":" 
+            };
+            inventoryLabel.Font = ofs.GetFont(32);
+
+            Grid.SetColumn(inventoryLabel, 0);
+            grid.Widgets.Add(inventoryLabel);
+
+            for(int j = 1; j < 4; j++)
+            {
+                TextureRegion tex;
+                if(player.GetInventoryIndex() == j-1)
+                {
+                    tex = new TextureRegion(Art.InventoryBackgroundSelected);
+                }else{
+                    tex = new TextureRegion(Art.InventoryBackgroundUnselected);
+                }
+                
+                var backgroundImage = new Image
+                {
+                    Renderable = tex,
+                    Scale = new Vector2(2,2)
+                };
+                Grid.SetColumn(backgroundImage, j);
+                grid.Widgets.Add(backgroundImage);
+            }
+
+            foreach (Item item in player.Inventory)
+            {
+                var itemImage = new Image
+                {
+                    Renderable = new TextureRegion(Utils.GetItemTexture(item)),
+                    Scale = new Vector2(2,2)
+                };
+                Grid.SetColumn(itemImage, i);
+                grid.Widgets.Add(itemImage);
+                i++;
+            }
+            _inventoryPanel.Widgets.Add(grid);
         }
 
-        public void showOptions()
-        {
-            MainMenu.Widgets.Add(OptionsMenu);
-        }
-
-        public void showInGame(){
-            UIState = UIState.InGame;
-            _desktop.Root = null;
-        }
         public void Draw()
         {
-            if (UIState != UIState.InGame)
+            
+
+            if(_uiState == UIState.InGame)
             {
-                _desktop.Render();
+                foreach (Player player in _game.GetPlayers())
+                {
+                    _initInventory(player);
+                    _desktop.Root = _inventoryPanel;
+                }
             }
+
+            _desktop.Render();
+        }
+
+        public bool GetIsMainMenu()
+        {
+            return _uiState == UIState.MainMenu;
+        }
+        public bool GetIsOptions()
+        {
+            return _uiState == UIState.Options;
+        }
+        public bool GetIsInGame()
+        {
+            return _uiState == UIState.InGame;
+        }
+        public void ShowMainMenu()
+        {
+            _uiState = UIState.MainMenu;
+            _desktop.Root = _mainMenu;
+        }
+
+        public void ShowOptions()
+        {
+            _mainMenu.Widgets.Add(_optionsMenu);
+        }
+
+        public void ShowInGame()
+        {
+            _uiState = UIState.InGame;
+            _desktop.Root = _inventoryPanel;
         }
 
         /*
          * Helper function to parse the user-defined option values from strings to JsonElements
          * which are later saved to configuration file (config.json)
          */
-        private Dictionary<string, JsonElement> _getParsedJsonDict(ref Dictionary<string, object> dict_in){
+        private Dictionary<string, JsonElement> _getParsedJsonDict(ref Dictionary<string, object> dict_in)
+        {
             Dictionary<string, JsonElement> dict_out = new();
 
             foreach (var kvp in dict_in)

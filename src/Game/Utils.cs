@@ -55,5 +55,20 @@ namespace GameLab
 
             return texture;
         }
+
+        public static Texture2D GetItemTexture(Item item)
+        {
+            switch(item)
+            {
+                case Item.Wood:
+                    return Art.ItemWood;
+                case Item.Iron:
+                    return Art.ItemIron;
+                case Item.Barrel:
+                    return Art.ItemBarrel;
+                default:
+                    return Art.ItemSelected;
+            }
+        }
     }
 }

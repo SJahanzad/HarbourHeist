@@ -155,7 +155,7 @@ namespace GameLab
 
             base.Initialize();
 
-            _ui.showMainMenu();
+            _ui.ShowMainMenu();
         }
 
         protected override void LoadContent()
@@ -176,7 +176,7 @@ namespace GameLab
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                _ui.showMainMenu();
+                _ui.ShowMainMenu();
             }
 
             ConfigurationManager.Update();
@@ -187,7 +187,7 @@ namespace GameLab
                 player.Update(gameTime);
             }
 
-            if (_ui.getIsInGame())
+            if (_ui.GetIsInGame())
             {
                 // Update players
                 foreach (Player player in _players)
@@ -215,7 +215,7 @@ namespace GameLab
 
         protected override void Draw(GameTime gameTime)
         {
-            if (_ui.getIsInGame())
+            if (_ui.GetIsInGame())
             {
                 GraphicsDevice.Clear(Color.White);
 
@@ -279,6 +279,11 @@ namespace GameLab
             }
 
             _ui.Draw();
+        }
+
+        public Player[] GetPlayers()
+        {
+            return _players;
         }
     }
 }
