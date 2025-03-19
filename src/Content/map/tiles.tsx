@@ -3,11 +3,13 @@
  <image source="tilesheet.png" width="160" height="128"/>
  <tile id="4">
   <properties>
+   <property name="Name" value="water"/>
    <property name="Solid" type="bool" value="false"/>
   </properties>
  </tile>
  <tile id="9">
   <properties>
+   <property name="Name" value="path"/>
    <property name="Solid" type="bool" value="true"/>
   </properties>
  </tile>
