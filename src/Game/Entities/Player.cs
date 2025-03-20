@@ -60,12 +60,10 @@ namespace GameLab
         {
             get
             {
-                return _game.SquareSize * 0.25f;
+                return ConfigurationManager.GetConfig().PlayerHitboxRadius;
             }
         }
 
-
-        float _spriteScale;
 
         // Team the player is a member of
         public Team Team { get; }
@@ -98,8 +96,6 @@ namespace GameLab
             {
                 Inventory[i] = Item.None;
             }
-
-            _spriteScale = 2*HitboxRadius / 32 * 2;
 
             if (GamePad.GetState(_playerIndex).IsConnected)
             {
@@ -139,11 +135,10 @@ namespace GameLab
             spriteBatch.Draw(
                 Art.Pirate,
                 new Vector2(
-                    Location.X - HitboxRadius,
-                    Location.Y - HitboxRadius
+                    Location.X - Art.Pirate.Width / 2,
+                    Location.Y - Art.Pirate.Height
                 ),
-                Color.White,
-                _spriteScale
+                Color.White
             );
         }
 

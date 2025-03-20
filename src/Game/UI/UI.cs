@@ -32,7 +32,7 @@ namespace GameLab
             MyraEnvironment.Game = _game;
         }
 
-        public void Load()
+        public void Initialize()
         {
             _desktop = new Desktop();
 
@@ -41,10 +41,14 @@ namespace GameLab
             _fontSystem.AddFont(ttfData);
 
             _initMainMenu();
-            _initInventory();
             _initLobby();
 
             ShowMainMenu();
+        }
+
+        public void LoadContent()
+        {
+            _initInventory();
         }
 
         private void _initMainMenu()
@@ -56,17 +60,17 @@ namespace GameLab
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            
+
             RichTextDefaults.FontResolver = fontName => _fontSystem.GetFont(25);
 
             MenuItem start = new()
             {
-                Text = "/f[]Start Game",         
+                Text = "/f[]Start Game",
             };
 
             start.Selected += (sender, args) =>
             {
-                if(!_game.lobbyDone) ShowLobby();
+                if (!_game.lobbyDone) ShowLobby();
                 else ShowInGame();
             };
 
@@ -168,7 +172,7 @@ namespace GameLab
             };
             HorizontalStackPanel horizontal = new HorizontalStackPanel();
             int playerIndex = 1;
-            foreach (Player player in _game.GetPlayers())
+            foreach (Player player in _game.Players)
             {
                 Grid grid = new Grid
                 {
@@ -191,20 +195,22 @@ namespace GameLab
                 Grid.SetColumn(inventoryLabel, 0);
                 grid.Widgets.Add(inventoryLabel);
 
-                for(int j = 1; j < 4; j++)
+                for (int j = 1; j < 4; j++)
                 {
                     TextureRegion tex;
-                    if(player.GetInventoryIndex() == j-1)
+                    if (player.GetInventoryIndex() == j - 1)
                     {
                         tex = new TextureRegion(Art.InventoryBackgroundSelected);
-                    }else{
+                    }
+                    else
+                    {
                         tex = new TextureRegion(Art.InventoryBackgroundUnselected);
                     }
-                    
+
                     var backgroundImage = new Image
                     {
                         Renderable = tex,
-                        Scale = new Vector2(2,2)
+                        Scale = new Vector2(2, 2)
                     };
                     Grid.SetColumn(backgroundImage, j);
                     grid.Widgets.Add(backgroundImage);
@@ -215,7 +221,7 @@ namespace GameLab
                     var itemImage = new Image
                     {
                         Renderable = new TextureRegion(Utils.GetItemTexture(item)),
-                        Scale = new Vector2(2,2)
+                        Scale = new Vector2(2, 2)
                     };
                     Grid.SetColumn(itemImage, columnIndex);
                     grid.Widgets.Add(itemImage);
@@ -254,9 +260,9 @@ namespace GameLab
 
             //Display team members. TODO: this is redundant code, simplify
             teamInfo.Widgets.Add(team1Label);
-            foreach(Player player in _game.GetPlayers())
+            foreach (Player player in _game.Players)
             {
-                if(player.Team.TeamNumber == 0)
+                if (player.Team.TeamNumber == 0)
                 {
                     Label playerLabel = new()
                     {
@@ -266,9 +272,9 @@ namespace GameLab
                 }
             }
             teamInfo.Widgets.Add(team2Label);
-            foreach(Player player in _game.GetPlayers())
+            foreach (Player player in _game.Players)
             {
-                if(player.Team.TeamNumber == 1)
+                if (player.Team.TeamNumber == 1)
                 {
                     Label playerLabel = new()
                     {
@@ -290,17 +296,17 @@ namespace GameLab
             startButton.Click += (sender, args) =>
             {
                 _game.lobbyDone = true;
-                _game.PrepareGame(_game.MapWidth, _game.MapHeight);
+                _game.PrepareGame();
             };
             teamInfo.Widgets.Add(startButton);
         }
 
         public void Draw()
         {
-            if(_game.GetGameState() == GameState.InGame)
+            if (_game.GameState == GameState.InGame)
             {
-                    _initInventory();
-                    _desktop.Root = _inventoryPanel;
+                _initInventory();
+                _desktop.Root = _inventoryPanel;
             }
 
             _desktop.Render();
@@ -308,7 +314,7 @@ namespace GameLab
 
         public void ShowMainMenu()
         {
-            _game.SetGameState(GameState.MainMenu);
+            _game.GameState = GameState.MainMenu;
             _desktop.Root = _mainMenu;
         }
 
@@ -319,14 +325,13 @@ namespace GameLab
 
         public void ShowInGame()
         {
-            _game.SetGameState(GameState.InGame);
+            _game.GameState = GameState.InGame;
             _desktop.Root = _inventoryPanel;
         }
 
         public void ShowLobby()
         {
-            Console.WriteLine("called");
-            _game.SetGameState(GameState.Lobby);
+            _game.GameState = GameState.Lobby;
             _desktop.Root = _lobbyPanel;
         }
     }

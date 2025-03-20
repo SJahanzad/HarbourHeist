@@ -19,17 +19,7 @@ namespace GameLab
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
-            Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
-            spriteBatch.Draw(
-                Art.Pier, 
-                new Rectangle(
-                    (int) position.X,
-                    (int) position.Y,
-                    _game.SquareSize * Width,
-                    _game.SquareSize * Height
-                ), 
-                Color.White
-            );
+            // Don't need to do anything because this is handled by the TiledMapRenderer
         }
 
         public override void Update(GameTime gameTime)

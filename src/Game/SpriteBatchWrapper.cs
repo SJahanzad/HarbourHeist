@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended;
 
 namespace GameLab
 {
@@ -9,10 +10,13 @@ namespace GameLab
         private SpriteBatch _spriteBatch;
         public GraphicsDevice GraphicsDevice { get; }
         public bool Isometric { get; }
-        public SpriteBatchWrapper(GameLabGame game, GraphicsDevice graphicsDevice, bool isometric = false)
+        private OrthographicCamera _camera;
+
+        public SpriteBatchWrapper(GameLabGame game, GraphicsDevice graphicsDevice, OrthographicCamera camera, bool isometric = false)
         {
             _game = game;
             _spriteBatch = new SpriteBatch(graphicsDevice);
+            _camera = camera;
             GraphicsDevice = graphicsDevice;
             Isometric = isometric;
         }
@@ -76,7 +80,8 @@ namespace GameLab
                 _spriteBatch.Begin(
                     sortMode: SpriteSortMode.Immediate,
                     samplerState: SamplerState.PointClamp,
-                    blendState: BlendState.AlphaBlend
+                    blendState: BlendState.AlphaBlend,
+                    transformMatrix: _camera.GetViewMatrix()
                 );
             }
         }
