@@ -8,8 +8,6 @@ namespace GameLab
     public class ItemDrawer
     {
         private static Dictionary<Item, Texture2D> _textures = new Dictionary<Item, Texture2D>();
-        private static Texture2D _selectedTexture;
-
         public static int ITEM_ICON_HEIGHT { get; set; }
         
         /**

@@ -8,7 +8,7 @@ namespace GameLab
     public class Player : MovingCharacter
     {
         // Player's index (used for gamepad input)
-        private PlayerIndex _playerIndex;
+        public PlayerIndex _playerIndex { get; private set; }
         private IPlayerInputWrapper _playerInput;
 
         protected override float MaxVelocity

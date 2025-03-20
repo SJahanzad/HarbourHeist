@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -30,6 +31,32 @@ namespace GameLab
                 }
             }
             return map;
+        }
+
+        public static void InitMap(GameLabGame game, int numSquaresX, int numSquaresY, Building[,] map)
+        {
+            for (int i = 0; i < numSquaresY; i++)
+            {
+                for (int j = 0; j < numSquaresX; j++)
+                {
+                    if (i == 0 && j == 1)
+                    {
+                        map[i, j] = new Workshop(game, j, i, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
+                    }
+                    else if (i == 0 && j == 2)
+                    {
+                        map[i, j] = new ItemSourceBuilding(game, j, i, 1, 1, Item.Wood);
+                    }
+                    else if (i == 0 && j == 3)
+                    {
+                        map[i, j] = new ItemSourceBuilding(game, j, i, 1, 1, Item.Iron);
+                    }
+                    else if (i == numSquaresY - 1 && j == numSquaresX - 1)
+                    {
+                        map[i, j] = new Ship(game, j, i, ConfigurationManager.GetConfig());
+                    }
+                }
+            }
         }
     }
 }

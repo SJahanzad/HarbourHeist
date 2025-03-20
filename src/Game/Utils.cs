@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Text.Json;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -69,6 +71,23 @@ namespace GameLab
                 default:
                     return Art.ItemSelected;
             }
+        }
+
+        /*
+         * Helper function to parse the user-defined option values from strings to JsonElements
+         * which are later saved to configuration file (config.json)
+         */
+        public static Dictionary<string, JsonElement> getParsedJsonDict(ref Dictionary<string, object> dict_in)
+        {
+            Dictionary<string, JsonElement> dict_out = new();
+
+            foreach (var kvp in dict_in)
+            {
+                string thing = kvp.Value.ToString();
+                dict_out[kvp.Key] = JsonDocument.Parse(kvp.Value.ToString()).RootElement;
+            }
+
+            return dict_out;
         }
     }
 }

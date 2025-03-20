@@ -20,11 +20,10 @@ namespace GameLab
 
         Player[] _players;
         Effect[] _playerSpriteEffects;
-
         private UI _ui;
-
+        private GameState _gameState;
         public NPC[] NPCs { get; private set; }
-
+        public bool lobbyDone;
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -62,7 +61,6 @@ namespace GameLab
             float _width = _graphics.GraphicsDevice.Viewport.Width;
             float _height = _graphics.GraphicsDevice.Viewport.Height;
 
-            //int _numSquaresX = (int)(_width - SquareSize) / SquareSize; this was reserving space for inventory
             int _numSquaresX = (int)_width / SquareSize;
             int _numSquaresY = (int)_height / SquareSize;
 
@@ -70,65 +68,9 @@ namespace GameLab
 
             Random random = new Random();
 
-            // Map = new Building[_numSquaresY, _numSquaresX];
             Map = MapCreator.CreateMap(this);
 
-            for (int i = 0; i < _numSquaresY; i++)
-            {
-                for (int j = 0; j < _numSquaresX; j++)
-                {
-                    if (i == 0 && j == 1)
-                    {
-                        Map[i, j] = new Workshop(
-                            this,
-                            j,
-                            i,
-                            WorkshopConfigManager.GetConfig(WorkshopType.Cooper)
-                        );
-                    }
-                    else if (i == 0 && j == 2)
-                    {
-                        Map[i, j] = new ItemSourceBuilding(
-                            this,
-                            j,
-                            i,
-                            1,
-                            1,
-                            Item.Wood
-                        );
-                    }
-                    else if (i == 0 && j == 3)
-                    {
-                        Map[i, j] = new ItemSourceBuilding(
-                            this,
-                            j,
-                            i,
-                            1,
-                            1,
-                            Item.Iron
-                        );
-                    }
-                    else if (i == _numSquaresY - 1 && j == _numSquaresX - 1)
-                    {
-                        Map[i, j] = new Ship(
-                            this,
-                            j,
-                            i,
-                            ConfigurationManager.GetConfig()
-                        );
-                    }
-                    else
-                    {
-                        // Map[i, j] = new Path(
-                        //     this,
-                        //     j,
-                        //     i,
-                        //     1,
-                        //     1
-                        // );
-                    }
-                }
-            }
+            MapCreator.InitMap(this, _numSquaresX, _numSquaresY, Map);
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -154,9 +96,11 @@ namespace GameLab
                 );
             }
 
-            base.Initialize();
+            //Set the initial GameState to MainMenu and prepare the lobby
+            lobbyDone = false;
+            _gameState = GameState.MainMenu;
 
-            _ui.ShowMainMenu();
+            base.Initialize();
         }
 
         protected override void LoadContent()
@@ -180,16 +124,11 @@ namespace GameLab
                 _ui.ShowMainMenu();
             }
 
-            ConfigurationManager.Update();
-            WorkshopConfigManager.Update();
-
-            foreach (Player player in _players)
+            if (_gameState == GameState.InGame)
             {
-                player.Update(gameTime);
-            }
+                ConfigurationManager.Update();
+                WorkshopConfigManager.Update();
 
-            if (_ui.GetIsInGame())
-            {
                 // Update players
                 foreach (Player player in _players)
                 {
@@ -211,12 +150,20 @@ namespace GameLab
                     }
                 }
             }
+            else if(_gameState == GameState.Lobby)
+            {
+                foreach (Player player in _players)
+                {
+                    player.Update(gameTime);
+                }
+            }
+
             base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
         {
-            if (_ui.GetIsInGame())
+            if (_gameState == GameState.InGame)
             {
                 GraphicsDevice.Clear(Color.White);
 
@@ -254,18 +201,10 @@ namespace GameLab
                     NPCs[i].Draw(_spriteBatch);
                 }
 
-                // Draw player inventory
+                // Draw player
                 int playerIndex = 0;
                 foreach (Player player in _players)
                 {
-                    /*player.DrawInventory(
-                        _spriteBatch,
-                        new Vector2(
-                            _graphics.GraphicsDevice.Viewport.Width - SquareSize,
-                            100
-                        )
-                    );*/
-
                     player.Draw(_spriteBatch, _playerSpriteEffects[playerIndex]);
                     playerIndex++;
                 }
@@ -274,9 +213,23 @@ namespace GameLab
 
                 base.Draw(gameTime);
             }
-            else
-            {
-                GraphicsDevice.Clear(Color.Black);
+            else if(_gameState == GameState.Lobby){
+
+                GraphicsDevice.Clear(Color.White);
+                _spriteBatch.Begin();
+
+                // Draw player
+                int playerIndex = 0;
+                foreach (Player player in _players)
+                {
+                    player.Draw(_spriteBatch, _playerSpriteEffects[playerIndex]);
+                    playerIndex++;
+                }
+
+                _spriteBatch.End();
+
+            }else{
+                GraphicsDevice.Clear(Color.White);
             }
 
             _ui.Draw();
@@ -285,6 +238,16 @@ namespace GameLab
         public Player[] GetPlayers()
         {
             return _players;
+        }
+
+        public GameState GetGameState()
+        {
+            return _gameState;
+        }
+
+        public void SetGameState(GameState newGameState)
+        {
+            _gameState = newGameState;
         }
     }
 }

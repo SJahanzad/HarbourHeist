@@ -72,7 +72,7 @@ namespace GameLab
             Console.WriteLine("Loading workshop config...");
 
             // ConfigFile configFile;
-            List<WorkshopConfig> configFile;
+            List<WorkshopConfig> configFile = new List<WorkshopConfig>();
 
             // Read configs from JSON file
             try
@@ -86,7 +86,6 @@ namespace GameLab
             catch (Exception e)
             {
                 Console.WriteLine("Error loading building config: " + e.Message);
-                throw e;
             }
 
             // Convert array to dictionary

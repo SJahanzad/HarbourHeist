@@ -12,17 +12,19 @@ using System.Xml;
 using System;
 using Microsoft.Xna.Framework.Input.Touch;
 using FontStashSharp;
+using FontStashSharp.RichText;
 
 namespace GameLab
 {
     public class UI
     {
         private GameLabGame _game;
-        private UIState _uiState;
         private Desktop _desktop;
+        private FontSystem _fontSystem;
         private Panel _mainMenu;
         private Window _optionsMenu;
         private Panel _inventoryPanel;
+        private Panel _lobbyPanel;
 
         public UI(GameLabGame game)
         {
@@ -34,33 +36,43 @@ namespace GameLab
         {
             _desktop = new Desktop();
 
+            byte[] ttfData = File.ReadAllBytes("Content/Arial.ttf");
+            _fontSystem = new FontSystem();
+            _fontSystem.AddFont(ttfData);
+
             _initMainMenu();
+            _initInventory();
+            _initLobby();
+
+            ShowMainMenu();
         }
 
         private void _initMainMenu()
         {
             //Main menu UI
             _mainMenu = new();
-
             VerticalMenu menu = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
+            
+            RichTextDefaults.FontResolver = fontName => _fontSystem.GetFont(25);
 
             MenuItem start = new()
             {
-                Text = "Start Game",
+                Text = "/f[]Start Game",         
             };
 
             start.Selected += (sender, args) =>
             {
-                ShowInGame();
+                if(!_game.lobbyDone) ShowLobby();
+                else ShowInGame();
             };
 
             MenuItem options = new()
             {
-                Text = "Options",
+                Text = "/f[]Options",
             };
 
             options.Selected += (sender, args) =>
@@ -70,7 +82,7 @@ namespace GameLab
 
             MenuItem exit = new()
             {
-                Text = "Quit",
+                Text = "/f[]Quit",
             };
 
             exit.Selected += (sender, args) =>
@@ -86,11 +98,6 @@ namespace GameLab
             _optionsMenu = new()
             {
                 Title = "Options"
-            };
-
-            _optionsMenu.Closed += (sender, args) =>
-            {
-                _uiState = UIState.Options;
             };
 
             VerticalStackPanel optionsMenuContent = new();
@@ -139,7 +146,7 @@ namespace GameLab
 
             saveButton.Click += (sender, args) =>
             {
-                Dictionary<string, JsonElement> jsonConfig = _getParsedJsonDict(ref config);
+                Dictionary<string, JsonElement> jsonConfig = Utils.getParsedJsonDict(ref config);
                 File.WriteAllText("config.json", JsonSerializer.Serialize(jsonConfig));
                 ConfigurationManager.LoadConfig();
             };
@@ -175,15 +182,11 @@ namespace GameLab
                 grid.ColumnsProportions.Add(new Proportion());
                 grid.ColumnsProportions.Add(new Proportion());
 
-                byte[] ttfData = File.ReadAllBytes("Content/Arial.ttf");
-                FontSystem ofs = new FontSystem();
-                ofs.AddFont(ttfData);
-
                 Label inventoryLabel = new()
                 {
-                    Text = "Player " + playerIndex + ":" 
+                    Text = "Player " + playerIndex + ":",
+                    Font = _fontSystem.GetFont(32)
                 };
-                inventoryLabel.Font = ofs.GetFont(32);
 
                 Grid.SetColumn(inventoryLabel, 0);
                 grid.Widgets.Add(inventoryLabel);
@@ -225,11 +228,61 @@ namespace GameLab
             _inventoryPanel.Widgets.Add(horizontal);
         }
 
+        private void _initLobby()
+        {
+            _lobbyPanel = new()
+            {
+                Background = new SolidBrush(Color.Black),
+                Border = new SolidBrush(Color.Gray),
+                Height = 200,
+                Width = 100,
+                BorderThickness = new Thickness(1)
+            };
+
+            VerticalStackPanel teamInfo = new();
+
+            //This is also redundant, don't repeat. TODO
+            Label team1Label = new()
+            {
+                Text = "Team 1:"
+            };
+            Label team2Label = new()
+            {
+                Text = "Team 2:"
+            };
+
+            //Display team members. TODO: this is redundant code, simplify
+            teamInfo.Widgets.Add(team1Label);
+            foreach(Player player in _game.GetPlayers())
+            {
+                if(player.Team.TeamNumber == 0)
+                {
+                    Label playerLabel = new()
+                    {
+                        Text = "Player " + player._playerIndex
+                    };
+                    teamInfo.Widgets.Add(playerLabel);
+                }
+            }
+            teamInfo.Widgets.Add(team2Label);
+            foreach(Player player in _game.GetPlayers())
+            {
+                if(player.Team.TeamNumber == 1)
+                {
+                    Label playerLabel = new()
+                    {
+                        Text = "Player " + player._playerIndex
+                    };
+                    teamInfo.Widgets.Add(playerLabel);
+                }
+            }
+
+            _lobbyPanel.Widgets.Add(teamInfo);
+        }
+
         public void Draw()
         {
-            
-
-            if(_uiState == UIState.InGame)
+            if(_game.GetGameState() == GameState.InGame)
             {
                     _initInventory();
                     _desktop.Root = _inventoryPanel;
@@ -238,21 +291,9 @@ namespace GameLab
             _desktop.Render();
         }
 
-        public bool GetIsMainMenu()
-        {
-            return _uiState == UIState.MainMenu;
-        }
-        public bool GetIsOptions()
-        {
-            return _uiState == UIState.Options;
-        }
-        public bool GetIsInGame()
-        {
-            return _uiState == UIState.InGame;
-        }
         public void ShowMainMenu()
         {
-            _uiState = UIState.MainMenu;
+            _game.SetGameState(GameState.MainMenu);
             _desktop.Root = _mainMenu;
         }
 
@@ -263,25 +304,15 @@ namespace GameLab
 
         public void ShowInGame()
         {
-            _uiState = UIState.InGame;
+            _game.SetGameState(GameState.InGame);
             _desktop.Root = _inventoryPanel;
         }
 
-        /*
-         * Helper function to parse the user-defined option values from strings to JsonElements
-         * which are later saved to configuration file (config.json)
-         */
-        private Dictionary<string, JsonElement> _getParsedJsonDict(ref Dictionary<string, object> dict_in)
+        public void ShowLobby()
         {
-            Dictionary<string, JsonElement> dict_out = new();
-
-            foreach (var kvp in dict_in)
-            {
-                string thing = kvp.Value.ToString();
-                dict_out[kvp.Key] = JsonDocument.Parse(kvp.Value.ToString()).RootElement;
-            }
-
-            return dict_out;
+            Console.WriteLine("called");
+            _game.SetGameState(GameState.Lobby);
+            _desktop.Root = _lobbyPanel;
         }
     }
 }

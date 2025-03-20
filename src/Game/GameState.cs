@@ -1,6 +1,7 @@
-public enum UIState
+public enum GameState
 {
     MainMenu,
+    Lobby,
     Options,
     InGame
 }
