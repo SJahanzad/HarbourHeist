@@ -28,7 +28,6 @@ namespace GameLab
 
         // Shaders
         Effect[] _playerSpriteEffects;
-        Effect _tileGlowEffect;
 
         // UI
         private UI _ui;
@@ -117,8 +116,6 @@ namespace GameLab
             _playerSpriteEffects = new Effect[2];
             _playerSpriteEffects[0] = null;
             _playerSpriteEffects[1] = Content.Load<Effect>("Shader");
-
-            _tileGlowEffect = Content.Load<Effect>("TileGlow");
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
