@@ -187,7 +187,7 @@ namespace GameLab
         public bool DropOff(GameTime gameTime, Player player, Item item)
         {
             // Check if the workshop can store the item
-            if (!storage.ContainsKey(item) || storage[item] > _config.StorageLimit)
+            if (!storage.ContainsKey(item) || storage[item] >= _config.StorageLimit)
             {
                 return false;
             }
