@@ -4,7 +4,7 @@
   <property name="DeleteTiles" type="bool" value="true"/>
  </properties>
  <tileset firstgid="1" source="../tiles.tsx"/>
- <tileset firstgid="21" source="../cooper"/>
+ <tileset firstgid="51" source="../cooper"/>
  <layer id="1" name="regions" width="30" height="20" opacity="0.35">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
