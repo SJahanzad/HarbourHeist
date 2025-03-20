@@ -97,7 +97,7 @@ namespace GameLab
             }
 
             //Set the initial GameState to MainMenu and prepare the lobby
-            lobbyDone = false;
+            lobbyDone = true;
             _gameState = GameState.MainMenu;
 
             base.Initialize();
