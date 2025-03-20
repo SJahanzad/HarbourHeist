@@ -20,7 +20,7 @@ namespace GameLab
         protected abstract float HitboxRadius { get; }
         
         // Current location of the player
-        public Vector2 Location { get; protected set; }
+        public Vector2 Location { get; set; }
 
         /**
          * Constructor for the MovingCharacter class.

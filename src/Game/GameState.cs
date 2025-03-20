@@ -1,7 +1,10 @@
-public enum GameState
+namespace GameLab
 {
-    MainMenu,
-    Lobby,
-    Options,
-    InGame
+    public enum GameState
+    {
+        MainMenu,
+        Lobby,
+        Options,
+        InGame
+    }
 }
