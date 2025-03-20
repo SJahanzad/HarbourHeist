@@ -233,6 +233,7 @@ namespace GameLab
             _lobbyPanel = new()
             {
                 Background = new SolidBrush(Color.Black),
+                HorizontalAlignment = HorizontalAlignment.Center,
                 Border = new SolidBrush(Color.Gray),
                 Height = 200,
                 Width = 100,
@@ -276,8 +277,22 @@ namespace GameLab
                     teamInfo.Widgets.Add(playerLabel);
                 }
             }
-
             _lobbyPanel.Widgets.Add(teamInfo);
+
+            Label buttonText = new()
+            {
+                Text = "Start Game"
+            };
+            Button startButton = new()
+            {
+                Content = buttonText
+            };
+            startButton.Click += (sender, args) =>
+            {
+                _game.lobbyDone = true;
+                _game.PrepareGame(_game.MapWidth, _game.MapHeight);
+            };
+            teamInfo.Widgets.Add(startButton);
         }
 
         public void Draw()

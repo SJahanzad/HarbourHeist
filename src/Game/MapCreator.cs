@@ -33,8 +33,26 @@ namespace GameLab
             return map;
         }
 
-        public static void InitMap(GameLabGame game, int numSquaresX, int numSquaresY, Building[,] map)
+        public static Building[,] CreateLobbyMap(GameLabGame game)
         {
+            Building[,] map = new Building[game.MapHeight, game.MapWidth];
+            Random random = new Random();
+
+            for (int y = 0; y < game.MapHeight; y++)
+            {
+                for (int x = 0; x < game.MapWidth; x++)
+                {
+                    map[y, x] = new Path(game, x, y, 1, 1);
+                }
+            }
+            return map;
+        }
+
+        public static Building[,] CreateMap(GameLabGame game, int numSquaresX, int numSquaresY)
+        {
+            
+            Building[,] map = CreateMap(game);
+
             for (int i = 0; i < numSquaresY; i++)
             {
                 for (int j = 0; j < numSquaresX; j++)
@@ -57,6 +75,8 @@ namespace GameLab
                     }
                 }
             }
+
+            return map;
         }
     }
 }

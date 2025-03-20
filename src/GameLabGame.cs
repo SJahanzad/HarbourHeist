@@ -64,18 +64,32 @@ namespace GameLab
             int _numSquaresX = (int)_width / SquareSize;
             int _numSquaresY = (int)_height / SquareSize;
 
-            Console.WriteLine(_numSquaresX + " and " + _numSquaresY);
+            lobbyDone = false;
+            PrepareGame(_numSquaresX, _numSquaresY);
 
-            Random random = new Random();
+            base.Initialize();
+        }
 
-            Map = MapCreator.CreateMap(this);
+        public void PrepareGame(int _numSquaresX, int _numSquaresY)
+        {
+            //Set the initial GameState to MainMenu and prepare the lobby
 
-            MapCreator.InitMap(this, _numSquaresX, _numSquaresY, Map);
+            if(!lobbyDone)
+            {
+                SetGameState(GameState.Lobby);
+                Map = MapCreator.CreateLobbyMap(this);
+            }
+            else
+            {
+                SetGameState(GameState.InGame);
+                Map = MapCreator.CreateMap(this, _numSquaresX, _numSquaresY);
+            }
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
 
             // Find a random location for the NPC that is not solid
+            Random random = new Random();
             for (int i = 0; i < NPCs.Length; i++)
             {
                 int x = random.Next(_numSquaresX);
@@ -95,12 +109,6 @@ namespace GameLab
                     )
                 );
             }
-
-            //Set the initial GameState to MainMenu and prepare the lobby
-            lobbyDone = true;
-            _gameState = GameState.MainMenu;
-
-            base.Initialize();
         }
 
         protected override void LoadContent()
