@@ -15,6 +15,7 @@ namespace GameLab
             public float MaxPlayerVelocity { get; set; }
             public float PlayerAcceleration { get; set; }
             public float PlayerDeceleration { get; set; }
+            public float PlayerHitboxRadius { get; set; }
 
             // Player dash configurations
             public float DashMaxVelocity { get; set; }

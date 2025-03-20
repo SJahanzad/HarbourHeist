@@ -2,6 +2,7 @@
     "maxPlayerVelocity": 200,
     "playerAcceleration": 2400,
     "playerDeceleration": 2400,
+    "playerHitboxRadius": 10,
 
     "dashMaxVelocity": 2000,
     "dashDuration": 0.2,
