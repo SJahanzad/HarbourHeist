@@ -181,32 +181,11 @@ namespace GameLab
 
         protected override void Draw(GameTime gameTime)
         {
-            // TODO: Clean this up
+            GraphicsDevice.Clear(Color.Black);
+            
             if (_ui.GetIsInGame())
             {
-                _tiledMapRenderer.Draw();
-                GraphicsDevice.Clear(Color.White);
-
                 _spriteBatch.Begin();
-
-                for (int i = 0; i < Map.GetLength(0); i++)
-                {
-                    for (int j = 0; j < Map.GetLength(1); j++)
-                    {
-                        Vector2 position = new Vector2(j, i) * SquareSize;
-                        _spriteBatch.Draw(
-                            Art.Water,
-                            new Rectangle(
-                                (int)position.X,
-                                (int)position.Y,
-                                SquareSize,
-                                SquareSize
-                            ),
-                            Color.White
-                        );
-                    }
-                }
-
                 _tiledMapRenderer.Draw(_camera.GetViewMatrix());
 
                 // Draw NPCs
@@ -234,10 +213,6 @@ namespace GameLab
                 _spriteBatch.End();
 
                 base.Draw(gameTime);
-            }
-            else
-            {
-                GraphicsDevice.Clear(Color.Black);
             }
 
             _ui.Draw();

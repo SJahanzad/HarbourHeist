@@ -68,8 +68,15 @@ namespace GameLab
                     continue;
                 }
 
-                var tileName = this.PropertyMap[gid]["Name"].value;
+                var properties = this.PropertyMap[gid];
 
+                if (!properties.ContainsKey("Name"))
+                {
+                    System.Console.WriteLine("WARNING: No property \"Name\" for tile at " + x + ", " + y);
+                    continue;
+                }
+                
+                var tileName = properties["Name"].value;
                 switch (tileName)
                 {
                     case "cooper":
@@ -79,7 +86,8 @@ namespace GameLab
                         map[y, x] = new ItemSourceBuilding(game, x, y, 1, 1, Item.Iron);
                         break;
                     default:
-                        throw new Exception("Unknown building type: " + tileName);
+                        System.Console.WriteLine("WARNING: Unknown building type: " + tileName);
+                        break;
                 }
             }
 
@@ -102,6 +110,13 @@ namespace GameLab
                     continue;
                 }
 
+                var properties = this.PropertyMap[gid]; 
+                if (!properties.ContainsKey("Name"))
+                {
+                    System.Console.WriteLine("WARNING: No name property for tile at " + x + ", " + y);
+                    continue;
+                }
+
                 var tileName = this.PropertyMap[gid]["Name"].value;
                 switch (tileName)
                 {
@@ -112,7 +127,11 @@ namespace GameLab
                         map[y, x] = new Water(game, x, y, 1, 1);
                         break;
                     default:
-                        throw new Exception("Unknown building type: " + tileName);
+                        System.Console.WriteLine("WARNING: Unknown tile type: " + tileName + " at " + x + ", " + y + "(assuming water)");
+                        // If we don't assume water, the game would probably crash down the line
+                        // This behaviour is much nicer during debugging
+                        map[y, x] = new Water(game, x, y, 1, 1);
+                        break;
                 }
             }
 
