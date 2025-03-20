@@ -57,7 +57,7 @@ namespace GameLab
                 VerticalAlignment = VerticalAlignment.Center,
             };
             
-            RichTextDefaults.FontResolver = fontName => _fontSystem.GetFont(25);
+            RichTextDefaults.FontResolver = fontName => _fontSystem.GetFont(18);
 
             MenuItem start = new()
             {
