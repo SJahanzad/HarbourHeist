@@ -237,7 +237,7 @@ namespace GameLab
                 _spriteBatch.End();
 
             }else{
-                GraphicsDevice.Clear(Color.White);
+                GraphicsDevice.Clear(Color.Black);
             }
 
             _ui.Draw();
