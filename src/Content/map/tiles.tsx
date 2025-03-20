@@ -15,9 +15,9 @@
  </tile>
  <tile id="25">
   <animation>
-   <frame tileid="25" duration="100"/>
-   <frame tileid="26" duration="100"/>
-   <frame tileid="27" duration="100"/>
+   <frame tileid="25" duration="1000"/>
+   <frame tileid="26" duration="1000"/>
+   <frame tileid="27" duration="1000"/>
   </animation>
  </tile>
 </tileset>

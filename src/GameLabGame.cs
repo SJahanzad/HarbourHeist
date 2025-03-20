@@ -59,8 +59,8 @@ namespace GameLab
             _players[1] = new Player(PlayerIndex.Two, team, this, _graphics.GraphicsDevice);
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = 1280;
-            _graphics.PreferredBackBufferHeight = 720;
+            _graphics.PreferredBackBufferWidth = 1280 * 3 / 2;
+            _graphics.PreferredBackBufferHeight = 720 * 3 / 2;
             _graphics.ApplyChanges();
 
             base.Initialize();
@@ -98,6 +98,29 @@ namespace GameLab
                 _tiledMap.WidthInPixels / 2,
                 _tiledMap.HeightInPixels / 2
             ));
+
+            // Read in object layer
+            var objectLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("objects");
+            
+            foreach (var obj in objectLayer.Objects)
+            {
+                if (obj.Properties.ContainsKey("Name"))
+                {
+                    var name = obj.Properties["Name"];
+                    
+                    switch (name)
+                    {
+                        case "spawn1":
+                            _players[0].Location = new Vector2(obj.Position.X, obj.Position.Y);
+                            break;
+                        case "spawn2":
+                            _players[1].Location = new Vector2(obj.Position.X, obj.Position.Y);
+                            break;
+                    }
+                }
+
+            }
+
 
             // Create sprite batch
             _spriteBatch = new SpriteBatchWrapper(this, GraphicsDevice, _camera);
