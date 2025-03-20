@@ -215,6 +215,7 @@ namespace GameLab
             // Find buildings
             int squareX = (int)(Location.X / _game.SquareSize);
             int squareY = (int)(Location.Y / _game.SquareSize);
+            System.Console.WriteLine("Player is at square " + squareX + ", " + squareY);
 
             float minDistance = float.MaxValue;
             InteractiveBuilding closestInteractiveBuilding = null;
@@ -256,6 +257,7 @@ namespace GameLab
 
                         if (building is InteractiveBuilding interactiveBuilding)
                         {
+                            System.Console.WriteLine("Found interactive building");
                             minDistance = distance;
                             closestInteractiveBuilding = interactiveBuilding;
                         }

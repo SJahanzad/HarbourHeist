@@ -25,7 +25,10 @@ namespace GameLab
 
         // Players
         Player[] _players;
+
+        // Shaders
         Effect[] _playerSpriteEffects;
+        Effect _tileGlowEffect;
 
         // UI
         private UI _ui;
@@ -71,6 +74,7 @@ namespace GameLab
             // Load map
             _tiledMap = Content.Load<TiledMap>("map/map");
             _tiledMap.GetLayer("prototype").Opacity = 0;
+            _tiledMap.GetLayer("buildings").Opacity = 0;
             _tiledMapRenderer = new TiledMapRenderer(GraphicsDevice, _tiledMap);
 
             // Get map width and height
@@ -109,9 +113,12 @@ namespace GameLab
             //Call the UI's load function. This loads/prepares all UI.
             _ui.Load();
 
+            // Load shaders
             _playerSpriteEffects = new Effect[2];
             _playerSpriteEffects[0] = null;
             _playerSpriteEffects[1] = Content.Load<Effect>("Shader");
+
+            _tileGlowEffect = Content.Load<Effect>("TileGlow");
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -138,6 +145,7 @@ namespace GameLab
                 );
             }
 
+            // Set shader for tile
         }
 
         protected override void Update(GameTime gameTime)
@@ -185,8 +193,18 @@ namespace GameLab
             
             if (_ui.GetIsInGame())
             {
-                _spriteBatch.Begin();
                 _tiledMapRenderer.Draw(_camera.GetViewMatrix());
+
+                _spriteBatch.Begin();
+                
+                // Draw buildings
+                for (int i = 0; i < Map.GetLength(0); i++)
+                {
+                    for (int j = 0; j < Map.GetLength(1); j++)
+                    {
+                        Map[i, j].Draw(gameTime, _spriteBatch);
+                    }
+                }
 
                 // Draw NPCs
                 for (int i = 0; i < NPCs.Length; i++)
