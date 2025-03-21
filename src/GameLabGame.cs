@@ -6,6 +6,7 @@ using MonoGame.Extended.Tiled;
 using MonoGame.Extended.Tiled.Renderers;
 using MonoGame.Extended;
 using MonoGame.Extended.ViewportAdapters;
+using System.Collections.Generic;
 
 namespace GameLab
 {
@@ -46,6 +47,24 @@ namespace GameLab
         // NPCs
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
+
+        // All characters that collide
+        public IEnumerable<MovingCharacter> CollidingCharacters
+        {
+            get
+            {
+                foreach (Player player in Players)
+                {
+                    yield return player;
+                }
+
+                foreach (NPC npc in NPCs)
+                {
+                    yield return npc;
+                }
+            }
+        }
+
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -71,8 +90,8 @@ namespace GameLab
             Players[1] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = 1280 * 3 / 2;
-            _graphics.PreferredBackBufferHeight = 720 * 3 / 2;
+            _graphics.PreferredBackBufferWidth = 1280;
+            _graphics.PreferredBackBufferHeight = 720;
             _graphics.ApplyChanges();
 
             //Call the UI's load function. This loads/prepares all UI.
