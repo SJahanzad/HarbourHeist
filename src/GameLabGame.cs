@@ -43,7 +43,8 @@ namespace GameLab
         // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
-
+        
+        public  WinCondition winCondition{ get; set; }
         // NPCs
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
@@ -93,7 +94,9 @@ namespace GameLab
             _graphics.PreferredBackBufferWidth = 1280;
             _graphics.PreferredBackBufferHeight = 720;
             _graphics.ApplyChanges();
-
+            
+            //init
+            winCondition = new WinCondition();
             //Call the UI's load function. This loads/prepares all UI.
             UI.Initialize();
 
@@ -327,6 +330,11 @@ namespace GameLab
 
             }
 
+            if (winCondition.win())
+            {
+                Team win = winCondition.winTeam();
+            }
+                
             UI.Draw();
         }
     }
