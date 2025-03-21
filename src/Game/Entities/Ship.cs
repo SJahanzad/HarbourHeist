@@ -107,6 +107,8 @@ namespace GameLab
                 return false;
             }
 
+            player.Team.AddBagItem(item);
+            
             // TODO: do not allow dropoff of items not on the orderlist or more than on the orderlist
             
             // Workshop can store the item
