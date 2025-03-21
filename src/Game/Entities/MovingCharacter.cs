@@ -184,8 +184,8 @@ namespace GameLab
                 return delta;
             }
             
-            // Check collisions with other players
-            foreach (Player player in _game.Players)
+            // Check collisions with other moving characters
+            foreach (MovingCharacter player in _game.CollidingCharacters)
             {
                 if (player != this)
                 {
