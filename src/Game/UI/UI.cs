@@ -249,17 +249,17 @@ namespace GameLab
             VerticalStackPanel teamInfo = new();
 
             //This is also redundant, don't repeat. TODO
-            Label team1Label = new()
+            Label teamRedLabel = new()
             {
-                Text = "Team 1:"
+                Text = "Team Red:"
             };
-            Label team2Label = new()
+            Label teamBlueLabel = new()
             {
-                Text = "Team 2:"
+                Text = "Team Blue:"
             };
 
             //Display team members. TODO: this is redundant code, simplify
-            teamInfo.Widgets.Add(team1Label);
+            teamInfo.Widgets.Add(teamRedLabel);
             foreach (Player player in _game.Players)
             {
                 if (player.Team.TeamNumber == 0)
@@ -271,7 +271,7 @@ namespace GameLab
                     teamInfo.Widgets.Add(playerLabel);
                 }
             }
-            teamInfo.Widgets.Add(team2Label);
+            teamInfo.Widgets.Add(teamBlueLabel);
             foreach (Player player in _game.Players)
             {
                 if (player.Team.TeamNumber == 1)
@@ -333,6 +333,11 @@ namespace GameLab
         {
             _game.GameState = GameState.Lobby;
             _desktop.Root = _lobbyPanel;
+        }
+
+        public void UpdateLobby()
+        {
+            _initLobby();
         }
     }
 }

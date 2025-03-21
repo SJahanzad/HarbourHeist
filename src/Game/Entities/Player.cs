@@ -66,7 +66,7 @@ namespace GameLab
 
 
         // Team the player is a member of
-        public Team Team { get; }
+        public Team Team { get; set; }
 
         // Player inventory
         public Item[] Inventory { get; } = new Item[3];
@@ -327,18 +327,27 @@ namespace GameLab
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
-                    bool droppedOff = ship.DropOff(gameTime, this, Inventory[_inventoryIndex]);
-
-                    if (droppedOff)
-                    {
-                        Inventory[_inventoryIndex] = Item.None;
-                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                    if(_game.GameState == GameState.Lobby){
+                        Team = ship.TeamIndex == 0? _game.TeamRed : _game.TeamBlue;
+                        _game.UI.UpdateLobby();
                     }
-                    else
+                    else if (_game.GameState == GameState.InGame)
                     {
-                        _playerInput.Rumble(gameTime, 0.2f);
+                        bool droppedOff = ship.DropOff(gameTime, this, Inventory[_inventoryIndex]);
+
+                        if (droppedOff)
+                        {
+                            Inventory[_inventoryIndex] = Item.None;
+                            _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                        }
+                        else
+                        {
+                            _playerInput.Rumble(gameTime, 0.2f);
+                        }
                     }
                 }
+
+                
             }
         }
 

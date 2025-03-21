@@ -11,14 +11,15 @@ namespace GameLab
         private Dictionary<Item, int> storage;
 
         private Dictionary<Item, int> _orderList;
-
+        public int TeamIndex { get; private set;}
         // private ConfigurationManager.Config _config;
 
         public Ship(
             GameLabGame game,
             int squareX,
             int squareY,
-            ConfigurationManager.Config config
+            ConfigurationManager.Config config,
+            int teamIndex
         ) : base(game, squareX, squareY, config.ShipWidth, config.ShipHeight)
         {
 
@@ -30,6 +31,8 @@ namespace GameLab
             {
                 storage[item] = 0;
             }
+
+            TeamIndex = teamIndex;
 
         }
 

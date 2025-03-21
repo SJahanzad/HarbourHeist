@@ -30,13 +30,17 @@ namespace GameLab
             }
         }
 
+        // Teams
+        public Team TeamRed {get; set;}
+        public Team TeamBlue {get; set; }
+
         // Players
         public Player[] Players { get; private set; }
 
         // Shaders
         Effect[] _playerSpriteEffects;
         // UI
-        private UI _ui;
+        public UI UI { get; set; }
         public GameState GameState { get; set; }
 
         // NPCs
@@ -47,7 +51,7 @@ namespace GameLab
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
-            _ui = new UI(this);
+            UI = new UI(this);
         }
 
         protected override void Initialize()
@@ -60,10 +64,11 @@ namespace GameLab
             WorkshopConfigManager.Initialize();
 
             // Create teams
-            Team team = new Team(0);
+            TeamRed = new Team(0);
+            TeamBlue = new Team(1);
             Players = new Player[2];
-            Players[0] = new Player(PlayerIndex.One, team, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.Two, team, this, _graphics.GraphicsDevice);
+            Players[0] = new Player(PlayerIndex.One, TeamRed, this, _graphics.GraphicsDevice);
+            Players[1] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
 
             // Set screen size
             _graphics.PreferredBackBufferWidth = 1280 * 3 / 2;
@@ -71,7 +76,7 @@ namespace GameLab
             _graphics.ApplyChanges();
 
             //Call the UI's load function. This loads/prepares all UI.
-            _ui.Initialize();
+            UI.Initialize();
 
             base.Initialize();
         }
@@ -198,15 +203,15 @@ namespace GameLab
             }
 
             // Load UI
-            _ui.LoadContent();
-            _ui.ShowMainMenu();
+            UI.LoadContent();
+            UI.ShowMainMenu();
         }
 
         protected override void Update(GameTime gameTime)
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                _ui.ShowMainMenu();
+                UI.ShowMainMenu();
             }
 
             if (GameState == GameState.InGame)
@@ -303,7 +308,7 @@ namespace GameLab
 
             }
 
-            _ui.Draw();
+            UI.Draw();
         }
     }
 }
