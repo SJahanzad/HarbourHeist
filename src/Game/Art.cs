@@ -46,6 +46,11 @@ namespace GameLab
         // Fonts
         public static SpriteFont Arial { get; private set; }
 
+        public static void ApplyShader(Effect shader)
+        {
+            shader.CurrentTechnique.Passes[0].Apply();
+        }
+
 
         public static void LoadContent(GameLabGame game, ContentManager content)
         {

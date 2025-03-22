@@ -134,7 +134,7 @@ namespace GameLab
         {
             if (Team == _game.TeamBlue)
             {
-                Art.TeamBlueShader.CurrentTechnique.Passes[0].Apply();
+                Art.ApplyShader(Art.TeamBlueShader);
             }
 
             spriteBatch.Draw(
