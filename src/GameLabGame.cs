@@ -138,6 +138,7 @@ namespace GameLab
             MainMapManager = new MapManager(this, "map");
             LobbyMapManager = new MapManager(this, "lobby");
 
+            lobbyDone = false;
             GameState = GameState.MainMenu;
 
             base.Initialize();
@@ -148,8 +149,6 @@ namespace GameLab
             // Load maps
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
-
-            lobbyDone = false;            
 
             // Load all art
             Art.LoadContent(this, Content);

@@ -32,15 +32,14 @@ namespace GameLab
             start.Selected += (sender, args) =>
             {
                 if (!Game.lobbyDone)
-                {
+                {                    
                     Game.GameState = GameState.Lobby;
+                    Game.CurrentMapManager.ActivateMap();
                 }
                 else
                 {
                     Game.GameState = GameState.InGame;
-                }
-                
-                Game.CurrentMapManager.ActivateMap();
+                }                
             };
 
             MenuItem options = new()

@@ -35,6 +35,7 @@ namespace GameLab
             {
                 Game.lobbyDone = true;
                 Game.GameState = GameState.InGame;
+                Game.CurrentMapManager.ActivateMap();
             };
 
             Label teamRedLabel = new()
