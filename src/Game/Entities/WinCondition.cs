@@ -39,8 +39,15 @@ namespace GameLab
 
         public bool checkWin(Team team)
         {
-           //needs to be changed 
-            return winList.Intersect(team.BagItems).Equals(winList);
+            //needs to be changed 
+            if (winList.Intersect(team.BagItems).Equals(winList))
+            {
+                TeamWins = team;
+                winner = true;
+                return true;
+            }
+
+            return false;
         }
         public bool win()
         {
