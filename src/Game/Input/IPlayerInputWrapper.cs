@@ -22,6 +22,8 @@ namespace GameLab
 
         public bool InventoryRightPressed();
 
+        public bool ToggleJoinShipPressed();
+
         public void Rumble(GameTime gameTime, float duration);
     }
 }
