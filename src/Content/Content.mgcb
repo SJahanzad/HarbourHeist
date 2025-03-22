@@ -57,6 +57,12 @@
 /processorParam:TextureFormat=Color
 /build:building_mine.png
 
+#begin gameSong1.mp3
+/importer:Mp3Importer
+/processor:SongProcessor
+/processorParam:Quality=Best
+/build:gameSong1.mp3
+
 #begin inventory_slot_unselected.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -116,6 +122,35 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:item_wood.png
+
+#begin itemDrop.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:itemDrop.wav
+
+#begin itemPickUp.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:itemPickUp.wav
+
+#begin map/map.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/map.tmx
+
+#begin Shader.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shader.fx
+
+#begin menuSong1.mp3
+/importer:Mp3Importer
+/processor:SongProcessor
+/processorParam:Quality=Best
+/build:menuSong1.mp3
 
 #begin pier.png
 /importer:TextureImporter
@@ -195,7 +230,3 @@
 /processorParam:TextureFormat=Color
 /build:water_option2.png
 
-#begin map.tmx
-/importer:TiledMapImporter
-/processor:TiledMapProcessor
-/build:map/map.tmx

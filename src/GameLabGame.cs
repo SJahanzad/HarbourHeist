@@ -15,6 +15,9 @@ namespace GameLab
         private GraphicsDeviceManager _graphics;
         private SpriteBatchWrapper _spriteBatch;
 
+        private bool _menuMusicPlaying = false;
+        private bool _inGamePlaying = false;
+
         // Tiled map
         TiledMap _tiledMap;
         TiledMapRenderer _tiledMapRenderer;
@@ -231,6 +234,9 @@ namespace GameLab
             // Load UI
             UI.LoadContent();
             UI.ShowMainMenu();
+
+            // Load Sounds
+            SoundManager.LoadContent(Content);
         }
 
         protected override void Update(GameTime gameTime)
@@ -242,6 +248,15 @@ namespace GameLab
 
             if (GameState == GameState.InGame)
             {
+                if (_menuMusicPlaying)
+                {
+                    SoundManager.StopMusic();
+                    _menuMusicPlaying = false;
+                } else if (!_inGamePlaying)
+                {
+                    SoundManager.PlayMusic("inGame_theme");
+                    _inGamePlaying = true;
+                }
                 ConfigurationManager.Update();
                 WorkshopConfigManager.Update();
 
@@ -270,6 +285,14 @@ namespace GameLab
             }
             else if (GameState == GameState.Lobby)
             {
+                if (_inGamePlaying)
+                {
+                    SoundManager.StopMusic();
+                    _menuMusicPlaying = false;
+                }else if (!_menuMusicPlaying) {
+                    SoundManager.PlayMusic("menu_theme");
+                    _menuMusicPlaying = true;
+                }
                 foreach (Player player in Players)
                 {
                     player.Update(gameTime);
@@ -285,6 +308,7 @@ namespace GameLab
 
             if (GameState == GameState.InGame)
             {
+
                 _tiledMapRenderer.Draw(_camera.GetViewMatrix());
 
                 _spriteBatch.Begin();
