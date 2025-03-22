@@ -37,9 +37,9 @@ namespace GameLab
             }
         }
 
-        public bool checkWin(Team team)
+        public bool CheckWin(Team team)
         {
-            //needs to be changed 
+            //needs to be changed
             if (winList.Intersect(team.BagItems).Equals(winList))
             {
                 TeamWins = team;
@@ -49,11 +49,11 @@ namespace GameLab
 
             return false;
         }
-        public bool win()
+        public bool Win()
         {
             return winner;
         }
-        public Team winTeam()
+        public Team WinTeam()
         {
             return TeamWins;
         }

@@ -28,6 +28,7 @@ namespace GameLab
 
             // Intialise player list
             Players = new List<Player>();
+            BagItems = new Bag<Item>();
         }
 
         /**

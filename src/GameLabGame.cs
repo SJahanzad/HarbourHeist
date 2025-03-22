@@ -78,7 +78,9 @@ namespace GameLab
         {
             // TODO: Re-evaluate this
             ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.25f);
-
+            //init win con
+            winCondition = new WinCondition();
+            
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
@@ -96,7 +98,9 @@ namespace GameLab
             _graphics.ApplyChanges();
             
             //init
-            winCondition = new WinCondition();
+           
+            
+            
             //Call the UI's load function. This loads/prepares all UI.
             UI.Initialize();
 
@@ -330,9 +334,9 @@ namespace GameLab
 
             }
 
-            if (winCondition.win())
+            if (winCondition.Win())
             {
-                Team win = winCondition.winTeam();
+                Team win = winCondition.WinTeam();
             }
                 
             UI.Draw();
