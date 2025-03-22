@@ -75,7 +75,7 @@ namespace GameLab
         public Item[] Inventory { get; } = new Item[3];
         // Index of the currently selected item in the inventory
         private int _inventoryIndex = 0;
-        
+
         private WinCondition winCondition;
         // Manage dashing
         private float _dashStartTime = 0;
@@ -95,7 +95,7 @@ namespace GameLab
             winCondition = game.winCondition;
             Team = team;
             team.AddPlayer(this);
-            
+
             for (int i = 0; i < Inventory.Length; i++)
             {
                 Inventory[i] = Item.None;
@@ -203,7 +203,8 @@ namespace GameLab
             }
         }
 
-        public int GetInventoryIndex(){
+        public int GetInventoryIndex()
+        {
             return _inventoryIndex;
         }
 
@@ -309,7 +310,7 @@ namespace GameLab
                 if (_playerInput.DropOffPressed())
                 {
                     bool droppedOff = workshop.DropOff(gameTime, this, Inventory[_inventoryIndex]);
-                    
+
                     if (droppedOff)
                     {
                         Inventory[_inventoryIndex] = Item.None;
@@ -353,30 +354,21 @@ namespace GameLab
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
-                    if(_game.GameState == GameState.Lobby){
-                        Team = ship.TeamIndex == 0 ? _game.TeamRed : _game.TeamBlue;
-                    }
-                    else if (_game.GameState == GameState.InGame)
+                    Item toDrop = Inventory[_inventoryIndex];
+                    bool droppedOff = ship.DropOff(gameTime, this, toDrop);
+
+                    if (droppedOff)
                     {
-                        Item toDrop = Inventory[_inventoryIndex];
-                        bool droppedOff = ship.DropOff(gameTime, this, toDrop);
-
-                        if (droppedOff)
-                        {
-                            winCondition.CheckWin(Team);
-                            Inventory[_inventoryIndex] = Item.None;
-                            SoundManager.PlaySound("itemDrop");
-                            _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
-                        }
-                        else
-                        {
-                            _playerInput.Rumble(gameTime, 0.2f);
-                        }
-                    // we chack here Item Per Item
-                   }
+                        winCondition.CheckWin(Team);
+                        Inventory[_inventoryIndex] = Item.None;
+                        SoundManager.PlaySound("itemDrop");
+                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                    }
+                    else
+                    {
+                        _playerInput.Rumble(gameTime, 0.2f);
+                    }
                 }
-
-                
             }
         }
 

@@ -118,9 +118,11 @@ namespace GameLab
             // Create teams
             TeamRed = new Team(0);
             TeamBlue = new Team(1);
-            Players = new Player[2];
+            Players = new Player[4];
             Players[0] = new Player(PlayerIndex.One, TeamRed, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
+            Players[1] = new Player(PlayerIndex.One, TeamRed, this, _graphics.GraphicsDevice);
+            Players[2] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
+            Players[3] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
 
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
@@ -270,7 +272,6 @@ namespace GameLab
                 }
 
                 // Draw player
-                int playerIndex = 0;
                 foreach (Player player in Players)
                 {
                     player.Draw(spriteBatch);
@@ -288,7 +289,6 @@ namespace GameLab
                 spriteBatch.Begin();
 
                 // Draw player
-                int playerIndex = 0;
                 foreach (Player player in Players)
                 {
                     player.Draw(spriteBatch);
@@ -299,9 +299,9 @@ namespace GameLab
 
             }
 
-            if (winCondition.Win())
+            if (winCondition.HaveWinner)
             {
-                Team win = winCondition.WinTeam();
+                Team win = winCondition.WinningTeam;
             }
 
             UI.Draw();
