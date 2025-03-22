@@ -1,1 +1,26 @@
-{"maxPlayerVelocity":200,"playerAcceleration":2400,"playerDeceleration":2400,"playerHitboxRadius":10,"dashMaxVelocity":2000,"dashDuration":0.2,"dashCooldown":1,"dashAcceleration":10000,"dashDeceleration":10000,"playerRange":1,"itemSourcePickUpDuration":0.5,"itemSourceCancelThreshold":0.5,"ShipHeight":1,"ShipWidth":1,"OrderList":{"Wood":1},"npc":{"numNPCs":0,"maxVelocity":200,"acceleration":10000,"deceleration":100,"hitboxRadius":8}}
+{
+    "maxPlayerVelocity": 200,
+    "playerAcceleration": 2400,
+    "playerDeceleration": 2400,
+    "playerHitboxRadius": 10,
+    "dashMaxVelocity": 800,
+    "dashDuration": 0.2,
+    "dashCooldown": 1,
+    "dashAcceleration": 10000,
+    "dashDeceleration": 10000,
+    "playerRange": 1,
+    "itemSourcePickUpDuration": 0.5,
+    "itemSourceCancelThreshold": 0.5,
+    "ShipHeight": 1,
+    "ShipWidth": 1,
+    "OrderList": {
+        "Wood": 1
+    },
+    "npc": {
+        "numNPCs": 0,
+        "maxVelocity": 200,
+        "acceleration": 10000,
+        "deceleration": 100,
+        "hitboxRadius": 8
+    }
+}
