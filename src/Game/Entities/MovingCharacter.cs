@@ -110,12 +110,6 @@ namespace GameLab
                 _velocity = delta / (float) gameTime.ElapsedGameTime.TotalSeconds;
             // Update location
             Location += delta;
-            if (float.IsNaN(Location.X) || float.IsNaN(Location.Y) ||
-                float.IsInfinity(Location.X) || float.IsInfinity(Location.Y))
-            {
-                Console.WriteLine("[BUG] Location became NaN or Infinity!");
-                Console.WriteLine($"Velocity: {_velocity}, Delta: {delta}");
-            }
         }
 
         /**
@@ -125,13 +119,6 @@ namespace GameLab
         {
             int squareX = (int)(location.X / _game.SquareSize);
             int squareY = (int)(location.Y / _game.SquareSize);
-
-            Console.WriteLine("location 1");
-            Console.WriteLine(squareX);
-            Console.WriteLine(squareY);
-
-            Console.WriteLine(location);
-            Console.WriteLine(delta);
 
             // Check collisions with edges
             if (squareX + 1 >= _game.Map.GetLength(1) || _game.Map[squareY, squareX + 1].Solid)
@@ -151,13 +138,6 @@ namespace GameLab
             {
                 delta.Y = Math.Max(delta.Y, -(location.Y % _game.SquareSize) + HitboxRadius);
             }
-
-            Console.WriteLine("location 2");
-            Console.WriteLine(squareX);
-            Console.WriteLine(squareY);
-
-            Console.WriteLine(location);
-            Console.WriteLine(delta);
 
             // Check collisions with corners
             for (int deltaX = -1; deltaX <= 1; deltaX += 2)
@@ -197,13 +177,6 @@ namespace GameLab
                 }
             }
 
-            Console.WriteLine("location 3");
-            Console.WriteLine(squareX);
-            Console.WriteLine(squareY);
-
-            Console.WriteLine(location);
-            Console.WriteLine(delta);
-
             if (delta.LengthSquared() == 0)
             {
                 return delta;
@@ -230,17 +203,7 @@ namespace GameLab
                         continue;
                     }
 
-                    if(discriminant == 0){ Console.WriteLine("AIII");}
-
-
-
                     float t = (-b - (float) Math.Sqrt(discriminant)) / (2 * a);
-
-                    if(float.IsNaN(t)){ 
-                        Console.WriteLine("ai ai ai");
-                        Console.WriteLine("a is " + a);
-                        Console.WriteLine("b is " + b);
-                        }
 
                     float margin = 0.01f;
                     if (t < 0 - margin || t > 1 + margin)
@@ -264,15 +227,6 @@ namespace GameLab
                     delta = (collisionPoint - Location) + projection;              
                 }
             }
-
-            Console.WriteLine("location 4");
-            Console.WriteLine(squareX);
-            Console.WriteLine(squareY);
-
-            Console.WriteLine(location);
-            Console.WriteLine(delta);
-
-
             return delta;
         }
     }

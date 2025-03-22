@@ -186,7 +186,8 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            Console.WriteLine(GameState);
+            // do we neeed to always print this??
+            // Console.WriteLine(GameState);
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
                 GameState = GameState.MainMenu;
@@ -275,7 +276,6 @@ namespace GameLab
                 foreach (Player player in Players)
                 {
                     player.Draw(spriteBatch);
-                    playerIndex++;
                 }
 
                 spriteBatch.End();
@@ -292,7 +292,6 @@ namespace GameLab
                 foreach (Player player in Players)
                 {
                     player.Draw(spriteBatch);
-                    playerIndex++;
                 }
 
                 spriteBatch.End();
