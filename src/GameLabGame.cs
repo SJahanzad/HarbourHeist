@@ -299,9 +299,9 @@ namespace GameLab
 
             }
 
-            if (winCondition.Win())
+            if (winCondition.HaveWinner)
             {
-                Team win = winCondition.WinTeam();
+                Team win = winCondition.WinningTeam;
             }
 
             UI.Draw();
