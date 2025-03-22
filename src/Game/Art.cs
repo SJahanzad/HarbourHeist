@@ -38,6 +38,10 @@ namespace GameLab
         public static Texture2D Path { get; private set; }
         public static Texture2D Cooper { get; private set; }
 
+        //Workshop Progress 
+        public static Texture2D Pixel; //Progress Bar
+        public static Texture2D[] PieTextures; // Progress Pie Chart
+
         //Ship texture
         public static Texture2D Ship0 { get; private set; } // Ship for team 0
         public static Texture2D Ship1 { get; private set; } // Ship for team 1
@@ -95,6 +99,16 @@ namespace GameLab
                 game.SquareSize,
                 Color.White
             );
+
+            // Used for Progress Bar
+            Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
+            Pixel.SetData(new[] { Color.White });
+
+            // Used for Progress Pie Charts
+            PieTextures = new Texture2D[11];
+            for (int i = 0; i <= 10; i++) {
+                PieTextures[i] = content.Load<Texture2D>($"pieCharts/pie_{i * 10}");
+            } 
 
             Cooper = content.Load<Texture2D>("building_cooper");
 
