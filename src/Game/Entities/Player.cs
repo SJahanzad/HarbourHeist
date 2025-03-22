@@ -334,8 +334,7 @@ namespace GameLab
                 if (_playerInput.DropOffPressed())
                 {
                     if(_game.GameState == GameState.Lobby){
-                        Team = ship.TeamIndex == 0? _game.TeamRed : _game.TeamBlue;
-                        _game.UI.UpdateLobby();
+                        Team = ship.TeamIndex == 0 ? _game.TeamRed : _game.TeamBlue;
                     }
                     else if (_game.GameState == GameState.InGame)
                     {

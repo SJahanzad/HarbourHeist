@@ -130,34 +130,13 @@ namespace GameLab
             _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
 
-            //init
-           
-            
-            
-            //Call the UI's load function. This loads/prepares all UI.
-            UI.Initialize();
-
             // Create map managers
             MainMapManager = new MapManager(this, "map");
             LobbyMapManager = new MapManager(this, "lobby");
 
+            GameState = GameState.MainMenu;
+
             base.Initialize();
-        }
-
-        public void PrepareGame()
-        {
-            //Set the initial GameState to MainMenu and prepare the lobby
-
-            if (!lobbyDone)
-            {
-                GameState = GameState.Lobby;
-                CurrentMapManager.ActivateMap();
-            }
-            else
-            {
-                GameState = GameState.InGame;
-                CurrentMapManager.ActivateMap();
-            }
         }
 
         protected override void LoadContent()
@@ -166,8 +145,7 @@ namespace GameLab
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
 
-            lobbyDone = false;
-            PrepareGame();
+            lobbyDone = false;            
 
             // Load all art
             Art.LoadContent(this, Content);
@@ -202,19 +180,17 @@ namespace GameLab
             //     );
             // }
 
-            // Load UI
-            UI.LoadContent();
-            UI.ShowMainMenu();
-
-            // Load Sounds
             SoundManager.LoadContent(Content);
+
+            UI.Initialize();
         }
 
         protected override void Update(GameTime gameTime)
         {
+            Console.WriteLine(GameState);
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                UI.ShowMainMenu();
+                GameState = GameState.MainMenu;
             }
 
             if (CurrentMapManager != null)
@@ -269,6 +245,8 @@ namespace GameLab
                     player.Update(gameTime);
                 }
             }
+
+            UI.Update();
 
             base.Update(gameTime);
         }
