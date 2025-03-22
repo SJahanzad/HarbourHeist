@@ -70,9 +70,6 @@ namespace GameLab
         // Players
         public Player[] Players { get; private set; }
 
-        // Shaders
-        private Dictionary<Team, Effect> _teamSpriteEffects;
-
         // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
@@ -128,38 +125,22 @@ namespace GameLab
             Players[3] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = 1280;
-            _graphics.PreferredBackBufferHeight = 720;
+            _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
+            _graphics.PreferredBackBufferHeight = GraphicsDevice.DisplayMode.Height;
+            _graphics.HardwareModeSwitch = false;
+            _graphics.IsFullScreen = true;
+            _graphics.ApplyChanges();
+            _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
 
-            //init
-           
-            
-            
-            //Call the UI's load function. This loads/prepares all UI.
-            UI.Initialize();
 
             // Create map managers
             MainMapManager = new MapManager(this, "map");
             LobbyMapManager = new MapManager(this, "lobby");
 
+            GameState = GameState.MainMenu;
+
             base.Initialize();
-        }
-
-        public void PrepareGame()
-        {
-            //Set the initial GameState to MainMenu and prepare the lobby
-
-            if (!lobbyDone)
-            {
-                GameState = GameState.Lobby;
-                CurrentMapManager.ActivateMap();
-            }
-            else
-            {
-                GameState = GameState.InGame;
-                CurrentMapManager.ActivateMap();
-            }
         }
 
         protected override void LoadContent()
@@ -168,16 +149,10 @@ namespace GameLab
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
 
-            lobbyDone = false;
-            PrepareGame();
+            lobbyDone = false;            
 
             // Load all art
             Art.LoadContent(this, Content);
-
-            // Load shaders
-            _teamSpriteEffects = new Dictionary<Team, Effect>();
-            _teamSpriteEffects[TeamRed] = null;
-            _teamSpriteEffects[TeamBlue] = Content.Load<Effect>("Shader");
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -204,19 +179,17 @@ namespace GameLab
             //     );
             // }
 
-            // Load UI
-            UI.LoadContent();
-            UI.ShowMainMenu();
-
-            // Load Sounds
             SoundManager.LoadContent(Content);
+
+            UI.Initialize();
         }
 
         protected override void Update(GameTime gameTime)
         {
+            Console.WriteLine(GameState);
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                UI.ShowMainMenu();
+                GameState = GameState.MainMenu;
             }
 
             if (CurrentMapManager != null)
@@ -272,6 +245,8 @@ namespace GameLab
                 }
             }
 
+            UI.Update();
+
             base.Update(gameTime);
         }
 
@@ -299,10 +274,12 @@ namespace GameLab
                 // Draw player
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch, _teamSpriteEffects[player.Team]);
+                    player.Draw(spriteBatch);
+                    playerIndex++;
                 }
 
                 spriteBatch.End();
+
 
                 base.Draw(gameTime);
             }
@@ -314,16 +291,17 @@ namespace GameLab
                 // Draw player
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch,  _teamSpriteEffects[player.Team]);
+                    player.Draw(spriteBatch);
+                    playerIndex++;
                 }
 
                 spriteBatch.End();
 
             }
 
-            if (winCondition.Win())
+            if (winCondition.HaveWinner)
             {
-                Team win = winCondition.WinTeam();
+                Team win = winCondition.WinningTeam;
             }
 
             UI.Draw();

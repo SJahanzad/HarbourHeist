@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<<<<<<< HEAD
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="48" height="27" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="13">
+=======
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="48" height="27" tilewidth="32" tileheight="32" infinite="0" nextlayerid="18" nextobjectid="10">
+>>>>>>> main
  <tileset firstgid="1" source="tiles.tsx"/>
  <tileset firstgid="51" source="buildings.tsx"/>
  <layer id="1" name="prototype" width="48" height="27">
@@ -128,6 +132,15 @@
  </layer>
  <objectgroup id="17" name="objects">
   <object id="6" x="846.442" y="825.001">
+<<<<<<< HEAD
+=======
+   <properties>
+    <property name="Name" value="spawn2"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="7" x="687.28" y="823.045">
+>>>>>>> main
    <properties>
     <property name="Name" value="spawn1"/>
    </properties>

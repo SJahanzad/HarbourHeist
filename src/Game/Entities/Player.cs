@@ -130,12 +130,13 @@ namespace GameLab
          * Draw the player.
          * Needs to be called in the GameLabGame.Draw method.
          */
-        public void Draw(SpriteBatchWrapper spriteBatch, Effect effect=null)
+        public void Draw(SpriteBatchWrapper spriteBatch)
         {
-            if (_playerIndex == PlayerIndex.Two)
+            if (Team == _game.TeamBlue)
             {
-                effect?.CurrentTechnique.Passes[0].Apply();
+                Art.TeamBlueShader.CurrentTechnique.Passes[0].Apply();
             }
+
             spriteBatch.Draw(
                 Art.Pirate,
                 new Vector2(
@@ -282,6 +283,25 @@ namespace GameLab
                 }
             }
 
+            // Handle interactions with lobby ship
+            if (closestInteractiveBuilding is LobbyShip lobbyShip)
+            {
+                if (_playerInput.ToggleJoinShipPressed())
+                {
+                    if (Team != lobbyShip.Team)
+                    {
+                        Team.RemovePlayer(this);
+                        lobbyShip.Team.AddPlayer(this);
+                        Team = lobbyShip.Team;
+                    }
+                    else
+                    {
+                        // TODO: Handle case where player is already in the team
+                        _playerInput.Rumble(gameTime, 0.2f);
+                    }
+                }
+            }
+
             // Handle interactions with workshops
             if (closestInteractiveBuilding is Workshop workshop)
             {
@@ -334,8 +354,7 @@ namespace GameLab
                 if (_playerInput.DropOffPressed())
                 {
                     if(_game.GameState == GameState.Lobby){
-                        Team = ship.TeamIndex == 0? _game.TeamRed : _game.TeamBlue;
-                        _game.UI.UpdateLobby();
+                        Team = ship.TeamIndex == 0 ? _game.TeamRed : _game.TeamBlue;
                     }
                     else if (_game.GameState == GameState.InGame)
                     {
