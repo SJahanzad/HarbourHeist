@@ -127,8 +127,12 @@ namespace GameLab
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
             _graphics.PreferredBackBufferHeight = GraphicsDevice.DisplayMode.Height;
+            _graphics.HardwareModeSwitch = false;
             _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
+            _graphics.HardwareModeSwitch = true;
+            _graphics.ApplyChanges();
+
 
             // Create map managers
             MainMapManager = new MapManager(this, "map");
