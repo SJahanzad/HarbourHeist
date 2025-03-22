@@ -38,7 +38,8 @@ namespace GameLab
         public static Texture2D Cooper { get; private set; }
 
         //ship texture
-        public static Texture2D Ship { get; private set; }
+        public static Texture2D Ship0 { get; private set; } // Ship for team 0
+        public static Texture2D Ship1 { get; private set; } // Ship for team 1
 
         // Fonts
         public static SpriteFont Arial { get; private set; }
@@ -76,12 +77,7 @@ namespace GameLab
             Water = content.Load<Texture2D>("water_option1");
 
             // Building textures
-            Lumberjack = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.SaddleBrown
-            );
+            Lumberjack = content.Load<Texture2D>("building_lumberjack");
             Mine = content.Load<Texture2D>("building_mine");
             
             Path = Utils.CreateRectangleTexture(
@@ -93,7 +89,9 @@ namespace GameLab
 
             Cooper = content.Load<Texture2D>("building_cooper");
 
-            Ship = content.Load<Texture2D>("ship");
+            // Ships
+            Ship0 = content.Load<Texture2D>("ship0");
+            Ship1 = content.Load<Texture2D>("ship1");
 
             // Fonts
             Arial = content.Load<SpriteFont>("Arial");

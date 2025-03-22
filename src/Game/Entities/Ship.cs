@@ -12,18 +12,24 @@ namespace GameLab
 
         private Dictionary<Item, int> _orderList;
         public int TeamIndex { get; private set;}
-        // private ConfigurationManager.Config _config;
 
         public Ship(
             GameLabGame game,
             int squareX,
             int squareY,
-            ConfigurationManager.Config config,
             int teamIndex
-        ) : base(game, squareX, squareY, config.ShipWidth, config.ShipHeight)
+        ) : base(
+                game, 
+                squareX, 
+                squareY, 
+                ConfigurationManager.GetConfig().ShipWidth,
+                ConfigurationManager.GetConfig().ShipHeight
+            )
         {
 
-            _orderList = ConvertToEnumDictionary(config.OrderList);
+            _orderList = ConvertToEnumDictionary(
+                ConfigurationManager.GetConfig().OrderList
+            );
             
             storage = new Dictionary<Item, int>();
 
@@ -56,9 +62,11 @@ namespace GameLab
         {
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
 
+            var texture = TeamIndex == 0 ? Art.Ship0 : Art.Ship1;
+
             //Draw ship
             spriteBatch.Draw(
-                Art.Ship,
+                texture,
                 new Rectangle(
                     (int) position.X,
                     (int) position.Y,

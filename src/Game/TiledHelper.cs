@@ -85,6 +85,15 @@ namespace GameLab
                     case "mine":
                         map[y, x] = new ItemSourceBuilding(game, x, y, 1, 1, Item.Iron);
                         break;
+                    case "lumberjack":
+                        map[y, x] = new ItemSourceBuilding(game, x, y, 1, 1, Item.Wood);
+                        break;
+                    case "ship0":
+                        map[y, x] = new Ship(game, x, y, 0);
+                        break;
+                    case "ship1":
+                        map[y, x] = new Ship(game, x, y, 1);
+                        break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);
                         break;
