@@ -98,7 +98,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="17" name="objects" visible="0">
+ <objectgroup id="17" name="objects">
   <object id="6" x="405.333" y="369.333">
    <properties>
     <property name="Name" value="spawn2"/>

@@ -140,6 +140,11 @@
 /processor:TiledMapProcessor
 /build:map/map.tmx
 
+#begin map/lobby.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/lobby.tmx
+
 #begin Shader.fx
 /importer:EffectImporter
 /processor:EffectProcessor
