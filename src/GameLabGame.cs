@@ -71,7 +71,8 @@ namespace GameLab
         public Player[] Players { get; private set; }
 
         // Shaders
-        Effect[] _playerSpriteEffects;
+        private Dictionary<Team, Effect> _teamSpriteEffects;
+
         // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
@@ -120,9 +121,11 @@ namespace GameLab
             // Create teams
             TeamRed = new Team(0);
             TeamBlue = new Team(1);
-            Players = new Player[2];
+            Players = new Player[4];
             Players[0] = new Player(PlayerIndex.One, TeamRed, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
+            Players[1] = new Player(PlayerIndex.One, TeamRed, this, _graphics.GraphicsDevice);
+            Players[2] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
+            Players[3] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
 
             // Set screen size
             _graphics.PreferredBackBufferWidth = 1280;
@@ -172,9 +175,9 @@ namespace GameLab
             Art.LoadContent(this, Content);
 
             // Load shaders
-            _playerSpriteEffects = new Effect[2];
-            _playerSpriteEffects[0] = null;
-            _playerSpriteEffects[1] = Content.Load<Effect>("Shader");
+            _teamSpriteEffects = new Dictionary<Team, Effect>();
+            _teamSpriteEffects[TeamRed] = null;
+            _teamSpriteEffects[TeamBlue] = Content.Load<Effect>("Shader");
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -294,11 +297,9 @@ namespace GameLab
                 }
 
                 // Draw player
-                int playerIndex = 0;
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch, _playerSpriteEffects[playerIndex]);
-                    playerIndex++;
+                    player.Draw(spriteBatch, _teamSpriteEffects[player.Team]);
                 }
 
                 spriteBatch.End();
@@ -311,11 +312,9 @@ namespace GameLab
                 spriteBatch.Begin();
 
                 // Draw player
-                int playerIndex = 0;
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch, _playerSpriteEffects[playerIndex]);
-                    playerIndex++;
+                    player.Draw(spriteBatch,  _teamSpriteEffects[player.Team]);
                 }
 
                 spriteBatch.End();
