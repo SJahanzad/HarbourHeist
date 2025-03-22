@@ -70,8 +70,6 @@ namespace GameLab
         // Players
         public Player[] Players { get; private set; }
 
-        // Shaders
-        Effect[] _playerSpriteEffects;
         // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
@@ -129,10 +127,6 @@ namespace GameLab
             _graphics.PreferredBackBufferHeight = 720;
             _graphics.ApplyChanges();
 
-            //init
-           
-            
-            
             //Call the UI's load function. This loads/prepares all UI.
             UI.Initialize();
 
@@ -170,11 +164,6 @@ namespace GameLab
 
             // Load all art
             Art.LoadContent(this, Content);
-
-            // Load shaders
-            _playerSpriteEffects = new Effect[2];
-            _playerSpriteEffects[0] = null;
-            _playerSpriteEffects[1] = Content.Load<Effect>("Shader");
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -297,11 +286,12 @@ namespace GameLab
                 int playerIndex = 0;
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch, _playerSpriteEffects[playerIndex]);
+                    player.Draw(spriteBatch);
                     playerIndex++;
                 }
 
                 spriteBatch.End();
+
 
                 base.Draw(gameTime);
             }
@@ -314,7 +304,7 @@ namespace GameLab
                 int playerIndex = 0;
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch, _playerSpriteEffects[playerIndex]);
+                    player.Draw(spriteBatch);
                     playerIndex++;
                 }
 
