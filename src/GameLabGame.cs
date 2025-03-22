@@ -125,8 +125,9 @@ namespace GameLab
             Players[1] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = 1280;
-            _graphics.PreferredBackBufferHeight = 720;
+            _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
+            _graphics.PreferredBackBufferHeight = GraphicsDevice.DisplayMode.Height;
+            _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
 
             //init
