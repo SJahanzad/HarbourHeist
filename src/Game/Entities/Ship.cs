@@ -12,18 +12,24 @@ namespace GameLab
 
         private Dictionary<Item, int> _orderList;
         public int TeamIndex { get; private set;}
-        // private ConfigurationManager.Config _config;
 
         public Ship(
             GameLabGame game,
             int squareX,
             int squareY,
-            ConfigurationManager.Config config,
             int teamIndex
-        ) : base(game, squareX, squareY, config.ShipWidth, config.ShipHeight)
+        ) : base(
+                game, 
+                squareX, 
+                squareY, 
+                ConfigurationManager.GetConfig().ShipWidth,
+                ConfigurationManager.GetConfig().ShipHeight
+            )
         {
 
-            _orderList = ConvertToEnumDictionary(config.OrderList);
+            _orderList = ConvertToEnumDictionary(
+                ConfigurationManager.GetConfig().OrderList
+            );
             
             storage = new Dictionary<Item, int>();
 
@@ -57,16 +63,8 @@ namespace GameLab
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
 
             //Draw ship
-            spriteBatch.Draw(
-                Art.Ship,
-                new Rectangle(
-                    (int) position.X,
-                    (int) position.Y,
-                    _game.SquareSize * Width,
-                    _game.SquareSize * Height
-                ),
-                Color.White
-            );
+            var texture = TeamIndex == 0 ? Art.Ship0 : Art.Ship1;
+            base.Draw(spriteBatch, texture);
 
             // Draw items in ship storage
             int i = 0;
@@ -107,6 +105,8 @@ namespace GameLab
                 return false;
             }
 
+            player.Team.AddBagItem(item);
+            
             // TODO: do not allow dropoff of items not on the orderlist or more than on the orderlist
             
             // Workshop can store the item

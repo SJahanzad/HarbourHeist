@@ -27,10 +27,7 @@ namespace GameLab
         {
         }
 
-        protected void Draw(
-            SpriteBatchWrapper spriteBatch,
-            Texture2D texture
-        )
+        protected void Draw(SpriteBatchWrapper spriteBatch, Texture2D texture)
         {
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
 

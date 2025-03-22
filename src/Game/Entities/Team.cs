@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
-
+using MonoGame.Extended.Collections;
 namespace GameLab
 {
     /**
@@ -13,7 +13,9 @@ namespace GameLab
 
         // Players in the team
         public List<Player> Players { get; }
-
+        // ship storage is def in team
+        public Bag<Item> BagItems { get; set; }
+        
         /**
          * Constructor for the Team class.
          * @param teamNumber The identifier of the team.
@@ -26,6 +28,7 @@ namespace GameLab
 
             // Intialise player list
             Players = new List<Player>();
+            BagItems = new Bag<Item>();
         }
 
         /**
@@ -37,7 +40,13 @@ namespace GameLab
             // Add the player to the team
             Players.Add(player);
         }
-
+        public void AddBagItem(Item item)
+        {
+            // implemet check if needed
+            BagItems.Add(item);
+            // Add the player to the team
+            
+        }
         /**
          * Equals method for the Team class.
          * @param obj The object to compare to.

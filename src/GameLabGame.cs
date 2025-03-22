@@ -6,33 +6,66 @@ using MonoGame.Extended.Tiled;
 using MonoGame.Extended.Tiled.Renderers;
 using MonoGame.Extended;
 using MonoGame.Extended.ViewportAdapters;
+using System.Collections.Generic;
 
 namespace GameLab
 {
     public class GameLabGame : Game
     {
         private GraphicsDeviceManager _graphics;
-        private SpriteBatchWrapper _spriteBatch;
 
-        // Tiled map
-        TiledMap _tiledMap;
-        TiledMapRenderer _tiledMapRenderer;
-        private OrthographicCamera _camera;
+        private bool _menuMusicPlaying = false;
+        private bool _inGamePlaying = false;
+
+        // Maps (derived from tiled map)
         public readonly int SquareSize = 32;
 
-        // Logical map (derived from tiled map)
-        private Building[,] LobbyMap { get; set; }
-        private Building[,] MainMap { get; set; }
-        public Building[,] Map
+        private MapManager LobbyMapManager { get; set; }
+        private MapManager MainMapManager { get; set; }
+        public MapManager? CurrentMapManager
         {
-            get { 
-                return GameState == GameState.Lobby ? LobbyMap : MainMap;
+            get
+            {
+                if (GameState == GameState.Lobby)
+                {
+                    return LobbyMapManager;
+                }
+                else if (GameState == GameState.InGame)
+                {
+                    return MainMapManager;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+        }
+
+        public SpriteBatchWrapper? SpriteBatchWrapper { 
+            get
+            {
+                if (CurrentMapManager == null)
+                {
+                    return null;
+                }
+                return CurrentMapManager.SpriteBatch;
+            }
+        }
+
+        public Building[,] Map { 
+            get
+            {
+                if (CurrentMapManager == null)
+                {
+                    return new Building[0, 0];
+                }
+                return CurrentMapManager.Map;
             }
         }
 
         // Teams
-        public Team TeamRed {get; set;}
-        public Team TeamBlue {get; set; }
+        public Team TeamRed { get; set; }
+        public Team TeamBlue { get; set; }
 
         // Players
         public Player[] Players { get; private set; }
@@ -43,9 +76,28 @@ namespace GameLab
         public UI UI { get; set; }
         public GameState GameState { get; set; }
 
+        public WinCondition winCondition { get; set; }
         // NPCs
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
+
+        // All characters that collide
+        public IEnumerable<MovingCharacter> CollidingCharacters
+        {
+            get
+            {
+                foreach (Player player in Players)
+                {
+                    yield return player;
+                }
+
+                foreach (NPC npc in NPCs)
+                {
+                    yield return npc;
+                }
+            }
+        }
+
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -58,7 +110,9 @@ namespace GameLab
         {
             // TODO: Re-evaluate this
             ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.25f);
-
+            //init win con
+            winCondition = new WinCondition();
+            
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
@@ -71,83 +125,48 @@ namespace GameLab
             Players[1] = new Player(PlayerIndex.Two, TeamBlue, this, _graphics.GraphicsDevice);
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = 1280 * 3 / 2;
-            _graphics.PreferredBackBufferHeight = 720 * 3 / 2;
+            _graphics.PreferredBackBufferWidth = 1280;
+            _graphics.PreferredBackBufferHeight = 720;
             _graphics.ApplyChanges();
+
+            //init
+           
+            
+            
+            //Call the UI's load function. This loads/prepares all UI.
+            UI.Initialize();
+
+            // Create map managers
+            MainMapManager = new MapManager(this, "map");
+            LobbyMapManager = new MapManager(this, "lobby");
 
             base.Initialize();
         }
 
+        public void PrepareGame()
+        {
+            //Set the initial GameState to MainMenu and prepare the lobby
+
+            if (!lobbyDone)
+            {
+                GameState = GameState.Lobby;
+                CurrentMapManager.ActivateMap();
+            }
+            else
+            {
+                GameState = GameState.InGame;
+                CurrentMapManager.ActivateMap();
+            }
+        }
+
         protected override void LoadContent()
         {
-            // Load map
-            _tiledMap = Content.Load<TiledMap>("map/map");
-            _tiledMap.GetLayer("prototype").Opacity = 0;
-            _tiledMap.GetLayer("buildings").Opacity = 0;
-            _tiledMapRenderer = new TiledMapRenderer(GraphicsDevice, _tiledMap);
+            // Load maps
+            MainMapManager.LoadContent(Content, GraphicsDevice, Window);
+            LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
 
-            // Get map width and height
-            var mapLayer = _tiledMap.GetLayer<TiledMapTileLayer>("map");
-            var prototypeLayer = _tiledMap.GetLayer<TiledMapTileLayer>("prototype");
-
-            var mapWidth = (mapLayer.Width - 1) * mapLayer.TileWidth;
-            var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
-
-            var numSquaresX = prototypeLayer.Width;
-            var numSquaresY = prototypeLayer.Height;
-
-            // Set camera zoom and position
-            var viewportAdapter = new BoxingViewportAdapter(
-                Window,
-                GraphicsDevice,
-                mapWidth,
-                mapHeight
-            );
-            _camera = new OrthographicCamera(viewportAdapter);
-            _camera.LookAt(new Vector2(
-                _tiledMap.WidthInPixels / 2,
-                _tiledMap.HeightInPixels / 2
-            ));
-
-            // Read in object layer
-            var objectLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("objects");
-
-            foreach (var obj in objectLayer.Objects)
-            {
-                if (obj.Properties.ContainsKey("Name"))
-                {
-                    var name = obj.Properties["Name"];
-
-                    switch (name)
-                    {
-                        case "spawn1":
-                            Players[0].Location = new Vector2(obj.Position.X, obj.Position.Y);
-                            break;
-                        case "spawn2":
-                            Players[1].Location = new Vector2(obj.Position.X, obj.Position.Y);
-                            break;
-                    }
-                }
-            }
-
-
-            // Create sprite batch
-            _spriteBatch = new SpriteBatchWrapper(this, GraphicsDevice, _camera);
-
-            // Create logical map
-            TiledHelper tiledHelper = new TiledHelper("map");
-            MainMap = tiledHelper.ComputeMap(this, _tiledMap);
-
-            // Create lobby map
-            LobbyMap = new Building[mapWidth, mapHeight];
-
-            for (int i = 0; i < LobbyMap.GetLength(0); i++)
-            {
-                for (int j = 0; j < LobbyMap.GetLength(1); j++)
-                {
-                    LobbyMap[i, j] = new Path(this, j, i, 1, 1);
-                }
-            }
+            lobbyDone = false;
+            PrepareGame();
 
             // Load all art
             Art.LoadContent(this, Content);
@@ -161,30 +180,33 @@ namespace GameLab
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
 
             // Find a random location for the NPC that is not solid
-            Random random = new Random();
-            for (int i = 0; i < NPCs.Length; i++)
-            {
-                int x = random.Next(numSquaresX);
-                int y = random.Next(numSquaresY);
+            // Random random = new Random();
+            // for (int i = 0; i < NPCs.Length; i++)
+            // {
+            //     int x = random.Next(numSquaresX);
+            //     int y = random.Next(numSquaresY);
+            //
+            //     while (MainMap[y, x].Solid)
+            //     {
+            //         x = random.Next(numSquaresX);
+            //         y = random.Next(numSquaresY);
+            //     }
+            //
+            //     NPCs[i] = new NPC(
+            //         this,
+            //         new Vector2(
+            //             x * SquareSize + SquareSize / 2,
+            //             y * SquareSize + SquareSize / 2
+            //         )
+            //     );
+            // }
 
-                while (MainMap[y, x].Solid)
-                {
-                    x = random.Next(numSquaresX);
-                    y = random.Next(numSquaresY);
-                }
+            // Load UI
+            UI.LoadContent();
+            UI.ShowMainMenu();
 
-                NPCs[i] = new NPC(
-                    this,
-                    new Vector2(
-                        x * SquareSize + SquareSize / 2,
-                        y * SquareSize + SquareSize / 2
-                    )
-                );
-            }
-
-            // Prepare GameState and UI
-            lobbyDone = false;
-            UI.Initialize(); 
+            // Load Sounds
+            SoundManager.LoadContent(Content);
         }
 
         protected override void Update(GameTime gameTime)
@@ -194,13 +216,28 @@ namespace GameLab
             {
                 GameState = GameState.MainMenu;
             }
-            
+
+            if (CurrentMapManager != null)
+            {
+                CurrentMapManager.Update(gameTime);
+            }
+
             if (GameState == GameState.InGame)
             {
+                if (_menuMusicPlaying)
+                {
+                    SoundManager.StopMusic();
+                    _menuMusicPlaying = false;
+                }
+                else if (!_inGamePlaying)
+                {
+                    SoundManager.PlayMusic("inGame_theme");
+                    _inGamePlaying = true;
+                }
                 ConfigurationManager.Update();
                 WorkshopConfigManager.Update();
 
-                _tiledMapRenderer.Update(gameTime);
+                CurrentMapManager.Update(gameTime);
 
                 // Update players
                 foreach (Player player in Players)
@@ -214,17 +251,19 @@ namespace GameLab
                     NPCs[i].Update(gameTime);
                 }
 
-                // Update buildings
-                for (int i = 0; i < Map.GetLength(0); i++)
-                {
-                    for (int j = 0; j < Map.GetLength(1); j++)
-                    {
-                        Map[i, j].Update(gameTime);
-                    }
-                }
             }
             else if (GameState == GameState.Lobby)
             {
+                if (_inGamePlaying)
+                {
+                    SoundManager.StopMusic();
+                    _menuMusicPlaying = false;
+                }
+                else if (!_menuMusicPlaying)
+                {
+                    SoundManager.PlayMusic("menu_theme");
+                    _menuMusicPlaying = true;
+                }
                 foreach (Player player in Players)
                 {
                     player.Update(gameTime);
@@ -240,55 +279,55 @@ namespace GameLab
         {
             GraphicsDevice.Clear(Color.Black);
 
+            if (CurrentMapManager != null)
+            {
+                CurrentMapManager.Draw(gameTime);
+            }
+
+
             if (GameState == GameState.InGame)
             {
-                _tiledMapRenderer.Draw(_camera.GetViewMatrix());
-
-                _spriteBatch.Begin();
-
-                // Draw buildings
-                for (int i = 0; i < Map.GetLength(0); i++)
-                {
-                    for (int j = 0; j < Map.GetLength(1); j++)
-                    {
-                        Map[i, j].Draw(gameTime, _spriteBatch);
-                    }
-                }
+                var spriteBatch = CurrentMapManager.SpriteBatch;
+                spriteBatch.Begin();
 
                 // Draw NPCs
                 for (int i = 0; i < NPCs.Length; i++)
                 {
-                    NPCs[i].Draw(_spriteBatch);
+                    NPCs[i].Draw(spriteBatch);
                 }
 
                 // Draw player
                 int playerIndex = 0;
                 foreach (Player player in Players)
                 {
-                    player.Draw(_spriteBatch, _playerSpriteEffects[playerIndex]);
+                    player.Draw(spriteBatch, _playerSpriteEffects[playerIndex]);
                     playerIndex++;
                 }
 
-                _spriteBatch.End();
+                spriteBatch.End();
 
                 base.Draw(gameTime);
             }
             else if (GameState == GameState.Lobby)
             {
-
-                GraphicsDevice.Clear(Color.White);
-                _spriteBatch.Begin();
+                var spriteBatch = CurrentMapManager.SpriteBatch;
+                spriteBatch.Begin();
 
                 // Draw player
                 int playerIndex = 0;
                 foreach (Player player in Players)
                 {
-                    player.Draw(_spriteBatch, _playerSpriteEffects[playerIndex]);
+                    player.Draw(spriteBatch, _playerSpriteEffects[playerIndex]);
                     playerIndex++;
                 }
 
-                _spriteBatch.End();
+                spriteBatch.End();
 
+            }
+
+            if (winCondition.Win())
+            {
+                Team win = winCondition.WinTeam();
             }
 
             UI.Draw();

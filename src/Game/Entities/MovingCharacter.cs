@@ -177,9 +177,57 @@ namespace GameLab
                         }
                     }
                 }
-
-
             }
+
+            if (delta.LengthSquared() == 0)
+            {
+                return delta;
+            }
+            
+            // Check collisions with other moving characters
+            foreach (MovingCharacter player in _game.CollidingCharacters)
+            {
+                if (player != this)
+                {
+                    Vector2 deltaLoc = player.Location - Location;
+
+                    float a = delta.LengthSquared();
+                    float b = -2 * Vector2.Dot(delta, deltaLoc);
+                    float radiusSum = HitboxRadius + player.HitboxRadius;
+                    float c = deltaLoc.LengthSquared() - radiusSum * radiusSum;
+                    
+                    float discriminant = b * b - 4 * a * c;
+
+                    if (discriminant < 0)
+                    {
+                        continue;
+                    }
+
+
+                    float t = (-b - (float) Math.Sqrt(discriminant)) / (2 * a);
+
+                    float margin = 0.01f;
+                    if (t < 0 - margin || t > 1 + margin)
+                    {
+                        continue;
+                    }
+
+                    // Compute collisions point
+                    var collisionPoint = Location + delta * t;
+
+                    // Compute tangent to circle around collision point
+                    var centerToCollision = collisionPoint - player.Location;
+                    var tangent = new Vector2(-centerToCollision.Y, centerToCollision.X);
+                    tangent.Normalize();
+
+                    // Project delta onto tangent
+                    var projection = Vector2.Dot(delta, tangent) * tangent;
+
+                    // Compute new delta
+                    delta = (collisionPoint - Location) + projection;
+                }
+            }
+
 
             return delta;
         }
