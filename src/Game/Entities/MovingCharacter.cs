@@ -212,7 +212,9 @@ namespace GameLab
             // Check collisions with other moving characters
             foreach (MovingCharacter player in _game.CollidingCharacters)
             {
-                if (player != this)
+                if (delta.LengthSquared() == 0) {
+                    return delta;
+                } else if (player != this)
                 {
                     Vector2 deltaLoc = player.Location - Location;
 
@@ -228,8 +230,17 @@ namespace GameLab
                         continue;
                     }
 
+                    if(discriminant == 0){ Console.WriteLine("AIII");}
+
+
 
                     float t = (-b - (float) Math.Sqrt(discriminant)) / (2 * a);
+
+                    if(float.IsNaN(t)){ 
+                        Console.WriteLine("ai ai ai");
+                        Console.WriteLine("a is " + a);
+                        Console.WriteLine("b is " + b);
+                        }
 
                     float margin = 0.01f;
                     if (t < 0 - margin || t > 1 + margin)
@@ -243,15 +254,14 @@ namespace GameLab
                     // Compute tangent to circle around collision point
                     var centerToCollision = collisionPoint - player.Location;
                     var tangent = new Vector2(-centerToCollision.Y, centerToCollision.X);
-                    tangent.Normalize();
 
-                    Console.WriteLine(tangent);
+                    tangent.Normalize();
 
                     // Project delta onto tangent
                     var projection = Vector2.Dot(delta, tangent) * tangent;
 
                     // Compute new delta
-                    delta = (collisionPoint - Location) + projection;
+                    delta = (collisionPoint - Location) + projection;              
                 }
             }
 
