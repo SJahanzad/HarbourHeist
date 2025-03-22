@@ -62,19 +62,9 @@ namespace GameLab
         {
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
 
-            var texture = TeamIndex == 0 ? Art.Ship0 : Art.Ship1;
-
             //Draw ship
-            spriteBatch.Draw(
-                texture,
-                new Rectangle(
-                    (int) position.X,
-                    (int) position.Y,
-                    _game.SquareSize * Width,
-                    _game.SquareSize * Height
-                ),
-                Color.White
-            );
+            var texture = TeamIndex == 0 ? Art.Ship0 : Art.Ship1;
+            base.Draw(spriteBatch, texture);
 
             // Draw items in ship storage
             int i = 0;

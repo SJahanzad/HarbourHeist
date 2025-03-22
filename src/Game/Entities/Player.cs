@@ -344,7 +344,7 @@ namespace GameLab
 
                         if (droppedOff)
                         {
-                            winCondition.checkWin(Team);
+                            winCondition.CheckWin(Team);
                             Inventory[_inventoryIndex] = Item.None;
                             SoundManager.PlaySound("itemDrop");
                             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
