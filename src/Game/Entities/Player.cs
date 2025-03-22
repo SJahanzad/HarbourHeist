@@ -293,6 +293,7 @@ namespace GameLab
                     if (droppedOff)
                     {
                         Inventory[_inventoryIndex] = Item.None;
+                        SoundManager.PlaySound("itemDrop");
                         _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
                     }
                     else
@@ -315,6 +316,7 @@ namespace GameLab
                         if (item != Item.None)
                         {
                             GiveItem(gameTime, item);
+
                         }
                         else
                         {
@@ -344,6 +346,7 @@ namespace GameLab
                         {
                             winCondition.checkWin(Team);
                             Inventory[_inventoryIndex] = Item.None;
+                            SoundManager.PlaySound("itemDrop");
                             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
                         }
                         else
@@ -370,6 +373,7 @@ namespace GameLab
                 {
                     Inventory[index] = item;
                     _inventoryIndex = index;
+                    SoundManager.PlaySound("itemPickUp");
                     return;
                 }
             }
