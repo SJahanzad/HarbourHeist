@@ -75,24 +75,7 @@ namespace GameLab
             _graphics.PreferredBackBufferHeight = 720 * 3 / 2;
             _graphics.ApplyChanges();
 
-            //Call the UI's load function. This loads/prepares all UI.
-            UI.Initialize();
-
             base.Initialize();
-        }
-
-        public void PrepareGame()
-        {
-            //Set the initial GameState to MainMenu and prepare the lobby
-
-            if (!lobbyDone)
-            {
-                GameState = GameState.Lobby;
-            }
-            else
-            {
-                GameState = GameState.InGame;
-            }
         }
 
         protected override void LoadContent()
@@ -109,9 +92,6 @@ namespace GameLab
 
             var mapWidth = (mapLayer.Width - 1) * mapLayer.TileWidth;
             var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
-
-            lobbyDone = false;
-            PrepareGame();
 
             var numSquaresX = prototypeLayer.Width;
             var numSquaresY = prototypeLayer.Height;
@@ -202,18 +182,19 @@ namespace GameLab
                 );
             }
 
-            // Load UI
-            UI.LoadContent();
-            UI.ShowMainMenu();
+            // Prepare GameState and UI
+            lobbyDone = false;
+            UI.Initialize(); 
         }
 
         protected override void Update(GameTime gameTime)
         {
+            Console.WriteLine(GameState);
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
-                UI.ShowMainMenu();
+                GameState = GameState.MainMenu;
             }
-
+            
             if (GameState == GameState.InGame)
             {
                 ConfigurationManager.Update();
@@ -249,6 +230,8 @@ namespace GameLab
                     player.Update(gameTime);
                 }
             }
+
+            UI.Update();
 
             base.Update(gameTime);
         }
