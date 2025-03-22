@@ -231,6 +231,12 @@ namespace GameLab
                     case "ship1":
                         Map[y, x] = new Ship(_game, x, y, 1);
                         break;
+                    case "lobby_ship_red":
+                        Map[y, x] = new LobbyShip(_game, x, y, _game.TeamRed);
+                        break;
+                    case "lobby_ship_blue":
+                        Map[y, x] = new LobbyShip(_game, x, y, _game.TeamBlue);
+                        break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);
                         break;

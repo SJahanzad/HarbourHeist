@@ -13,6 +13,7 @@ namespace GameLab
     {
         // Player textures
         public static Texture2D Pirate { get; private set; }
+        public static Effect TeamBlueShader { get; private set; }
 
         // NPC textures
         public static Texture2D NPC { get; private set; }
@@ -37,17 +38,20 @@ namespace GameLab
         public static Texture2D Path { get; private set; }
         public static Texture2D Cooper { get; private set; }
 
-        //ship texture
+        //Ship texture
         public static Texture2D Ship0 { get; private set; } // Ship for team 0
         public static Texture2D Ship1 { get; private set; } // Ship for team 1
+        public static Texture2D LobbyShip { get; private set; } // Ship for lobby
 
         // Fonts
         public static SpriteFont Arial { get; private set; }
+
 
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
             // Player textures
             Pirate = content.Load<Texture2D>("pirate");
+            TeamBlueShader = content.Load<Effect>("Shader");
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
@@ -92,6 +96,7 @@ namespace GameLab
             // Ships
             Ship0 = content.Load<Texture2D>("ship0");
             Ship1 = content.Load<Texture2D>("ship1");
+            LobbyShip = content.Load<Texture2D>("lobby_ship");
 
             // Fonts
             Arial = content.Load<SpriteFont>("Arial");

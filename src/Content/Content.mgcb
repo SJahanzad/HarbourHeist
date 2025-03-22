@@ -211,6 +211,18 @@
 /processorParam:TextureFormat=Color
 /build:ship1.png
 
+#begin lobby_ship.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:lobby_ship.png
+
 #begin water_option1.png
 /importer:TextureImporter
 /processor:TextureProcessor

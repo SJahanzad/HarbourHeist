@@ -109,6 +109,11 @@ namespace GameLab
             return IsButtonPressed(INVENTORY_RIGHT_KEY);
         }
 
+        public bool ToggleJoinShipPressed()
+        {
+            return IsButtonPressed(Buttons.A);
+        }
+
         public void Rumble(GameTime gameTime, float duration)
         {
             _rumbleStart = (float) gameTime.TotalGameTime.TotalSeconds;

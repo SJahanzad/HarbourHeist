@@ -40,6 +40,18 @@ namespace GameLab
             // Add the player to the team
             Players.Add(player);
         }
+
+        /**
+         * Removes a player from the team.
+         * @param player The player to add to the team.
+         */
+        public void RemovePlayer(Player player)
+        {
+            // Add the player to the team
+            Players.Remove(player);
+        }
+
+
         public void AddBagItem(Item item)
         {
             // implemet check if needed
