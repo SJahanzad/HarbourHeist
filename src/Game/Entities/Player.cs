@@ -130,18 +130,22 @@ namespace GameLab
          * Draw the player.
          * Needs to be called in the GameLabGame.Draw method.
          */
-        public void Draw(SpriteBatchWrapper spriteBatch)
+        public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             if (Team == _game.TeamBlue)
             {
                 Art.ApplyShader(Art.TeamBlueShader);
             }
 
+
+            float totalMillis = (float)gameTime.TotalGameTime.TotalMilliseconds;
+            Texture2D animationFrame = (int) (totalMillis / 200) % 2 == 0 ? Art.Pirate1 : Art.Pirate2;
+
             spriteBatch.Draw(
-                Art.Pirate,
+                animationFrame,
                 new Vector2(
-                    Location.X - Art.Pirate.Width / 2,
-                    Location.Y - Art.Pirate.Height
+                    Location.X - animationFrame.Width / 2,
+                    Location.Y - animationFrame.Height
                 ),
                 Color.White
             );

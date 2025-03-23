@@ -12,7 +12,8 @@ namespace GameLab
     public class Art
     {
         // Player textures
-        public static Texture2D Pirate { get; private set; }
+        public static Texture2D Pirate1 { get; private set; }
+        public static Texture2D Pirate2 { get; private set; }
         public static Effect TeamBlueShader { get; private set; }
 
         // NPC textures
@@ -59,7 +60,8 @@ namespace GameLab
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
             // Player textures
-            Pirate = content.Load<Texture2D>("pirate");
+            Pirate1 = content.Load<Texture2D>("pirate1");
+            Pirate2 = content.Load<Texture2D>("pirate2");
             TeamBlueShader = content.Load<Effect>("Shader");
 
             // NPC textures

@@ -274,7 +274,7 @@ namespace GameLab
                 // Draw player
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch);
+                    player.Draw(spriteBatch, gameTime);
                 }
 
                 spriteBatch.End();
@@ -290,7 +290,7 @@ namespace GameLab
                 // Draw player
                 foreach (Player player in Players)
                 {
-                    player.Draw(spriteBatch);
+                    player.Draw(spriteBatch, gameTime);
                 }
 
                 spriteBatch.End();
