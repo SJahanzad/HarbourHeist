@@ -118,7 +118,7 @@ namespace GameLab
 
             // Draw ingredients in storage
             int i = 0;
-            Vector2 storagePosition = position + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
+            Vector2 storagePosition = position + new Vector2(0, ItemDrawer.ITEM_ICON_HEIGHT*3);
 
             foreach (KeyValuePair<Item, int> entry in storage)
             {
@@ -146,7 +146,7 @@ namespace GameLab
             // Show Crafting Progress
             bool progressBarChart = false;
             bool printPercentage = false;
-            Vector2 progressBarPosition = storagePosition + Vector2.UnitY * ItemDrawer.ITEM_ICON_HEIGHT;
+            Vector2 progressBarPosition = position - new Vector2(0, 3*ItemDrawer.ITEM_ICON_HEIGHT);
             if (orders.Count > 0)
             {
                 Order order = orders.Peek();
@@ -182,9 +182,11 @@ namespace GameLab
                         ),
                         Color.CornflowerBlue
                     );
-                } else { //progress pie
+                } 
+                else
+                { //progress pie
                     // try to center over building
-                    progressBarPosition.Y = progressBarPosition.Y - 7;
+                    //progressBarPosition.Y = progressBarPosition.Y - 7;
                     // progressBarPosition.X = progressBarPosition.X + 2;
                     int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
                     spriteBatch.Draw(
