@@ -48,7 +48,8 @@ namespace GameLab
         //Ship texture
         public static Texture2D Ship0 { get; private set; } // Ship for team 0
         public static Texture2D Ship1 { get; private set; } // Ship for team 1
-        public static Texture2D LobbyShip { get; private set; } // Ship for lobby
+        public static Texture2D LobbyShip0 { get; private set; } // Ship for team 1 in lobby
+        public static Texture2D LobbyShip1 { get; private set; } // Ship for team 2 in lobby
 
         // Fonts
         public static SpriteFont Arial { get; private set; }
@@ -109,8 +110,8 @@ namespace GameLab
             // Ships
             Ship0 = content.Load<Texture2D>("Art/Ship/ship0");
             Ship1 = content.Load<Texture2D>("Art/Ship/ship1");
-            LobbyShip = content.Load<Texture2D>("Art/Ship/lobby_ship");
-
+            LobbyShip0 = content.Load<Texture2D>("Art/Ship/lobby_ship_red");
+            LobbyShip1 = content.Load<Texture2D>("Art/Ship/lobby_ship_blue");
             // Fonts
             Arial = content.Load<SpriteFont>("Arial");
         }

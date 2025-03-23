@@ -38,15 +38,15 @@ namespace GameLab
                 Game.CurrentMapManager.ActivateMap();
             };
 
-            Label teamRedLabel = new()
+            Label teamOneLabel = new()
             {
-                Text = "Team Red:"
+                Text = "Team One:"
             };
-            Label teamBlueLabel = new()
+            Label teamTwoLabel = new()
             {
-                Text = "Team Blue:"
+                Text = "Team Two:"
             };
-            TeamInfoPanel.Widgets.Add(teamRedLabel);
+            TeamInfoPanel.Widgets.Add(teamOneLabel);
             foreach (Player player in Game.Players)
             {
                 if (player.Team.TeamNumber == 0)
@@ -58,7 +58,7 @@ namespace GameLab
                     TeamInfoPanel.Widgets.Add(playerLabel);
                 }
             }
-            TeamInfoPanel.Widgets.Add(teamBlueLabel);
+            TeamInfoPanel.Widgets.Add(teamTwoLabel);
             foreach (Player player in Game.Players)
             {
                 if (player.Team.TeamNumber == 1)
@@ -96,15 +96,15 @@ namespace GameLab
             }
 
             TeamInfoPanel.Widgets.Clear();
-            Label teamRedLabel = new()
+            Label teamOneLabel = new()
             {
-                Text = "Team Red:"
+                Text = "Team One:"
             };
-            Label teamBlueLabel = new()
+            Label teamTwoLabel = new()
             {
-                Text = "Team Blue:"
+                Text = "Team Two:"
             };
-            TeamInfoPanel.Widgets.Add(teamRedLabel);
+            TeamInfoPanel.Widgets.Add(teamOneLabel);
             foreach (Player player in Game.Players)
             {
                 if (player.Team.TeamNumber == 0)
@@ -116,7 +116,7 @@ namespace GameLab
                     TeamInfoPanel.Widgets.Add(playerLabel);
                 }
             }
-            TeamInfoPanel.Widgets.Add(teamBlueLabel);
+            TeamInfoPanel.Widgets.Add(teamTwoLabel);
             foreach (Player player in Game.Players)
             {
                 if (player.Team.TeamNumber == 1)
