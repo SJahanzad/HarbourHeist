@@ -115,9 +115,9 @@ namespace GameLab
             Team1 = new Team(1);
             Players = new Player[4];
             Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
-            Players[2] = new Player(PlayerIndex.Two, Team1, this, _graphics.GraphicsDevice);
-            Players[3] = new Player(PlayerIndex.Two, Team1, this, _graphics.GraphicsDevice);
+            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice);
+            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
+            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
 
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
