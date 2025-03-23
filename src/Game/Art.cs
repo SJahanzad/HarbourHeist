@@ -65,7 +65,7 @@ namespace GameLab
             Team1_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team1/pirate1");
             Team1_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team1/pirate2");
             Team2_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
-            Team2_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
+            Team2_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team2/pirate2");
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
