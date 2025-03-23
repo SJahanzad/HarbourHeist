@@ -5,42 +5,42 @@
   <properties>
    <property name="Name" value="cooper"/>
   </properties>
-  <image source="../building_cooper.png" width="32" height="32"/>
+  <image source="../Art/Buildings/building_cooper.png" width="32" height="32"/>
  </tile>
  <tile id="1">
   <properties>
    <property name="Name" value="mine"/>
   </properties>
-  <image source="../building_mine.png" width="32" height="32"/>
+  <image source="../Art/Buildings/building_mine.png" width="32" height="32"/>
  </tile>
  <tile id="2">
   <properties>
    <property name="Name" value="ship0"/>
   </properties>
-  <image source="../ship0.png" width="32" height="32"/>
+  <image source="../Art/Ship/ship0.png" width="32" height="32"/>
  </tile>
  <tile id="3">
   <properties>
    <property name="Name" value="lumberjack"/>
   </properties>
-  <image source="../building_lumberjack.png" width="32" height="32"/>
+  <image source="../Art/Buildings/building_lumberjack.png" width="32" height="32"/>
  </tile>
  <tile id="4">
   <properties>
    <property name="Name" value="ship1"/>
   </properties>
-  <image source="../ship1.png" width="32" height="32"/>
+  <image source="../Art/Ship/ship1.png" width="32" height="32"/>
  </tile>
  <tile id="5">
   <properties>
    <property name="Name" value="lobby_ship_red"/>
   </properties>
-  <image source="../lobby_ship_red.png" width="32" height="32"/>
+  <image source="../Art/Ship/lobby_ship_red.png" width="32" height="32"/>
  </tile>
  <tile id="6">
   <properties>
    <property name="Name" value="lobby_ship_blue"/>
   </properties>
-  <image source="../lobby_ship_blue.png" width="32" height="32"/>
+  <image source="../Art/Ship/lobby_ship_blue.png" width="32" height="32"/>
  </tile>
 </tileset>

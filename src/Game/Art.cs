@@ -12,8 +12,10 @@ namespace GameLab
     public class Art
     {
         // Player textures
-        public static Texture2D Pirate1 { get; private set; }
-        public static Texture2D Pirate2 { get; private set; }
+        public static Texture2D Team1_Pirate1 { get; private set; }
+        public static Texture2D Team1_Pirate2 { get; private set; }
+        public static Texture2D Team2_Pirate1 { get; private set; }
+        public static Texture2D Team2_Pirate2 { get; private set; }
         public static Effect TeamBlueShader { get; private set; }
 
         // NPC textures
@@ -60,9 +62,13 @@ namespace GameLab
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
             // Player textures
-            Pirate1 = content.Load<Texture2D>("pirate1");
-            Pirate2 = content.Load<Texture2D>("pirate2");
-            TeamBlueShader = content.Load<Effect>("Shader");
+            // Team 1 (Black)
+            Team1_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team1/pirate1");
+            Team1_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team1/pirate2");
+            // Team 2 (White)
+            Team2_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
+            Team2_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
+            //TeamBlueShader = content.Load<Effect>("Shader");
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
@@ -72,9 +78,9 @@ namespace GameLab
             );
 
             // Item textures
-            ItemWood = content.Load<Texture2D>("item_wood");
-            ItemIron = content.Load<Texture2D>("item_iron");
-            ItemBarrel = content.Load<Texture2D>("item_barrel");
+            ItemWood = content.Load<Texture2D>("Art/Items/item_wood");
+            ItemIron = content.Load<Texture2D>("Art/Items/item_iron");
+            ItemBarrel = content.Load<Texture2D>("Art/Items/item_barrel");
 
             // Inventory textures
             ItemSelected = Utils.CreateRectangleTexture(
@@ -84,23 +90,23 @@ namespace GameLab
                 new Color(0, 0, 0, 50)
             );
 
-            InventoryBackgroundSelected = content.Load<Texture2D>("inventory_slot");
-            InventoryBackgroundUnselected = content.Load<Texture2D>("inventory_slot_unselected");
+            InventoryBackgroundSelected = content.Load<Texture2D>("Art/Items/inventory_slot");
+            InventoryBackgroundUnselected = content.Load<Texture2D>("Art/Items/inventory_slot_unselected");
 
             //Tile textures
-            Pier = content.Load<Texture2D>("pier");
-            Water = content.Load<Texture2D>("water_option1");
+            //Pier = content.Load<Texture2D>("pier");
+            //Water = content.Load<Texture2D>("water_option1");
 
             // Building textures
-            Lumberjack = content.Load<Texture2D>("building_lumberjack");
-            Mine = content.Load<Texture2D>("building_mine");
+            Lumberjack = content.Load<Texture2D>("Art/Buildings/building_lumberjack");
+            Mine = content.Load<Texture2D>("Art/Buildings/building_mine");
             
-            Path = Utils.CreateRectangleTexture(
+            /*Path = Utils.CreateRectangleTexture(
                 game.GraphicsDevice,
                 game.SquareSize,
                 game.SquareSize,
                 Color.White
-            );
+            );*/
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
@@ -112,12 +118,12 @@ namespace GameLab
                 PieTextures[i] = content.Load<Texture2D>($"pieCharts/pie_{i * 10}");
             } 
 
-            Cooper = content.Load<Texture2D>("building_cooper");
+            Cooper = content.Load<Texture2D>("Art/Buildings/building_cooper");
 
             // Ships
-            Ship0 = content.Load<Texture2D>("ship0");
-            Ship1 = content.Load<Texture2D>("ship1");
-            LobbyShip = content.Load<Texture2D>("lobby_ship");
+            Ship0 = content.Load<Texture2D>("Art/Ship/ship0");
+            Ship1 = content.Load<Texture2D>("Art/Ship/ship1");
+            LobbyShip = content.Load<Texture2D>("Art/Ship/lobby_ship");
 
             // Fonts
             Arial = content.Load<SpriteFont>("Arial");

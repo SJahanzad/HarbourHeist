@@ -132,14 +132,22 @@ namespace GameLab
          */
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
+            Texture2D frame1;
+            Texture2D frame2;
             if (Team == _game.TeamBlue)
             {
-                Art.ApplyShader(Art.TeamBlueShader);
+                frame1 = Art.Team1_Pirate1;
+                frame2 = Art.Team1_Pirate2;
+            }
+            else
+            {
+                frame1 = Art.Team2_Pirate1;
+                frame2 = Art.Team2_Pirate2;
             }
 
 
             float totalMillis = (float)gameTime.TotalGameTime.TotalMilliseconds;
-            Texture2D animationFrame = (int) (totalMillis / 200) % 2 == 0 ? Art.Pirate1 : Art.Pirate2;
+            Texture2D animationFrame = (int) (totalMillis / 200) % 2 == 0 ? frame1 : frame2;
 
             spriteBatch.Draw(
                 animationFrame,
