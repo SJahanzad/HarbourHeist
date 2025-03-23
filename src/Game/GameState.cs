@@ -5,6 +5,7 @@ namespace GameLab
         MainMenu,
         Lobby,
         Options,
-        InGame
+        InGame,
+        GameOver
     }
 }

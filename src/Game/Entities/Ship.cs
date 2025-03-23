@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 
 namespace GameLab
@@ -12,6 +13,7 @@ namespace GameLab
 
         private Dictionary<Item, int> _orderList;
         public int TeamIndex { get; private set;}
+        public bool IsReady { get; set; }
 
         public Ship(
             GameLabGame game,
@@ -56,7 +58,11 @@ namespace GameLab
             return result;
         }
 
-        public override void Update(GameTime gameTime) { }
+        public override void Update(GameTime gameTime) {
+            
+            //Check if all orders are satisfied
+            IsReady = _orderList.All(kvp => storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
+        }
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {

@@ -13,13 +13,10 @@ namespace GameLab
     public class GameLabGame : Game
     {
         private GraphicsDeviceManager _graphics;
-
         private bool _menuMusicPlaying = false;
         private bool _inGamePlaying = false;
-
         // Maps (derived from tiled map)
         public readonly int SquareSize = 32;
-
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
         public MapManager? CurrentMapManager
@@ -30,7 +27,7 @@ namespace GameLab
                 {
                     return LobbyMapManager;
                 }
-                else if (GameState == GameState.InGame)
+                else if (GameState == GameState.InGame || GameState == GameState.GameOver)
                 {
                     return MainMapManager;
                 }
@@ -64,17 +61,17 @@ namespace GameLab
         }
 
         // Teams
-        public Team TeamRed { get; set; }
-        public Team TeamBlue { get; set; }
-
+        public Team Team0 { get; set; }
+        public Team Team1 { get; set; }
         // Players
         public Player[] Players { get; private set; }
-
+        //Ships
+        public Ship Ship0 { get; set; }
+        public Ship Ship1 { get; set; }
         // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
-
-        public WinCondition winCondition { get; set; }
+        public int WinnerIndex { get; set; }
         // NPCs
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
@@ -108,21 +105,19 @@ namespace GameLab
         {
             // TODO: Re-evaluate this
             ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.25f);
-            //init win con
-            winCondition = new WinCondition();
             
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
 
             // Create teams
-            TeamRed = new Team(0);
-            TeamBlue = new Team(1);
+            Team0 = new Team(0);
+            Team1 = new Team(1);
             Players = new Player[4];
-            Players[0] = new Player(PlayerIndex.One, TeamRed, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.Two, TeamRed, this, _graphics.GraphicsDevice);
-            Players[2] = new Player(PlayerIndex.Three, TeamBlue, this, _graphics.GraphicsDevice);
-            Players[3] = new Player(PlayerIndex.Four, TeamBlue, this, _graphics.GraphicsDevice);
+            Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
+            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice);
+            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
+            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
 
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
@@ -220,12 +215,18 @@ namespace GameLab
                     player.Update(gameTime);
                 }
 
+                // Update ships
+                if (Ship0 != null && Ship1 != null)
+                {
+                    Ship0.Update(gameTime);
+                    Ship1.Update(gameTime);
+                }
+
                 // Update NPCs
                 for (int i = 0; i < NPCs.Length; i++)
                 {
                     NPCs[i].Update(gameTime);
                 }
-
             }
             else if (GameState == GameState.Lobby)
             {
@@ -248,6 +249,8 @@ namespace GameLab
             UI.Update();
 
             base.Update(gameTime);
+
+            CheckWin();
         }
 
         protected override void Draw(GameTime gameTime)
@@ -260,7 +263,7 @@ namespace GameLab
             }
 
 
-            if (GameState == GameState.InGame)
+            if (GameState == GameState.InGame || GameState == GameState.GameOver)
             {
                 var spriteBatch = CurrentMapManager.SpriteBatch;
                 spriteBatch.Begin();
@@ -297,12 +300,23 @@ namespace GameLab
 
             }
 
-            if (winCondition.HaveWinner)
-            {
-                Team win = winCondition.WinningTeam;
-            }
-
             UI.Draw();
+        }
+
+        private void CheckWin(){
+            if(GameState != GameState.InGame || Ship0 == null || Ship1 == null) return;
+            
+            if (Ship0.IsReady)
+            {
+                GameState = GameState.GameOver;
+                WinnerIndex = 0;
+            }
+            else if(Ship1.IsReady)
+            {
+                GameState = GameState.GameOver;
+                WinnerIndex = 1;
+                lobbyDone = false;
+            }
         }
     }
 }

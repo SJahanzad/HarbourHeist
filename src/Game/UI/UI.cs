@@ -14,11 +14,11 @@ namespace GameLab
         private MainMenu MainMenu { get; set; }
         private Inventory Inventory { get; set; }
         private Lobby Lobby { get; set; }
+        private GameOver GameOver { get; set; }
 
         public UI(GameLabGame game)
         {
             Game = game;
-            //MyraEnvironment.Game = Game;
         }
 
         public void Initialize()
@@ -46,6 +46,8 @@ namespace GameLab
                 Inventory.Draw();
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Draw();
+            else if (Game.GameState == GameState.GameOver && GameOver != null)
+                GameOver.Draw();
 
             Desktop.Render();
         }
@@ -58,6 +60,16 @@ namespace GameLab
                 Inventory.Update();
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Update();
+            else if (Game.GameState == GameState.GameOver)
+            {
+                if (GameOver == null)
+                {
+                    GameOver = new GameOver(Game, this, Game.WinnerIndex);
+                    GameOver.Initialize();
+                }
+                GameOver.Update();
+            }
+                
         }
 
         /*public void ShowMainMenu()
