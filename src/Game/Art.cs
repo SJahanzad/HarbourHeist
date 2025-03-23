@@ -62,13 +62,10 @@ namespace GameLab
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
             // Player textures
-            // Team 1 (Black)
             Team1_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team1/pirate1");
             Team1_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team1/pirate2");
-            // Team 2 (White)
             Team2_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
             Team2_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
-            //TeamBlueShader = content.Load<Effect>("Shader");
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
@@ -93,20 +90,9 @@ namespace GameLab
             InventoryBackgroundSelected = content.Load<Texture2D>("Art/Items/inventory_slot");
             InventoryBackgroundUnselected = content.Load<Texture2D>("Art/Items/inventory_slot_unselected");
 
-            //Tile textures
-            //Pier = content.Load<Texture2D>("pier");
-            //Water = content.Load<Texture2D>("water_option1");
-
             // Building textures
             Lumberjack = content.Load<Texture2D>("Art/Buildings/building_lumberjack");
             Mine = content.Load<Texture2D>("Art/Buildings/building_mine");
-            
-            /*Path = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                game.SquareSize,
-                game.SquareSize,
-                Color.White
-            );*/
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
