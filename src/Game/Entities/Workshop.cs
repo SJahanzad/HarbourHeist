@@ -143,18 +143,65 @@ namespace GameLab
                 i++;
             }
 
-            // Show percentage complete 
+            // Show Crafting Progress
+            bool progressBarChart = false;
+            bool printPercentage = false;
             Vector2 progressBarPosition = storagePosition + Vector2.UnitY * ItemDrawer.ITEM_ICON_HEIGHT;
             if (orders.Count > 0)
             {
                 Order order = orders.Peek();
                 float percentage = order.PercentageComplete(gameTime);
-                spriteBatch.DrawString(
-                    Art.Arial,
-                    (percentage * 100).ToString("0") + "%",
-                    progressBarPosition,
-                    Color.Black
-                );
+
+                //decide between progress display types
+                if(progressBarChart) { //progress bar
+
+                    // Bar size
+                    int barWidth = 20;
+                    int barHeight = 8;
+
+                    // Background bar (gray)
+                    spriteBatch.Draw(
+                        Art.Pixel, // 1x1 white pixel texture — see note below
+                        new Rectangle(
+                            (int)progressBarPosition.X,
+                            ((int)progressBarPosition.Y - 30),
+                            barWidth,
+                            barHeight
+                        ),
+                        Color.Gray
+                    );
+
+                    // Filled portion (blue)
+                    spriteBatch.Draw(
+                        Art.Pixel,
+                        new Rectangle(
+                            (int)progressBarPosition.X,
+                            ((int)progressBarPosition.Y-30),
+                            (int)(barWidth * MathHelper.Clamp(percentage, 0f, 1f)),
+                            barHeight
+                        ),
+                        Color.CornflowerBlue
+                    );
+                } else { //progress pie
+                    // try to center over building
+                    progressBarPosition.Y = progressBarPosition.Y - 7;
+                    // progressBarPosition.X = progressBarPosition.X + 2;
+                    int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
+                    spriteBatch.Draw(
+                        Art.PieTextures[index],
+                        progressBarPosition,
+                        Color.White
+                    );  
+                }
+
+                if(printPercentage) {
+                    spriteBatch.DrawString(
+                        Art.Arial,
+                        (percentage * 100).ToString("0") + "%",
+                        progressBarPosition,
+                        Color.Black
+                    );
+                }
             }
 
             // Draw ready item
