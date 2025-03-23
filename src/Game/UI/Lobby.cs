@@ -1,4 +1,5 @@
 using System;
+using FontStashSharp.RichText;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
@@ -11,7 +12,6 @@ namespace GameLab
         private GameLabGame Game { get; set; }
         private UI UI { get; set; }
         private Panel Panel { get; set; }
-        private VerticalStackPanel TeamInfoPanel { get; set; }
         private Button StartButton { get; set; }
         public Lobby(GameLabGame game, UI ui)
         {
@@ -20,16 +20,37 @@ namespace GameLab
         }
         public void Initialize()
         {
-            TeamInfoPanel = new();
+            int buttonHeight = 50;
+            int buttonWidth = 300;
+            int buttonCount = 1;
+            Thickness borderThickness = new Thickness(1);
+
+            VerticalStackPanel menu = new()
+            {
+                Height = buttonHeight*buttonCount,
+                Width = buttonWidth,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Top,
+                Border = new SolidBrush(Color.White),
+                BorderThickness = borderThickness,
+            };
 
             Label buttonText = new()
             {
-                Text = "Start Game"
+                Font = UI.FontSystem.GetFont(50),
+                Text = "Begin Game",
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
             };
             StartButton = new()
             {
                 Content = buttonText,
-                VerticalAlignment = VerticalAlignment.Bottom
+                Height = buttonHeight,
+                Width = buttonWidth,
+                Border = new SolidBrush(Color.White),
+                BorderThickness = borderThickness,
+                VerticalAlignment = VerticalAlignment.Stretch,
+                HorizontalAlignment = HorizontalAlignment.Stretch
             };
             StartButton.Click += (sender, args) =>
             {
@@ -38,49 +59,9 @@ namespace GameLab
                 Game.CurrentMapManager.ActivateMap();
             };
 
-            Label teamRedLabel = new()
-            {
-                Text = "Team Red:"
-            };
-            Label teamBlueLabel = new()
-            {
-                Text = "Team Blue:"
-            };
-            TeamInfoPanel.Widgets.Add(teamRedLabel);
-            foreach (Player player in Game.Players)
-            {
-                if (player.Team.TeamNumber == 0)
-                {
-                    Label playerLabel = new()
-                    {
-                        Text = "Player " + player._playerIndex
-                    };
-                    TeamInfoPanel.Widgets.Add(playerLabel);
-                }
-            }
-            TeamInfoPanel.Widgets.Add(teamBlueLabel);
-            foreach (Player player in Game.Players)
-            {
-                if (player.Team.TeamNumber == 1)
-                {
-                    Label playerLabel = new()
-                    {
-                        Text = "Player " + player._playerIndex
-                    };
-                    TeamInfoPanel.Widgets.Add(playerLabel);
-                }
-            }
-            Panel = new()
-            {
-                Background = new SolidBrush(Color.Black),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Border = new SolidBrush(Color.Gray),
-                Height = 200,
-                Width = 100,
-                BorderThickness = new Thickness(1)
-            };
-            Panel.Widgets.Add(TeamInfoPanel);
-            Panel.Widgets.Add(StartButton);
+            Panel = new();
+            menu.Widgets.Add(StartButton);
+            Panel.Widgets.Add(menu);
         }
 
         public void Draw()
@@ -93,40 +74,6 @@ namespace GameLab
             if(UI.Desktop.Root != Panel)
             {
                 UI.Desktop.Root = Panel;
-            }
-
-            TeamInfoPanel.Widgets.Clear();
-            Label teamRedLabel = new()
-            {
-                Text = "Team Red:"
-            };
-            Label teamBlueLabel = new()
-            {
-                Text = "Team Blue:"
-            };
-            TeamInfoPanel.Widgets.Add(teamRedLabel);
-            foreach (Player player in Game.Players)
-            {
-                if (player.Team.TeamNumber == 0)
-                {
-                    Label playerLabel = new()
-                    {
-                        Text = "Player " + player._playerIndex
-                    };
-                    TeamInfoPanel.Widgets.Add(playerLabel);
-                }
-            }
-            TeamInfoPanel.Widgets.Add(teamBlueLabel);
-            foreach (Player player in Game.Players)
-            {
-                if (player.Team.TeamNumber == 1)
-                {
-                    Label playerLabel = new()
-                    {
-                        Text = "Player " + player._playerIndex
-                    };
-                    TeamInfoPanel.Widgets.Add(playerLabel);
-                }
             }
         }
     }

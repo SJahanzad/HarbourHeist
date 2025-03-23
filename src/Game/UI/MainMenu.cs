@@ -1,5 +1,8 @@
 using System;
+using FontStashSharp.RichText;
 using Microsoft.Xna.Framework;
+using Myra.Graphics2D;
+using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
 
 namespace GameLab
@@ -18,18 +21,65 @@ namespace GameLab
 
         public void Initialize()
         {
-            //RichTextDefaults.FontResolver = fontName => _fontSystem.GetFont(25);
-            VerticalMenu menu = new()
+            int buttonHeight = 100;
+            int buttonCount = 3;
+            Thickness borderThickness = new Thickness(1);
+
+            VerticalStackPanel menu = new()
             {
+                Height = buttonHeight*buttonCount,
+                Width = buttonHeight*buttonCount,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Border = new SolidBrush(Color.White),
+                BorderThickness = borderThickness
+            };
+            Label startText = new()
+            {
+                Text = "Start Game",
+                Font = UI.FontSystem.GetFont(50),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            MenuItem start = new()
+            Button start = new()
             {
-                Text = "Start Game",
+                Height = buttonHeight,
+                Border = new SolidBrush(Color.White),
+                BorderThickness = borderThickness,
+                VerticalAlignment = VerticalAlignment.Stretch,
+                HorizontalAlignment = HorizontalAlignment.Stretch
             };
-
-            start.Selected += (sender, args) =>
+            Label optionsText = new()
+            {
+                Text = "Options",
+                Font = UI.FontSystem.GetFont(50),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            Button options = new()
+            {
+                Height = buttonHeight,
+                Border = new SolidBrush(Color.White),
+                BorderThickness = borderThickness,
+                VerticalAlignment = VerticalAlignment.Stretch,
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            Label quitText = new()
+            {
+                Text = "Quit",
+                Font = UI.FontSystem.GetFont(50),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            Button quit = new()
+            {
+                Height = buttonHeight,
+                Border = new SolidBrush(Color.White),
+                BorderThickness = borderThickness,
+                VerticalAlignment = VerticalAlignment.Stretch,
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            start.Click += (sender, args) =>
             {
                 if (!Game.lobbyDone)
                 {                    
@@ -41,35 +91,26 @@ namespace GameLab
                     Game.GameState = GameState.InGame;
                 }                
             };
-
-            MenuItem options = new()
-            {
-                Text = "Options",
-            };
-
-            options.Selected += (sender, args) =>
+            options.Click += (sender, args) =>
             {
                 Panel.Widgets.Add(OptionsMenu.Window);
             };
-
-            MenuItem exit = new()
-            {
-                Text = "Quit",
-            };
-
-            exit.Selected += (sender, args) =>
+            quit.Click += (sender, args) =>
             {
                 Game.Exit();
             };
+            start.Content = startText;
+            options.Content = optionsText;
+            quit.Content = quitText;
 
-            menu.Items.Add(start);
-            menu.Items.Add(options);
-            menu.Items.Add(exit);
+            menu.Widgets.Add(start);
+            menu.Widgets.Add(options);
+            menu.Widgets.Add(quit);
 
             Panel = new();
             Panel.Widgets.Add(menu);
 
-            OptionsMenu = new OptionsMenu();
+            OptionsMenu = new OptionsMenu(UI);
             OptionsMenu.Initialize();
         }
         public void Draw()

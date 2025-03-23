@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using FontStashSharp.RichText;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
@@ -11,8 +12,17 @@ namespace GameLab
     public class OptionsMenu
     {
         public Window Window { get; set; }
+        public UI UI { get; set; }
+
+        public OptionsMenu(UI ui)
+        {
+            UI = ui;
+        }
+
         public void Initialize()
         {
+            RichTextDefaults.FontResolver = fontName => UI.FontSystem.GetFont(20);
+
             VerticalStackPanel optionsMenuContent = new();
             HorizontalStackPanel optionsMenuContentSplit = new();
             VerticalStackPanel optionsMenuContentSplitLabels = new();
@@ -25,6 +35,7 @@ namespace GameLab
             {
                 var label = new Label
                 {
+                    Font = UI.FontSystem.GetFont(20),
                     Text = kvp.Key,
                     Margin = new Thickness(2)
                 };
@@ -32,6 +43,7 @@ namespace GameLab
 
                 var textBox = new TextBox
                 {
+                    Font = UI.FontSystem.GetFont(20),
                     Text = kvp.Value.ToString(),
                     Margin = new Thickness(2)
                 };
@@ -44,7 +56,7 @@ namespace GameLab
 
             Label saveButtonLabel = new Label
             {
-                Text = "Save & Apply"
+                Text = "/f[]Save & Apply"
             };
 
             Button saveButton = new Button
@@ -72,7 +84,7 @@ namespace GameLab
 
             Window = new()
             {
-                Title = "Options",
+                Title = "/f[]Options",
             };
 
             Window.Content = optionsMenuContent;

@@ -3,6 +3,7 @@ using Myra.Graphics2D.UI;
 using System.IO;
 using FontStashSharp;
 using System;
+using FontStashSharp.RichText;
 
 namespace GameLab
 {
@@ -25,7 +26,7 @@ namespace GameLab
         {
             MyraEnvironment.Game = Game;
             Desktop = new Desktop();
-            byte[] ttfData = File.ReadAllBytes("Content/Arial.ttf");
+            byte[] ttfData = File.ReadAllBytes("Content/MedodicaRegular.otf");
             FontSystem = new FontSystem();
             FontSystem.AddFont(ttfData);
 
