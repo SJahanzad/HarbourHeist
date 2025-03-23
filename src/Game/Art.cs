@@ -12,10 +12,10 @@ namespace GameLab
     public class Art
     {
         // Player textures
+        public static Texture2D Team0_Pirate1 { get; private set; }
+        public static Texture2D Team0_Pirate2 { get; private set; }
         public static Texture2D Team1_Pirate1 { get; private set; }
         public static Texture2D Team1_Pirate2 { get; private set; }
-        public static Texture2D Team2_Pirate1 { get; private set; }
-        public static Texture2D Team2_Pirate2 { get; private set; }
         public static Effect TeamBlueShader { get; private set; }
 
         // NPC textures
@@ -62,10 +62,10 @@ namespace GameLab
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
             // Player textures
-            Team1_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team1/pirate1");
-            Team1_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team1/pirate2");
-            Team2_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
-            Team2_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team2/pirate2");
+            Team0_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team1/pirate1");
+            Team0_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team1/pirate2");
+            Team1_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
+            Team1_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team2/pirate2");
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(

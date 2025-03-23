@@ -65,9 +65,6 @@ namespace GameLab
             }
         }
 
-
-        float _spriteScale;
-
         // Team the player is a member of
         public Team Team { get; set; }
 
@@ -75,8 +72,6 @@ namespace GameLab
         public Item[] Inventory { get; } = new Item[3];
         // Index of the currently selected item in the inventory
         private int _inventoryIndex = 0;
-
-        private WinCondition winCondition;
         // Manage dashing
         private float _dashStartTime = 0;
         private bool _dashing = false;
@@ -92,7 +87,6 @@ namespace GameLab
         {
             Location = new Vector2(HitboxRadius, HitboxRadius);
             _playerIndex = playerIndex;
-            winCondition = game.winCondition;
             Team = team;
             team.AddPlayer(this);
 
@@ -132,19 +126,8 @@ namespace GameLab
          */
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            Texture2D frame1;
-            Texture2D frame2;
-            if (Team == _game.TeamBlue)
-            {
-                frame1 = Art.Team1_Pirate1;
-                frame2 = Art.Team1_Pirate2;
-            }
-            else
-            {
-                frame1 = Art.Team2_Pirate1;
-                frame2 = Art.Team2_Pirate2;
-            }
-
+            Texture2D frame1 = Team == _game.Team0 ? Art.Team0_Pirate1 : Art.Team1_Pirate1;
+            Texture2D frame2 = Team == _game.Team0 ? Art.Team0_Pirate2 : Art.Team1_Pirate2;
 
             float totalMillis = (float)gameTime.TotalGameTime.TotalMilliseconds;
             Texture2D animationFrame = (int) (totalMillis / 200) % 2 == 0 ? frame1 : frame2;
@@ -371,7 +354,6 @@ namespace GameLab
 
                     if (droppedOff)
                     {
-                        winCondition.CheckWin(Team);
                         Inventory[_inventoryIndex] = Item.None;
                         SoundManager.PlaySound("itemDrop");
                         _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
