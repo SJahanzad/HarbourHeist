@@ -11,3 +11,20 @@ areas to slow down their opponents. The first team to finish their list of order
 every decision crucial in this dynamic race against time.
 
 Members: Jens Brunner, Alexander Frey, Gilles Vogt, Tobias Boschung, Mario San-Bento Furtado, and Soroush Jahanzad
+
+## Controls
+
+Note: Development was done using PlayStation controllers.
+
+Every player for which no controller is connected (when the game is launched) is controlled
+by the keyboard.
+
+| Action | PlayStation | XBox | Keyboard |
+|--------|----------|----------|----------|
+| Movement | Left joystick | Left joystick | WASD |
+| Dashing | Circle | B | Space |
+| Join ship in lobby | X | A | Enter |
+| Pick up items | Triangle | Y | E |
+| Drop off items | X | A | Q |
+| Navigate inventory | L1/R1 | Left shoulder/right shoulder | Arrow left/right |
+| Activate power-up | L2 | Left trigger | Shift |
