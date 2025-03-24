@@ -3,6 +3,8 @@
 echo "Enter name (e.g. 0_first_playable_demo):"
 read name
 
+rm -rf bin/Release
+
 dotnet publish -c Release -r win-x64 /p:PublishSingleFile=true --self-contained
 
 # Propagate Content files (such as map, fonts etc) not using MGCB to the Release folder
@@ -16,5 +18,5 @@ rm -f /tmp/$name.zip
 
 (cd /tmp && zip -r $name.zip $name)
 
-mkdir -pd ../assignments/releases
+mkdir -p ../assignments/releases
 cp /tmp/$name.zip ../assignments/releases/$name.zip
