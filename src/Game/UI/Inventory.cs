@@ -33,6 +33,7 @@ namespace GameLab
                 grid.ColumnsProportions.Add(new Proportion());
                 grid.ColumnsProportions.Add(new Proportion());
                 grid.ColumnsProportions.Add(new Proportion());
+                grid.ColumnsProportions.Add(new Proportion());
 
                 Label inventoryLabel = new()
                 {
