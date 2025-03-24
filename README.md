@@ -27,4 +27,4 @@ by the keyboard.
 | Pick up items | Triangle | Y | E |
 | Drop off items | X | A | Q |
 | Navigate inventory | L1/R1 | Left shoulder/right shoulder | Arrow left/right |
-| Activate power-up | L2 | Left trigger | Shift |
+| Activate power-up | L2 | Left trigger | Left Shift |
