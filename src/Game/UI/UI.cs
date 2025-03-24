@@ -2,8 +2,6 @@ using Myra;
 using Myra.Graphics2D.UI;
 using System.IO;
 using FontStashSharp;
-using System;
-using FontStashSharp.RichText;
 
 namespace GameLab
 {

@@ -51,6 +51,10 @@ namespace GameLab
         public static Texture2D LobbyShip0 { get; private set; } // Ship for team 1 in lobby
         public static Texture2D LobbyShip1 { get; private set; } // Ship for team 2 in lobby
 
+        // Power-up textures
+        public static Texture2D PowerUpToCollect { get; private set; }
+        public static Texture2D PowerUpSpeed { get; private set; }
+
         // Fonts
         public static SpriteFont Arial { get; private set; }
 
@@ -110,6 +114,11 @@ namespace GameLab
             Ship1 = content.Load<Texture2D>("Art/Ship/ship1");
             LobbyShip0 = content.Load<Texture2D>("Art/Ship/lobby_ship_red");
             LobbyShip1 = content.Load<Texture2D>("Art/Ship/lobby_ship_blue");
+
+            // Power-up textures
+            PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/powerup");
+            PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/speed");
+
             // Fonts
             Arial = content.Load<SpriteFont>("Arial");
         }

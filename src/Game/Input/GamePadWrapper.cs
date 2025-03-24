@@ -114,6 +114,11 @@ namespace GameLab
             return IsButtonPressed(Buttons.A);
         }
 
+        public bool ActivatePowerUpPressed()
+        {
+            return IsButtonPressed(Buttons.LeftTrigger);
+        }
+
         public void Rumble(GameTime gameTime, float duration)
         {
             _rumbleStart = (float) gameTime.TotalGameTime.TotalSeconds;
