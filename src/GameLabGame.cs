@@ -327,7 +327,7 @@ namespace GameLab
             UI.Draw();
         }
 
-        private void CheckWin(){
+        private void CheckWin() {
             if(GameState != GameState.InGame || Ship0 == null || Ship1 == null) return;
             
             if (Ship0.IsReady)
