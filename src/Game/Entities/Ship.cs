@@ -74,25 +74,34 @@ namespace GameLab
 
             // Draw items in ship storage
             int i = 0;
-            Vector2 storagePosition = position + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
+            Vector2 storagePosition = Vector2.Zero;
+            if (_game.CurrentMapManager != null)
+            {
+                storagePosition = _game.CurrentMapManager.OrderListLocations[TeamIndex];
+            }
+            else
+            {
+                storagePosition = position + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
+            }
 
-            foreach (KeyValuePair<Item, int> entry in storage)
+            foreach (KeyValuePair<Item, int> entry in _orderList)
             {
                 Item item = entry.Key;
-                int count = entry.Value;
+                int requiredCount = entry.Value;
+                int currentCount = storage.TryGetValue(item, out int count) ? count : 0;
 
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, 0) * i,
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 3, 0) * i,
                     false
                 );
 
                 // Draw count
                 spriteBatch.DrawString(
                     Art.Arial,
-                    count.ToString(),
-                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, 0) * i + Vector2.One * 5,
+                    currentCount.ToString() + "/" + requiredCount.ToString(),
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 3, 0) * i + Vector2.One * 5,
                     Color.Black
                 );
 
