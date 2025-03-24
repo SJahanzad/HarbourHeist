@@ -24,7 +24,7 @@ namespace GameLab
             {
                 Grid grid = new Grid
                 {
-                    ColumnSpacing = 40,
+                    ColumnSpacing = 15,
                     HorizontalAlignment = HorizontalAlignment.Center
                 };
 
@@ -63,7 +63,7 @@ namespace GameLab
                     var backgroundImage = new Image
                     {
                         Renderable = tex,
-                        Scale = new Vector2(2, 2)
+                        Scale = new Vector2(3/2, 3/2)
                     };
                     Grid.SetColumn(backgroundImage, j);
                     grid.Widgets.Add(backgroundImage);
@@ -75,7 +75,7 @@ namespace GameLab
                     var itemImage = new Image
                     {
                         Renderable = new TextureRegion(Utils.GetItemTexture(item)),
-                        Scale = new Vector2(2, 2)
+                        Scale = new Vector2(3/2, 3/2)
                     };
                     Grid.SetColumn(itemImage, columnIndex);
                     grid.Widgets.Add(itemImage);
@@ -90,7 +90,7 @@ namespace GameLab
                     var powerUpImage = new Image
                     {
                         Renderable = new TextureRegion(Art.PowerUpSpeed),
-                        Scale = new Vector2(2, 2)
+                        Scale = new Vector2(3/2, 3/2)
                     };
                     Grid.SetColumn(powerUpImage, columnIndex);
                     grid.Widgets.Add(powerUpImage);

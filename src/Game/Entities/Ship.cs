@@ -113,7 +113,13 @@ namespace GameLab
          * Drop off an item at the ship.
          */
         public bool DropOff(GameTime gameTime, Player player, Item item)
-        {
+        {   
+            // Check if the player belongs to the same team as this ship.
+            if (player.Team.TeamNumber != this.TeamIndex)
+            {
+                return false;
+            }
+
             // Check if the ship can store the item
             if (!storage.ContainsKey(item))
             {
