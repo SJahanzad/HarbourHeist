@@ -83,8 +83,6 @@ namespace GameLab
             // Inventory textures
             ItemSelected = Utils.CreateRectangleTexture(
                 game.GraphicsDevice,
-                ItemWood.Width,
-                ItemWood.Height,
                 new Color(0, 0, 0, 50)
             );
 

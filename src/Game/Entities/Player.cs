@@ -11,6 +11,7 @@ namespace GameLab
         // Player's index (used for gamepad input)
         public PlayerIndex _playerIndex { get; private set; }
         private IPlayerInputWrapper _playerInput;
+        private int _playerNumber;
 
         protected override float MaxVelocity
         {
@@ -90,6 +91,22 @@ namespace GameLab
             Team = team;
             team.AddPlayer(this);
 
+            switch (_playerIndex)
+            {
+                case PlayerIndex.One:
+                    _playerNumber = 1;
+                    break;
+                case PlayerIndex.Two:
+                    _playerNumber = 2;
+                    break;
+                case PlayerIndex.Three:
+                    _playerNumber = 3;
+                    break;
+                case PlayerIndex.Four:
+                    _playerNumber = 4;
+                    break;
+            }
+
             for (int i = 0; i < Inventory.Length; i++)
             {
                 Inventory[i] = Item.None;
@@ -140,6 +157,45 @@ namespace GameLab
                 ),
                 Color.White
             );
+
+            // Draw name tag above the player
+            string playerName = "Player " + _playerNumber;
+            float scale = 0.5f;
+            float textWidth = Art.Arial.MeasureString(playerName).X * scale;
+            float textHeight = Art.Arial.MeasureString(playerName).Y * scale;
+
+            float backgroundWidth = textWidth * 1.2f;
+            float backgroundHeight = textHeight * 1.2f;
+
+            var textLoc = new Vector2(
+                Location.X - textWidth / 2,
+                Location.Y - animationFrame.Height - 20 * scale
+            );
+
+            spriteBatch.Draw(
+                Art.Pixel,
+                new Rectangle(
+                    (int) (textLoc.X - (backgroundWidth - textWidth) / 2),
+                    (int) (textLoc.Y - (backgroundHeight - textHeight) / 2),
+                    (int) backgroundWidth,
+                    (int) backgroundHeight
+                ),
+                new Color(0, 0, 0, 150)
+            ); // Dark background
+
+            spriteBatch.DrawString(
+                Art.Arial,
+                playerName,
+                textLoc,
+                Color.White,
+                0,
+                Vector2.Zero,
+                scale,
+                SpriteEffects.None,
+                0
+            ); // Text
+
+            
         }
 
         /** 

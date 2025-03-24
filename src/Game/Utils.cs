@@ -47,8 +47,6 @@ namespace GameLab
          */
         public static Texture2D CreateRectangleTexture(
             GraphicsDevice graphics,
-            int width,
-            int height,
             Color color
         )
         {
