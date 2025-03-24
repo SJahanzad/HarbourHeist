@@ -29,9 +29,10 @@
 
 
     "powerUp": {
-        "DespawnTime": 10,
+        "despawnTime": 10,
         "maxPowerUpsOnMap": 5,
         "duration": 5,
+        "spawnsPerSecond": 0.1,
 
         "speed": {
             "factor": 2

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
 
 namespace GameLab
@@ -178,6 +179,9 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
+            ConfigurationManager.Update();
+            var config = ConfigurationManager.GetConfig();
+
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
                 GameState = GameState.MainMenu;
@@ -200,7 +204,6 @@ namespace GameLab
                     SoundManager.PlayMusic("inGame_theme");
                     _inGamePlaying = true;
                 }
-                ConfigurationManager.Update();
                 WorkshopConfigManager.Update();
 
                 CurrentMapManager.Update(gameTime);
@@ -226,10 +229,15 @@ namespace GameLab
 
                 // Manage power-ups: remove despawned power-ups, add new power-ups
                 PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
-                if (PowerUpsToCollect.Count < ConfigurationManager.GetConfig().PowerUp.MaxPowerUpsOnMap)
+                if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
                 {
-                    // TODO: Despawn power-ups when switching map
-                    PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
+                    Random random = new Random();
+
+                    if (random.NextDouble() < config.PowerUp.SpawnsPerSecond * gameTime.ElapsedGameTime.TotalSeconds)
+                    {
+                        // TODO: Despawn power-ups when switching map
+                        PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
+                    }
                 }
 
                 // Update power-ups
