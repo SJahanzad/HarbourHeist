@@ -1,5 +1,4 @@
-using System;
-using System.IO;
+using System; using System.IO;
 using Microsoft.Xna.Framework.Input;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -18,11 +17,11 @@ namespace GameLab
             public float PlayerHitboxRadius { get; set; }
 
             // Player dash configurations
-            public float DashMaxVelocity { get; set; }
+            public float DashMaxVelocityFactor { get; set; }
             public float DashDuration { get; set; }
             public float DashCooldown { get; set; }
-            public float DashAcceleration { get; set; }
-            public float DashDeceleration { get; set; }
+            public float DashAccelerationFactor { get; set; }
+            public float DashDecelerationFactor { get; set; }
 
             // Player-building interaction 
             public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
@@ -53,8 +52,19 @@ namespace GameLab
             public NPCConfig NPC { get; set; }
 
             // Power-up configuration
-            public float PowerUpDespawnTime { get; set; }
-            public float MaxPowerUpsOnMap { get; set; }
+            public class PowerUpConfig {
+                public float DespawnTime { get; set; }
+                public float MaxPowerUpsOnMap { get; set; }
+                public float Duration { get; set; }
+
+                public class SpeedConfig {
+                    public float Factor { get; set; }
+                }
+
+                public SpeedConfig Speed { get; set; }
+            }
+
+            public PowerUpConfig PowerUp { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();

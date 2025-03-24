@@ -3,11 +3,13 @@
     "playerAcceleration": 2400,
     "playerDeceleration": 2400,
     "playerHitboxRadius": 10,
-    "dashMaxVelocity": 800,
+
+    "dashMaxVelocityFactor": 4,
     "dashDuration": 0.2,
     "dashCooldown": 1,
-    "dashAcceleration": 10000,
-    "dashDeceleration": 10000,
+    "dashAccelerationFactor": 4,
+    "dashDecelerationFactor": 4,
+
     "playerRange": 1,
     "itemSourcePickUpDuration": 0.1,
     "itemSourceCancelThreshold": 0.1,
@@ -24,6 +26,15 @@
         "deceleration": 100,
         "hitboxRadius": 8
     },
-    "powerUpDespawnTime": 10,
-    "maxPowerUpsOnMap": 5  
+
+
+    "powerUp": {
+        "DespawnTime": 10,
+        "maxPowerUpsOnMap": 5,
+        "duration": 5,
+
+        "speed": {
+            "factor": 2
+        }
+    }
 }

@@ -46,7 +46,10 @@ namespace GameLab
                 for (int j = 1; j < 5; j++)
                 {
                     TextureRegion tex;
-                    if (player.GetInventoryIndex() == j - 1)
+                    if (
+                        player.GetInventoryIndex() == j - 1 ||
+                        (j == 4 && player.PowerUpActive)
+                    )
                     {
                         tex = new TextureRegion(Art.InventoryBackgroundSelected);
                     }
@@ -54,6 +57,7 @@ namespace GameLab
                     {
                         tex = new TextureRegion(Art.InventoryBackgroundUnselected);
                     }
+                    
 
                     var backgroundImage = new Image
                     {
@@ -79,8 +83,8 @@ namespace GameLab
 
                 // Display power-up
                 // TODO: Distinguish more clearly from inventory
-                // TODO: Chow progress of power-up
-                if (player.PowerUp != null)
+                // TODO: Show progress of power-up
+                if (player.CollectedPowerUp != null)
                 {
                     var powerUpImage = new Image
                     {

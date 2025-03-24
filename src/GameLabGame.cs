@@ -226,7 +226,7 @@ namespace GameLab
 
                 // Manage power-ups: remove despawned power-ups, add new power-ups
                 PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
-                if (PowerUpsToCollect.Count < ConfigurationManager.GetConfig().MaxPowerUpsOnMap)
+                if (PowerUpsToCollect.Count < ConfigurationManager.GetConfig().PowerUp.MaxPowerUpsOnMap)
                 {
                     // TODO: Despawn power-ups when switching map
                     PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));

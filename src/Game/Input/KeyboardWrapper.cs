@@ -107,6 +107,11 @@ namespace GameLab
             return IsButtonPressed(Keys.Enter);
         }
 
+        public bool ActivatePowerUpPressed()
+        {
+            return IsButtonPressed(Keys.LeftShift);
+        }
+
         public void Rumble(GameTime gameTime, float duration)
         {
 

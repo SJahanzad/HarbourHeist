@@ -68,7 +68,7 @@ namespace GameLab
             var config = ConfigurationManager.GetConfig();
 
             // Check if the power-up should despawn
-            if (gameTime.TotalGameTime.TotalSeconds - _spawnTime > config.PowerUpDespawnTime)
+            if (gameTime.TotalGameTime.TotalSeconds - _spawnTime > config.PowerUp.DespawnTime)
             {
                 CurrentState = State.Despawned;
             }
