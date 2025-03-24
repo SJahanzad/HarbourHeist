@@ -51,6 +51,10 @@ namespace GameLab
                 public int HitboxRadius { get; set; }
             }
             public NPCConfig NPC { get; set; }
+
+            // Power-up configuration
+            public float PowerUpDespawnTime { get; set; }
+            public float MaxPowerUpsOnMap { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();
