@@ -54,7 +54,7 @@ namespace GameLab
         public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             // Draw the power-up
-            var texture = Art.ItemBarrel;
+            var texture = Art.PowerUpToCollect;
             spriteBatch.Draw(
                 texture, 
                 Location - new Vector2(texture.Width / 2, texture.Height / 2),
