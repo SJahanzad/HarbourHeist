@@ -103,7 +103,7 @@ namespace GameLab
         protected override void Initialize()
         {
             // TODO: Re-evaluate this
-            ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.25f);
+            ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.5f);
             
             // Load configuration files
             ConfigurationManager.Initialize();

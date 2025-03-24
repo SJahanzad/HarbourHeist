@@ -118,7 +118,7 @@ namespace GameLab
 
             // Draw ingredients in storage
             int i = 0;
-            Vector2 storagePosition = position + new Vector2(0, ItemDrawer.ITEM_ICON_HEIGHT*3);
+            Vector2 storagePosition = position + new Vector2(0, ItemDrawer.ITEM_ICON_HEIGHT);
 
             foreach (KeyValuePair<Item, int> entry in storage)
             {

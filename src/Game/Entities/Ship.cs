@@ -93,7 +93,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 3, 0) * i,
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 2, 0) * i,
                     false
                 );
 
@@ -101,7 +101,7 @@ namespace GameLab
                 spriteBatch.DrawString(
                     Art.Arial,
                     currentCount.ToString() + "/" + requiredCount.ToString(),
-                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 3, 0) * i + Vector2.One * 5,
+                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 2, 0) * i + Vector2.One * 5,
                     Color.Black
                 );
 
