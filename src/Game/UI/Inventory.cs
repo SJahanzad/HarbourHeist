@@ -43,7 +43,7 @@ namespace GameLab
                 Grid.SetColumn(inventoryLabel, 0);
                 grid.Widgets.Add(inventoryLabel);
 
-                for (int j = 1; j < 4; j++)
+                for (int j = 1; j < 5; j++)
                 {
                     TextureRegion tex;
                     if (player.GetInventoryIndex() == j - 1)
@@ -63,6 +63,7 @@ namespace GameLab
                     Grid.SetColumn(backgroundImage, j);
                     grid.Widgets.Add(backgroundImage);
                 }
+
                 int columnIndex = 1;
                 foreach (Item item in player.Inventory)
                 {
@@ -75,6 +76,22 @@ namespace GameLab
                     grid.Widgets.Add(itemImage);
                     columnIndex++;
                 }
+
+                // Display power-up
+                // TODO: Distinguish more clearly from inventory
+                // TODO: Chow progress of power-up
+                if (player.PowerUp != null)
+                {
+                    var powerUpImage = new Image
+                    {
+                        Renderable = new TextureRegion(Art.PowerUpSpeed),
+                        Scale = new Vector2(2, 2)
+                    };
+                    Grid.SetColumn(powerUpImage, columnIndex);
+                    grid.Widgets.Add(powerUpImage);
+                }
+                
+
                 horizontal.Widgets.Add(grid);
                 playerIndex++;
             }

@@ -71,6 +71,17 @@ namespace GameLab
             }
         }
 
+        public static Texture2D GetPowerUpTexture(PowerUp powerUp)
+        {
+            switch(powerUp)
+            {
+                case PowerUp.Speed:
+                    return Art.PowerUpSpeed;
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+
         /*
          * Helper function to parse the user-defined option values from strings to JsonElements
          * which are later saved to configuration file (config.json)
