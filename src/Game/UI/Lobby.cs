@@ -24,7 +24,6 @@ namespace GameLab
             int buttonWidth = 300;
             int buttonCount = 1;
             Thickness borderThickness = new Thickness(1);
-
             VerticalStackPanel menu = new()
             {
                 Height = buttonHeight*buttonCount,

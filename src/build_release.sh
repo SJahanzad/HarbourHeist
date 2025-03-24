@@ -5,6 +5,9 @@ read name
 
 dotnet publish -c Release -r win-x64 /p:PublishSingleFile=true --self-contained
 
+# Propagate Content files (such as map, fonts etc) not using MGCB to the Release folder
+cp -r Content/* bin/Release/net8.0/Content/
+
 rm -rf /tmp/$name
 cp -r bin/Release /tmp/$name
 cp ../README.md /tmp/$name
@@ -13,5 +16,5 @@ rm -f /tmp/$name.zip
 
 (cd /tmp && zip -r $name.zip $name)
 
-mkdir -p ../assignments/releases
+mkdir -pd ../assignments/releases
 cp /tmp/$name.zip ../assignments/releases/$name.zip

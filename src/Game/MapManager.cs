@@ -14,8 +14,6 @@ namespace GameLab
 {
     public class MapManager
     {
-        public static readonly string MAP_FOLDER = "Content/map/";
-
         private TiledMap _tiledMap;
         private TiledMapRenderer _tiledMapRenderer;
 
@@ -42,8 +40,8 @@ namespace GameLab
             _mapName = mapName;
             _game = game;
 
-            var Map = new TiledCS.TiledMap($"{MAP_FOLDER}/{mapName}.tmx");
-            var tilesets = Map.GetTiledTilesets(MAP_FOLDER);
+            var Map = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
+            var tilesets = Map.GetTiledTilesets("Content/map/");
 
             Dictionary<string, int> firstGIDs = new Dictionary<string, int>();
             foreach (var pair in tilesets)

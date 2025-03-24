@@ -29,7 +29,7 @@ namespace GameLab
             VerticalStackPanel optionsMenuContentSplitValues = new();
             HorizontalStackPanel optionsMenuContentButtons = new();
 
-            string jsonString = File.ReadAllText("config.json");
+            string jsonString = File.ReadAllText("Content/config.json");
             Dictionary<string, object> config = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonString);
             foreach (var kvp in config)
             {
@@ -72,7 +72,7 @@ namespace GameLab
             saveButton.Click += (sender, args) =>
             {
                 Dictionary<string, JsonElement> jsonConfig = Utils.getParsedJsonDict(ref config);
-                File.WriteAllText("config.json", JsonSerializer.Serialize(jsonConfig));
+                File.WriteAllText("Content/config.json", JsonSerializer.Serialize(jsonConfig));
                 ConfigurationManager.LoadConfig();
             };
 
