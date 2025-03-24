@@ -1,4 +1,3 @@
-using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -77,6 +76,9 @@ namespace GameLab
         private float _dashStartTime = 0;
         private bool _dashing = false;
 
+        // Collected power-up
+        public PowerUp? PowerUp { get; private set; }
+
         // Focussed building
         private InteractiveBuilding _focussedBuilding = null;
 
@@ -135,6 +137,7 @@ namespace GameLab
             this.UpdateDash(gameTime);
             base.UpdateLocation(gameTime, _playerInput.MovementDirection);
             this.UpdateBuildingInteraction(gameTime);
+            this.UpdatePowerUpInteraction(gameTime);
         }
 
         /**
@@ -254,6 +257,33 @@ namespace GameLab
             }
         }
 
+        /**
+         * Interact with power-ups on the floor.
+         */
+        private void UpdatePowerUpInteraction(GameTime gameTime)
+        {
+            var powerUps = _game.PowerUpsToCollect;
+
+            // Check if player is close enough to a power-up to collect it
+            foreach (var powerUp in powerUps)
+            {
+                if (this.PowerUp != null)
+                {
+                    break;
+                }
+
+                if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
+                {
+                    if (Vector2.DistanceSquared(Location, powerUp.Location) < HitboxRadius * HitboxRadius)
+                    {
+                        powerUp.Collect();
+                        this.PowerUp = powerUp.PowerUp;
+                    }
+                }
+            }
+        }
+
+        // TODO: Use property  
         public int GetInventoryIndex()
         {
             return _inventoryIndex;

@@ -1,11 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using System;
-using MonoGame.Extended.Tiled;
-using MonoGame.Extended.Tiled.Renderers;
-using MonoGame.Extended;
-using MonoGame.Extended.ViewportAdapters;
 using System.Collections.Generic;
 
 namespace GameLab
@@ -75,6 +70,9 @@ namespace GameLab
         // NPCs
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
+
+        // Power-ups
+        public List<PowerUpToCollect> PowerUpsToCollect { get; set; } = new List<PowerUpToCollect>();
 
         // All characters that collide
         public IEnumerable<MovingCharacter> CollidingCharacters
@@ -180,8 +178,6 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            // do we neeed to always print this??
-            // Console.WriteLine(GameState);
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             {
                 GameState = GameState.MainMenu;
@@ -226,6 +222,20 @@ namespace GameLab
                 for (int i = 0; i < NPCs.Length; i++)
                 {
                     NPCs[i].Update(gameTime);
+                }
+
+                // Manage power-ups: remove despawned power-ups, add new power-ups
+                PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
+                if (PowerUpsToCollect.Count < ConfigurationManager.GetConfig().MaxPowerUpsOnMap)
+                {
+                    // TODO: Despawn power-ups when switching map
+                    PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
+                }
+
+                // Update power-ups
+                foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+                {
+                    powerUp.Update(gameTime);
                 }
             }
             else if (GameState == GameState.Lobby)
@@ -272,6 +282,12 @@ namespace GameLab
                 for (int i = 0; i < NPCs.Length; i++)
                 {
                     NPCs[i].Draw(spriteBatch);
+                }
+
+                // Draw power-ups
+                foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+                {
+                    powerUp.Draw(gameTime, spriteBatch);
                 }
 
                 // Draw player
