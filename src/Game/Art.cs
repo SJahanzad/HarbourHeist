@@ -54,6 +54,7 @@ namespace GameLab
         // Power-up textures
         public static Texture2D PowerUpToCollect { get; private set; }
         public static Texture2D PowerUpSpeed { get; private set; }
+        public static Texture2D PowerUpInventoryUnion { get; private set; }
 
         // Fonts
         public static SpriteFont Arial { get; private set; }
@@ -118,6 +119,7 @@ namespace GameLab
             // Power-up textures
             PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/powerup");
             PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/speed");
+            PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/inventory_union");
 
             // Fonts
             Arial = content.Load<SpriteFont>("Arial");

@@ -114,7 +114,7 @@ namespace GameLab
             return IsButtonPressed(Buttons.A);
         }
 
-        public bool ActivatePowerUpPressed()
+        public bool UsePowerUpPressed()
         {
             return IsButtonPressed(Buttons.LeftTrigger);
         }

@@ -77,6 +77,8 @@ namespace GameLab
             {
                 case PowerUp.Speed:
                     return Art.PowerUpSpeed;
+                case PowerUp.InventoryUnion:
+                    return Art.PowerUpInventoryUnion;
                 default:
                     throw new NotImplementedException();
             }

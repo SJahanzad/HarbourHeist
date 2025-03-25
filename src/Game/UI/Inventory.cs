@@ -49,7 +49,7 @@ namespace GameLab
                     TextureRegion tex;
                     if (
                         player.GetInventoryIndex() == j - 1 ||
-                        (j == 4 && player.PowerUpActive)
+                        (j == 4 && player.PowerUpManager.HaveActivePowerUp)
                     )
                     {
                         tex = new TextureRegion(Art.InventoryBackgroundSelected);
@@ -85,11 +85,13 @@ namespace GameLab
                 // Display power-up
                 // TODO: Distinguish more clearly from inventory
                 // TODO: Show progress of power-up
-                if (player.CollectedPowerUp != null)
+                if (player.PowerUpManager.CollectedPowerUp != null)
                 {
                     var powerUpImage = new Image
                     {
-                        Renderable = new TextureRegion(Art.PowerUpSpeed),
+                        Renderable = new TextureRegion(
+                            Utils.GetPowerUpTexture(player.PowerUpManager.CollectedPowerUp.Value)
+                        ),
                         Scale = new Vector2(1.25f, 1.25f)
                     };
                     Grid.SetColumn(powerUpImage, columnIndex);

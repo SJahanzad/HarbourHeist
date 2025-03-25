@@ -2,6 +2,68 @@ namespace GameLab
 {
     public enum PowerUp
     {
-        Speed
+        Speed,
+        InventoryUnion
+    }
+
+    public class PowerUpInfos
+    {
+        /**
+         * Returns for a given time-based power-up the duration of the power-up.
+         */
+        public static float GetEffectDuration(PowerUp powerUp)
+        {
+            var config = ConfigurationManager.GetConfig();
+            switch (powerUp)
+            {
+                case PowerUp.Speed:
+                    return config.PowerUp.Speed.Duration;
+                default:
+                    throw new System.Exception("Power-up is not time-based.");
+            }
+        }
+
+        /**
+         * Returns whether the given power-up is time-based.
+         */
+        public static bool IsTimeBased(PowerUp powerUp)
+        {
+            switch (powerUp)
+            {
+                case PowerUp.Speed:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /**
+         * Returns whether the given power-up is uses-based.
+         */
+        public static bool IsUsesBased(PowerUp powerUp)
+        {
+            switch (powerUp)
+            {
+                case PowerUp.InventoryUnion:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /**
+         * Returns for a given power-up the number of uses of the power-up.
+         */
+        public static float GetNumberOfUses(PowerUp powerUp)
+        {
+            var config = ConfigurationManager.GetConfig();
+            switch (powerUp)
+            {
+                case PowerUp.InventoryUnion:
+                    return config.PowerUp.InventoryUnion.Uses;
+                default:
+                    throw new System.Exception("Power-up is not uses-based.");
+            }
+        }
     }
 }

@@ -23,7 +23,7 @@ namespace GameLab
                 {
                     maxVelocity *= config.DashMaxVelocityFactor;
                 }
-                if (ActivePowerUp == PowerUp.Speed)
+                if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
                     maxVelocity *= config.PowerUp.Speed.Factor;
                 }
@@ -43,7 +43,7 @@ namespace GameLab
                 {
                     acceleration *= config.DashAccelerationFactor;
                 }
-                if (ActivePowerUp == PowerUp.Speed)
+                if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
                     acceleration *= config.PowerUp.Speed.Factor;
                 }
@@ -62,7 +62,7 @@ namespace GameLab
                 {
                     deceleration *= config.DashDecelerationFactor;
                 }
-                if (ActivePowerUp == PowerUp.Speed)
+                if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
                     deceleration *= config.PowerUp.Speed.Factor;
                 }
@@ -90,22 +90,7 @@ namespace GameLab
         private bool _dashing = false;
 
         // Collected power-up
-        public PowerUp? CollectedPowerUp { get; private set; }
-        private float _powerUpActivationTime = 0;
-        public bool PowerUpActive { get; private set; }
-
-        private PowerUp? ActivePowerUp {
-            get {
-                if (PowerUpActive)
-                {
-                    return CollectedPowerUp;
-                }
-                else
-                {
-                    return null;
-                }
-            }
-        } 
+        public PowerUpManager PowerUpManager { get; } = new PowerUpManager();
 
         // Focussed building
         private InteractiveBuilding _focussedBuilding = null;
@@ -288,6 +273,9 @@ namespace GameLab
          */
         private void UpdatePowerUpInteraction(GameTime gameTime)
         {
+            PowerUpManager.Update(gameTime);
+
+            // Check if player is close enough to a power-up to collect it
             var powerUps = _game.PowerUpsToCollect;
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
             var config = ConfigurationManager.GetConfig();
@@ -295,7 +283,7 @@ namespace GameLab
             // Check if player is close enough to a power-up to collect it
             foreach (var powerUp in powerUps)
             {
-                if (this.CollectedPowerUp != null)
+                if (!PowerUpManager.CanCollectPowerUp())
                 {
                     break;
                 }
@@ -304,35 +292,41 @@ namespace GameLab
                 {
                     if (Vector2.DistanceSquared(Location, powerUp.Location) < HitboxRadius * HitboxRadius)
                     {
-                        powerUp.Collect();
-                        this.CollectedPowerUp = powerUp.PowerUp;
+                        var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp);
+
+                        if (collected)
+                        {
+                            powerUp.Collect();
+                        }
                     }
                 }
             }
 
 
             // Check if player wants to use power-up 
-            if (
-                _playerInput.ActivatePowerUpPressed() && 
-                this.CollectedPowerUp is PowerUp powerUpToActivate
-            )
+            if (_playerInput.UsePowerUpPressed())
             {
-                this.ActivatePowerUpEffect(powerUpToActivate);
-                this._powerUpActivationTime = currentTime;
-                this.PowerUpActive = true;
-            }
+                var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
 
-            // Check if power-up has expired
-            var powerUpDuration = config.PowerUp.Duration;
-            if (
-                (this.CollectedPowerUp is PowerUp powerUpToDecativate) && 
-                this.PowerUpActive &&
-                currentTime - this._powerUpActivationTime > powerUpDuration
-            )
-            {
-                this.DeactivatePowerUpEffect(powerUpToDecativate);
-                this.CollectedPowerUp = null;
-                this.PowerUpActive = false;
+                if (powerUpUsed == PowerUp.InventoryUnion)
+                {
+                    // Inventory union was used
+                    var itemSelected = Inventory[_inventoryIndex];
+
+                    if (itemSelected != Item.None)
+                    {
+                        Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
+                        Inventory[_inventoryIndex] = Item.None;
+                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                    }
+                    else
+                    {
+                        PowerUpManager.PowerUpUsesLeft++;
+
+                        // Vibrate
+                        _playerInput.Rumble(gameTime, 0.2f);
+                    }
+                }
             }
         }
 
@@ -543,35 +537,35 @@ namespace GameLab
         }
 
         /**
-         * Activate the power-up effect.
+         * Equals method for the Player class.
          */
-        private void ActivatePowerUpEffect(PowerUp powerUp)
+        public override bool Equals(object obj)
         {
-            switch (powerUp)
+            if (obj == null)
             {
-                case PowerUp.Speed:
-                    // Nothing to do: this is handled elsewhere
-                    break;
-                default:
-                    throw new System.Exception("Unknown power-up");
+                return false;
             }
 
+            if (obj == this)
+            {
+                return true;
+            }
+
+            if (obj.GetType() != GetType())
+            {
+                return false;
+            }
+
+            Player other = (Player)obj;
+            return other._playerIndex == _playerIndex;
         }
 
         /**
-         * Deactivate the power-up effect.
+         * Get the hash code of the player.
          */
-        private void DeactivatePowerUpEffect(PowerUp powerUp)
+        public override int GetHashCode()
         {
-            switch (powerUp)
-            {
-                case PowerUp.Speed:
-                    // Nothing to do: this is handled elsewhere
-                    break;
-                default:
-                    throw new System.Exception("Unknown power-up");
-            }
-
+            return _playerIndex.GetHashCode();
         }
     }
 }
