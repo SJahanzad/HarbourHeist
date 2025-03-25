@@ -84,5 +84,22 @@ namespace GameLab
             // Check if the team numbers are equal
             return TeamNumber == other.TeamNumber;
         }
+
+        /**
+         * Get other team mate.
+         */
+        public Player GetTeamMate(Player player)
+        {
+            foreach (Player p in Players)
+            {
+                if (p != player)
+                {
+                    return p;
+                }
+            }
+            return null;
+
+        }
+
     }
 }

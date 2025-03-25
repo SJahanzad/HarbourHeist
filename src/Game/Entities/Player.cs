@@ -306,9 +306,27 @@ namespace GameLab
             // Check if player wants to use power-up 
             if (_playerInput.UsePowerUpPressed())
             {
-                var poweUpUsed = PowerUpManager.UsePowerUp(gameTime);
+                var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
 
-                // TODO: Add effect here if necessary
+                if (powerUpUsed == PowerUp.InventoryUnion)
+                {
+                    // Inventory union was used
+                    var itemSelected = Inventory[_inventoryIndex];
+
+                    if (itemSelected != Item.None)
+                    {
+                        Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
+                        Inventory[_inventoryIndex] = Item.None;
+                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                    }
+                    else
+                    {
+                        PowerUpManager.PowerUpUsesLeft++;
+
+                        // Vibrate
+                        _playerInput.Rumble(gameTime, 0.2f);
+                    }
+                }
             }
         }
 
@@ -519,35 +537,35 @@ namespace GameLab
         }
 
         /**
-         * Activate the power-up effect.
+         * Equals method for the Player class.
          */
-        private void ActivatePowerUpEffect(PowerUp powerUp)
+        public override bool Equals(object obj)
         {
-            switch (powerUp)
+            if (obj == null)
             {
-                case PowerUp.Speed:
-                    // Nothing to do: this is handled elsewhere
-                    break;
-                default:
-                    throw new System.Exception("Unknown power-up");
+                return false;
             }
 
+            if (obj == this)
+            {
+                return true;
+            }
+
+            if (obj.GetType() != GetType())
+            {
+                return false;
+            }
+
+            Player other = (Player)obj;
+            return other._playerIndex == _playerIndex;
         }
 
         /**
-         * Deactivate the power-up effect.
+         * Get the hash code of the player.
          */
-        private void DeactivatePowerUpEffect(PowerUp powerUp)
+        public override int GetHashCode()
         {
-            switch (powerUp)
-            {
-                case PowerUp.Speed:
-                    // Nothing to do: this is handled elsewhere
-                    break;
-                default:
-                    throw new System.Exception("Unknown power-up");
-            }
-
+            return _playerIndex.GetHashCode();
         }
     }
 }

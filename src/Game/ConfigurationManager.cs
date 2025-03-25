@@ -57,12 +57,22 @@ namespace GameLab
                 public float MaxPowerUpsOnMap { get; set; }
                 public float SpawnsPerSecond { get; set; }
 
-                public class SpeedConfig {
-                    public float Factor { get; set; }
+                public class TimeBasedPowerUpConfig {
                     public float Duration { get; set; }
                 }
 
+                public class UsesBasedPowerUpConfig {
+                    public int Uses { get; set; }
+                }
+
+                public class SpeedConfig : TimeBasedPowerUpConfig {
+                    public float Factor { get; set; }
+                }
+
+                public class InventoryUnionConfig : UsesBasedPowerUpConfig { }
+
                 public SpeedConfig Speed { get; set; }
+                public InventoryUnionConfig InventoryUnion { get; set; }
             }
 
             public PowerUpConfig PowerUp { get; set; }

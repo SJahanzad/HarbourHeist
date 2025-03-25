@@ -17,7 +17,7 @@ namespace GameLab
         private float _powerUpActivationTime;
 
         // Used to track the number of uses of a power-up (e.g. inventory union)
-        private float _powerUpUsesLeft;
+        public float PowerUpUsesLeft { get; set; }
 
         // Track whether the collected power-up is active
         // Time-based power-ups are active for a set duration
@@ -62,10 +62,11 @@ namespace GameLab
             var config = ConfigurationManager.GetConfig();
 
             // Handle time-based power-ups
-            if (HaveActivePowerUp && IsTimeBased(CollectedPowerUp.Value))
+            if (HaveActivePowerUp && PowerUpInfos.IsTimeBased(CollectedPowerUp.Value))
             {
+                var effectDuration = PowerUpInfos.GetEffectDuration(CollectedPowerUp.Value);
                 // Check if the power-up has expired 
-                if (currentTime - _powerUpActivationTime > GetEffectDuration(CollectedPowerUp.Value))
+                if (currentTime - _powerUpActivationTime > effectDuration)
                 {
                     HaveActivePowerUp = false;
                     CollectedPowerUp = null;
@@ -85,7 +86,7 @@ namespace GameLab
 
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
 
-            if (IsTimeBased(CollectedPowerUp.Value))
+            if (PowerUpInfos.IsTimeBased(CollectedPowerUp.Value))
             {
                 if (!HaveActivePowerUp)
                 {
@@ -101,20 +102,21 @@ namespace GameLab
                 }
             }
 
-            if (IsUsesBased(CollectedPowerUp.Value))
+            if (PowerUpInfos.IsUsesBased(CollectedPowerUp.Value))
             {
                 // Assumption: _powerUpUsesLeft > 0 
-                _powerUpUsesLeft--;
+                PowerUpUsesLeft--;
+                var result = CollectedPowerUp;
 
-                if (_powerUpUsesLeft <= 0)
+                if (PowerUpUsesLeft <= 0)
                 {
-                    Debug.Assert(_powerUpUsesLeft == 0);
+                    Debug.Assert(PowerUpUsesLeft == 0);
 
                     // Power-up has been used up
                     HaveActivePowerUp = false;
                     CollectedPowerUp = null;
                 }
-                return CollectedPowerUp;
+                return result;
             }
 
             return null;
@@ -136,63 +138,15 @@ namespace GameLab
             if (CollectedPowerUp == null)
             {
                 CollectedPowerUp = powerUp;
+
+                if (PowerUpInfos.IsUsesBased(powerUp))
+                {
+                    PowerUpUsesLeft = PowerUpInfos.GetNumberOfUses(powerUp);
+                }
+
                 return true;
             }
             return false;
-        }
-
-        /**
-         * Returns whether the given power-up is time-based.
-         */
-        public static bool IsTimeBased(PowerUp powerUp)
-        {
-            switch (powerUp)
-            {
-                case PowerUp.Speed:
-                    return true;
-                default:
-                    return false;
-            }
-        }
-
-        /**
-         * Returns for a given power-up the duration of the power-up.
-         */
-        public static float GetEffectDuration(PowerUp powerUp)
-        {
-            var config = ConfigurationManager.GetConfig();
-            switch (powerUp)
-            {
-                case PowerUp.Speed:
-                    return config.PowerUp.Speed.Duration;
-                default:
-                    throw new System.Exception("Power-up is not time-based.");
-            }
-        }
-
-        /**
-         * Returns whether the given power-up is uses-based.
-         */
-        public static bool IsUsesBased(PowerUp powerUp)
-        {
-            switch (powerUp)
-            {
-                default:
-                    return false;
-            }
-        }
-
-        /**
-         * Returns for a given power-up the number of uses of the power-up.
-         */
-        public static float GetNumberOfUses(PowerUp powerUp)
-        {
-            var config = ConfigurationManager.GetConfig();
-            switch (powerUp)
-            {
-                default:
-                    throw new System.Exception("Power-up is not uses-based.");
-            }
         }
     }
 }

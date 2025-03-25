@@ -89,7 +89,9 @@ namespace GameLab
                 {
                     var powerUpImage = new Image
                     {
-                        Renderable = new TextureRegion(Art.PowerUpSpeed),
+                        Renderable = new TextureRegion(
+                            Utils.GetPowerUpTexture(player.PowerUpManager.CollectedPowerUp.Value)
+                        ),
                         Scale = new Vector2(1.25f, 1.25f)
                     };
                     Grid.SetColumn(powerUpImage, columnIndex);
