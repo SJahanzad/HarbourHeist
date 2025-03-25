@@ -69,7 +69,7 @@ namespace GameLab
             Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
 
             //Draw ship
-            var texture = TeamIndex == 0 ? Art.Ship0 : Art.Ship1;
+            var texture = TeamIndex == 0 ? Art.ShipDark : Art.ShipLight;
             base.Draw(spriteBatch, texture);
 
             // Draw items in ship storage

@@ -234,20 +234,28 @@ namespace GameLab
                         Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Wood);
                         break;
                     case "ship0":
-                        Ship ship0 = new Ship(_game, x, y, 0);
-                        Map[y, x] = ship0;
-                        _game.Ship0 = ship0;
+                        if(_game.GameState == GameState.Lobby)
+                        {
+                            Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
+                        }
+                        else
+                        {
+                            Ship ship0 = new Ship(_game, x, y, 0);
+                            Map[y, x] = ship0;
+                            _game.Ship0 = ship0;
+                        }
                         break;
                     case "ship1":
+                    if (_game.GameState == GameState.Lobby)
+                    {
+                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
+                    }
+                    else
+                    {
                         Ship ship1 = new Ship(_game, x, y, 1);
                         Map[y, x] = ship1;
                         _game.Ship1 = ship1;
-                        break;
-                    case "lobby_ship_red":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
-                        break;
-                    case "lobby_ship_blue":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
+                    }
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);

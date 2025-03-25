@@ -19,7 +19,7 @@ namespace GameLab
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
-            var texture = Team.TeamNumber == 0 ? Art.LobbyShip0 : Art.LobbyShip1;
+            var texture = Team.TeamNumber == 0 ? Art.ShipDark : Art.ShipLight;
             base.Draw(spriteBatch, texture);
         }
 

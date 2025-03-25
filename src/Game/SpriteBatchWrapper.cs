@@ -1,13 +1,14 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
+using MonoGame.Extended.Graphics;
 
 namespace GameLab
 {
     public class SpriteBatchWrapper
     {
         private GameLabGame _game;
-        private SpriteBatch _spriteBatch;
+        public SpriteBatch _spriteBatch;
         public GraphicsDevice GraphicsDevice { get; }
         public bool Isometric { get; }
         private OrthographicCamera _camera;
@@ -21,25 +22,20 @@ namespace GameLab
             Isometric = isometric;
         }
 
-        public void Draw(Texture2D texture, Vector2 position, Color color, float spriteScale = 1f)
+        public void Draw(Texture2D texture, Vector2 position, Color color)
         {
             _spriteBatch.Draw(
                 texture,
                 position,
-                null, //Source rectangle
-                color,
-                0f, //Rotation
-                Vector2.Zero, //Center of rotation
-                spriteScale,
-                SpriteEffects.None,
-                0f); //A depth of the layer
+                color);
         }
 
-        public void Draw(Texture2D texture, Rectangle destinationRectangle, Rectangle sourceRectangle, Color color)
+        // TODO: Remove
+        /*public void Draw(Texture2D texture, Rectangle destinationRectangle, Rectangle sourceRectangle, Color color)
         {
             _spriteBatch.Draw(texture, destinationRectangle, sourceRectangle, color);
         }
-
+        */
         public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color)
         {
             _spriteBatch.Draw(texture, destinationRectangle, color);

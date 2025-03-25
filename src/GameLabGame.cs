@@ -102,6 +102,8 @@ namespace GameLab
 
         protected override void Initialize()
         {
+            Console.WriteLine("Game.Initialize");
+
             // TODO: Re-evaluate this
             ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.5f);
             
@@ -109,14 +111,7 @@ namespace GameLab
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
 
-            // Create teams
-            Team0 = new Team(0);
-            Team1 = new Team(1);
-            Players = new Player[4];
-            Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice);
-            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
-            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
+            
 
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
@@ -140,12 +135,23 @@ namespace GameLab
 
         protected override void LoadContent()
         {
+            Console.WriteLine("Game.LoadContent");
+
             // Load maps
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
 
             // Load all art
             Art.LoadContent(this, Content);
+
+            // Create teams
+            Team0 = new Team(0);
+            Team1 = new Team(1);
+            Players = new Player[4];
+            Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
+            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice);
+            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
+            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];

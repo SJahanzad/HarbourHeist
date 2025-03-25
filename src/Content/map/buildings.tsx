@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="32" tileheight="32" tilecount="7" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="32" tileheight="32" tilecount="5" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -17,7 +17,7 @@
   <properties>
    <property name="Name" value="ship0"/>
   </properties>
-  <image source="../Art/Ship/ship0.png" width="32" height="32"/>
+  <image source="../Art/Ship/ShipDark.png" width="32" height="32"/>
  </tile>
  <tile id="3">
   <properties>
@@ -29,18 +29,6 @@
   <properties>
    <property name="Name" value="ship1"/>
   </properties>
-  <image source="../Art/Ship/ship1.png" width="32" height="32"/>
- </tile>
- <tile id="5">
-  <properties>
-   <property name="Name" value="lobby_ship_red"/>
-  </properties>
-  <image source="../Art/Ship/lobby_ship_red.png" width="32" height="32"/>
- </tile>
- <tile id="6">
-  <properties>
-   <property name="Name" value="lobby_ship_blue"/>
-  </properties>
-  <image source="../Art/Ship/lobby_ship_blue.png" width="32" height="32"/>
+  <image source="../Art/Ship/ShipLight.png" width="32" height="32"/>
  </tile>
 </tileset>

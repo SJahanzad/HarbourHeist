@@ -1,6 +1,8 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended.Graphics;
 
 namespace GameLab
 {
@@ -12,11 +14,8 @@ namespace GameLab
     public class Art
     {
         // Player textures
-        public static Texture2D Team0_Pirate1 { get; private set; }
-        public static Texture2D Team0_Pirate2 { get; private set; }
-        public static Texture2D Team1_Pirate1 { get; private set; }
-        public static Texture2D Team1_Pirate2 { get; private set; }
-        public static Effect TeamBlueShader { get; private set; }
+        public static SpriteSheet darkPirate { get; private set;}
+        public static SpriteSheet lightPirate { get; private set;}
 
         // NPC textures
         public static Texture2D NPC { get; private set; }
@@ -46,10 +45,8 @@ namespace GameLab
         public static Texture2D[] PieTextures; // Progress Pie Chart
 
         //Ship texture
-        public static Texture2D Ship0 { get; private set; } // Ship for team 0
-        public static Texture2D Ship1 { get; private set; } // Ship for team 1
-        public static Texture2D LobbyShip0 { get; private set; } // Ship for team 1 in lobby
-        public static Texture2D LobbyShip1 { get; private set; } // Ship for team 2 in lobby
+        public static Texture2D ShipDark { get; private set; } // Ship for team 0
+        public static Texture2D ShipLight { get; private set; } // Ship for team 1
 
         // Power-up textures
         public static Texture2D PowerUpToCollect { get; private set; }
@@ -68,10 +65,42 @@ namespace GameLab
         public static void LoadContent(GameLabGame game, ContentManager content)
         {
             // Player textures
-            Team0_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team1/pirate1");
-            Team0_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team1/pirate2");
-            Team1_Pirate1 = content.Load<Texture2D>("Art/Pirate/Team2/pirate1");
-            Team1_Pirate2 = content.Load<Texture2D>("Art/Pirate/Team2/pirate2");
+            // Dark Pirate
+            Texture2D texture = content.Load<Texture2D>("Art/Pirate/darkpirate");
+            Texture2DAtlas atlas = Texture2DAtlas.Create("Atlas/darkpirate", texture, 32, 32);
+            darkPirate = new SpriteSheet("SpriteSheet/darkpirate", atlas);
+            darkPirate.DefineAnimation("idle", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
+            });
+            darkPirate.DefineAnimation("walk", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+            });
+            //Light Pirate
+            texture = content.Load<Texture2D>("Art/Pirate/lightpirate");
+            atlas = Texture2DAtlas.Create("Atlas/lightpirate", texture, 32, 32);
+            lightPirate = new SpriteSheet("SpriteSheet/lightpirate", atlas);
+            lightPirate.DefineAnimation("idle", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
+            });
+            lightPirate.DefineAnimation("walk", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+            });
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
@@ -111,10 +140,8 @@ namespace GameLab
             Cooper = content.Load<Texture2D>("Art/Buildings/building_cooper");
 
             // Ships
-            Ship0 = content.Load<Texture2D>("Art/Ship/ship0");
-            Ship1 = content.Load<Texture2D>("Art/Ship/ship1");
-            LobbyShip0 = content.Load<Texture2D>("Art/Ship/lobby_ship_red");
-            LobbyShip1 = content.Load<Texture2D>("Art/Ship/lobby_ship_blue");
+            ShipDark = content.Load<Texture2D>("Art/Ship/ShipDark");
+            ShipLight = content.Load<Texture2D>("Art/Ship/ShipLight");
 
             // Power-up textures
             PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/powerup");

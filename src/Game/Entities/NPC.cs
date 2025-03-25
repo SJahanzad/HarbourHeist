@@ -64,9 +64,7 @@ namespace GameLab
                     Location.X - Art.NPC.Width / 2, 
                     Location.Y - Art.NPC.Height / 2
                 ),
-                Color.White,
-                1.0f
-            );
+                Color.White);
 
             // if (
             //     _path.Count > 0

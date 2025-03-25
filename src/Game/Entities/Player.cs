@@ -1,6 +1,9 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using MonoGame.Extended.Animations;
+using MonoGame.Extended.Graphics;
 using static GameLab.ConfigurationManager;
 
 namespace GameLab
@@ -95,12 +98,17 @@ namespace GameLab
         // Focussed building
         private InteractiveBuilding _focussedBuilding = null;
 
+        // Animation
+        private ActionState ActionState { get; set; }
+        private AnimatedSprite AnimatedSprite {get; set; }
+
         /**
          * Create a new player
          */
         public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics)
             : base(game, new Vector2(0, 0))
         {
+            ActionState = ActionState.Idle;
             Location = new Vector2(HitboxRadius, HitboxRadius);
             _playerIndex = playerIndex;
             Team = team;
@@ -135,6 +143,8 @@ namespace GameLab
             {
                 _playerInput = new KeyboardInputWrapper();
             }
+
+            AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.darkPirate : Art.lightPirate, "idle");
         }
 
         /**
@@ -145,12 +155,24 @@ namespace GameLab
         {
             _playerInput.Update(gameTime);
 
-
             this.UpdateInventoryIndex(gameTime);
             this.UpdateDash(gameTime);
             base.UpdateLocation(gameTime, _playerInput.MovementDirection);
             this.UpdateBuildingInteraction(gameTime);
             this.UpdatePowerUpInteraction(gameTime);
+
+            if (_playerInput.MovementDirection == Vector2.Zero && ActionState == ActionState.Moving)
+            {
+                ActionState = ActionState.Idle;
+                AnimatedSprite.SetAnimation("idle");
+            }
+            else if (_playerInput.MovementDirection != Vector2.Zero && ActionState == ActionState.Idle)
+            {
+                ActionState = ActionState.Moving;
+                AnimatedSprite.SetAnimation("walk");
+            }
+
+            AnimatedSprite.Update(gameTime);
         }
 
         /**
@@ -159,19 +181,14 @@ namespace GameLab
          */
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            Texture2D frame1 = Team == _game.Team0 ? Art.Team0_Pirate1 : Art.Team1_Pirate1;
-            Texture2D frame2 = Team == _game.Team0 ? Art.Team0_Pirate2 : Art.Team1_Pirate2;
-
-            float totalMillis = (float)gameTime.TotalGameTime.TotalMilliseconds;
-            Texture2D animationFrame = (int) (totalMillis / 200) % 2 == 0 ? frame1 : frame2;
-
-            spriteBatch.Draw(
-                animationFrame,
+            spriteBatch._spriteBatch.Draw(
+                AnimatedSprite,
                 new Vector2(
-                    Location.X - animationFrame.Width / 2,
-                    Location.Y - animationFrame.Height
+                    Location.X - 32 / 2,
+                    Location.Y - 32
                 ),
-                Color.White
+                0,
+                Vector2.One
             );
 
             // Draw name tag above the player
@@ -185,7 +202,7 @@ namespace GameLab
 
             var textLoc = new Vector2(
                 Location.X - textWidth / 2,
-                Location.Y - animationFrame.Height - 20 * scale
+                Location.Y - 32 - 20 * scale
             );
 
             spriteBatch.Draw(

@@ -33,7 +33,7 @@ namespace GameLab
             {
                 var label = new Label
                 {
-                    Font = UI.FontSystem.GetFont(20),
+                    Font = UI.FontSystem.GetFont(30),
                     Text = kvp.Key,
                     Margin = new Thickness(2)
                 };
@@ -41,7 +41,7 @@ namespace GameLab
 
                 var textBox = new TextBox
                 {
-                    Font = UI.FontSystem.GetFont(20),
+                    Font = UI.FontSystem.GetFont(30),
                     Text = kvp.Value.ToString(),
                     Margin = new Thickness(2)
                 };
@@ -55,7 +55,7 @@ namespace GameLab
             Label saveButtonLabel = new Label
             {
                 Text = "Save & Apply",
-                Font = UI.FontSystem.GetFont(20)
+                Font = UI.FontSystem.GetFont(30)
             };
 
             Button saveButton = new Button
@@ -83,7 +83,7 @@ namespace GameLab
 
             Window = new()
             {
-                Title = "/f[]Options",
+                Title = "Options",
             };
 
             Window.Content = optionsMenuContent;

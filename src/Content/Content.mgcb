@@ -242,7 +242,7 @@
 /processorParam:TextureFormat=Color
 /build:Art/pieCharts/pie_90.png
 
-#begin Art/Pirate/Team1/pirate1.png
+#begin Art/Pirate/darkpirate.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -252,9 +252,9 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Art/Pirate/Team1/pirate1.png
+/build:Art/Pirate/darkpirate.png
 
-#begin Art/Pirate/Team1/pirate2.png
+#begin Art/Pirate/lightpirate.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -264,31 +264,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Art/Pirate/Team1/pirate2.png
-
-#begin Art/Pirate/Team2/pirate1.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Pirate/Team2/pirate1.png
-
-#begin Art/Pirate/Team2/pirate2.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Pirate/Team2/pirate2.png
+/build:Art/Pirate/lightpirate.png
 
 #begin Art/PowerUps/inventory_union.png
 /importer:TextureImporter
@@ -326,7 +302,7 @@
 /processorParam:TextureFormat=Color
 /build:Art/PowerUps/speed.png
 
-#begin Art/Ship/lobby_ship_blue.png
+#begin Art/Ship/ShipDark.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -336,9 +312,9 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Art/Ship/lobby_ship_blue.png
+/build:Art/Ship/ShipDark.png
 
-#begin Art/Ship/lobby_ship_red.png
+#begin Art/Ship/ShipLight.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -348,43 +324,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Art/Ship/lobby_ship_red.png
-
-#begin Art/Ship/lobby_ship.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Ship/lobby_ship.png
-
-#begin Art/Ship/ship0.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Ship/ship0.png
-
-#begin Art/Ship/ship1.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Ship/ship1.png
+/build:Art/Ship/ShipLight.png
 
 #begin Audio/gameSong1.mp3
 /importer:Mp3Importer
