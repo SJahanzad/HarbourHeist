@@ -107,7 +107,7 @@ namespace GameLab
             return IsButtonPressed(Keys.Enter);
         }
 
-        public bool ActivatePowerUpPressed()
+        public bool UsePowerUpPressed()
         {
             return IsButtonPressed(Keys.LeftShift);
         }

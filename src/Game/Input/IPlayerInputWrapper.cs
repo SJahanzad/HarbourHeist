@@ -24,7 +24,7 @@ namespace GameLab
 
         public bool ToggleJoinShipPressed();
 
-        public bool ActivatePowerUpPressed();
+        public bool UsePowerUpPressed();
 
         public void Rumble(GameTime gameTime, float duration);
     }

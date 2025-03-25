@@ -55,11 +55,11 @@ namespace GameLab
             public class PowerUpConfig {
                 public float DespawnTime { get; set; }
                 public float MaxPowerUpsOnMap { get; set; }
-                public float Duration { get; set; }
                 public float SpawnsPerSecond { get; set; }
 
                 public class SpeedConfig {
                     public float Factor { get; set; }
+                    public float Duration { get; set; }
                 }
 
                 public SpeedConfig Speed { get; set; }
