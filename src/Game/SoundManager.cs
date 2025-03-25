@@ -11,12 +11,12 @@ public static class SoundManager
     public static void LoadContent(ContentManager content)
     {
         // Load sound effects
-        soundEffects["itemPickUp"] = content.Load<SoundEffect>("itemPickUp");
-        soundEffects["itemDrop"] = content.Load<SoundEffect>("itemDrop");
+        soundEffects["itemPickUp"] = content.Load<SoundEffect>("Audio/itemPickUp");
+        soundEffects["itemDrop"] = content.Load<SoundEffect>("Audio/itemDrop");
 
         // Load songs
-        songs["menu_theme"] = content.Load<Song>("menuSong1");
-        songs["inGame_theme"] = content.Load<Song>("gameSong1");
+        songs["menu_theme"] = content.Load<Song>("Audio/menuSong1");
+        songs["inGame_theme"] = content.Load<Song>("Audio/gameSong1");
     }
 
     public static void PlaySound(string name)

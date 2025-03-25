@@ -120,7 +120,7 @@ namespace GameLab
             Console.WriteLine("Loading configuration...");
             try 
             {
-                using (StreamReader r = new StreamReader("Content/config.json"))
+                using (StreamReader r = new StreamReader("Content/Config/config.json"))
                 {
                     string json = r.ReadToEnd();
 

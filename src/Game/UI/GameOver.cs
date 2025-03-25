@@ -19,19 +19,18 @@ namespace GameLab
 
         public void Initialize()
         {
-            string colorPrefix = (TeamIndex == 0 ? "/c[black]" : "/c[white]");
-            RichTextDefaults.FontResolver = text => UI.FontSystem.GetFont(150);
             Label gameOverLabel = new()
             {
-                Text = colorPrefix + "/f[]Game Over",
+                Text = "Game Over",
+                Font = UI.FontSystem.GetFont(150),
                 Padding = new Thickness(0, 0, 0, 150),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
-            RichTextDefaults.FontResolver = text => UI.FontSystem.GetFont(50);
-            string teamWonText = colorPrefix + "Team " + (TeamIndex == 0 ? "Dark" : "Light") + " has looted and left!";
+            string teamWonText = "Team " + (TeamIndex == 0 ? "Dark" : "Light") + " has looted and left!";
             Label teamWonLabel = new()
             {
-                Text = "/f[]" + teamWonText,
+                Text = teamWonText,
+                Font = UI.FontSystem.GetFont(50),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
             VerticalStackPanel centered = new()

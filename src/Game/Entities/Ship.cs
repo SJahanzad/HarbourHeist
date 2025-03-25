@@ -99,7 +99,7 @@ namespace GameLab
 
                 // Draw count
                 spriteBatch.DrawString(
-                    Art.Arial,
+                    Art.Font,
                     currentCount.ToString() + "/" + requiredCount.ToString(),
                     storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 2, 0) * i + Vector2.One * 5,
                     Color.Black

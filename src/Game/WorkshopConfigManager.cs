@@ -77,7 +77,7 @@ namespace GameLab
             // Read configs from JSON file
             try
             {
-                using (StreamReader r = new StreamReader("Content/workshops.json"))
+                using (StreamReader r = new StreamReader("Content/Config/workshops.json"))
                 {
                     string json = r.ReadToEnd();
                     configFile = JsonConvert.DeserializeObject<List<WorkshopConfig>>(json);

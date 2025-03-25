@@ -24,7 +24,7 @@ namespace GameLab
         {
             MyraEnvironment.Game = Game;
             Desktop = new Desktop();
-            byte[] ttfData = File.ReadAllBytes("Content/MedodicaRegular.otf");
+            byte[] ttfData = File.ReadAllBytes("Content/Font/Font.otf");
             FontSystem = new FontSystem();
             FontSystem.AddFont(ttfData);
 

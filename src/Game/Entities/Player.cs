@@ -175,10 +175,10 @@ namespace GameLab
             );
 
             // Draw name tag above the player
-            string playerName = "Player " + _playerNumber;
-            float scale = 0.5f;
-            float textWidth = Art.Arial.MeasureString(playerName).X * scale;
-            float textHeight = Art.Arial.MeasureString(playerName).Y * scale;
+            string playerName = "P" + _playerNumber;
+            float scale = 1f;
+            float textWidth = Art.Font.MeasureString(playerName).X * scale;
+            float textHeight = Art.Font.MeasureString(playerName).Y * scale;
 
             float backgroundWidth = textWidth * 1.2f;
             float backgroundHeight = textHeight * 1.2f;
@@ -200,7 +200,7 @@ namespace GameLab
             ); // Dark background
 
             spriteBatch.DrawString(
-                Art.Arial,
+                Art.Font,
                 playerName,
                 textLoc,
                 Color.White,

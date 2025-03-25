@@ -21,15 +21,13 @@ namespace GameLab
 
         public void Initialize()
         {
-            RichTextDefaults.FontResolver = fontName => UI.FontSystem.GetFont(20);
-
             VerticalStackPanel optionsMenuContent = new();
             HorizontalStackPanel optionsMenuContentSplit = new();
             VerticalStackPanel optionsMenuContentSplitLabels = new();
             VerticalStackPanel optionsMenuContentSplitValues = new();
             HorizontalStackPanel optionsMenuContentButtons = new();
 
-            string jsonString = File.ReadAllText("Content/config.json");
+            string jsonString = File.ReadAllText("Content/Config/config.json");
             Dictionary<string, object> config = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonString);
             foreach (var kvp in config)
             {
@@ -56,7 +54,8 @@ namespace GameLab
 
             Label saveButtonLabel = new Label
             {
-                Text = "/f[]Save & Apply"
+                Text = "Save & Apply",
+                Font = UI.FontSystem.GetFont(20)
             };
 
             Button saveButton = new Button
@@ -72,7 +71,7 @@ namespace GameLab
             saveButton.Click += (sender, args) =>
             {
                 Dictionary<string, JsonElement> jsonConfig = Utils.getParsedJsonDict(ref config);
-                File.WriteAllText("Content/config.json", JsonSerializer.Serialize(jsonConfig));
+                File.WriteAllText("Content/Config/config.json", JsonSerializer.Serialize(jsonConfig));
                 ConfigurationManager.LoadConfig();
             };
 

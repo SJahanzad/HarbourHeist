@@ -57,7 +57,7 @@ namespace GameLab
         public static Texture2D PowerUpInventoryUnion { get; private set; }
 
         // Fonts
-        public static SpriteFont Arial { get; private set; }
+        public static SpriteFont Font { get; private set; }
 
         public static void ApplyShader(Effect shader)
         {
@@ -105,7 +105,7 @@ namespace GameLab
             // Used for Progress Pie Charts
             PieTextures = new Texture2D[11];
             for (int i = 0; i <= 10; i++) {
-                PieTextures[i] = content.Load<Texture2D>($"pieCharts/pie_{i * 10}");
+                PieTextures[i] = content.Load<Texture2D>($"Art/pieCharts/pie_{i * 10}");
             } 
 
             Cooper = content.Load<Texture2D>("Art/Buildings/building_cooper");
@@ -122,7 +122,7 @@ namespace GameLab
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/inventory_union");
 
             // Fonts
-            Arial = content.Load<SpriteFont>("Arial");
+            Font = content.Load<SpriteFont>("Font/Font");
         }
     }
 }

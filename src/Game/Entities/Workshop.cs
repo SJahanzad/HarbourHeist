@@ -134,7 +134,7 @@ namespace GameLab
 
                 // Draw count
                 spriteBatch.DrawString(
-                    Art.Arial,
+                    Art.Font,
                     count.ToString(),
                     storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, 0) * i + Vector2.One * 5,
                     Color.Black
@@ -198,7 +198,7 @@ namespace GameLab
 
                 if(printPercentage) {
                     spriteBatch.DrawString(
-                        Art.Arial,
+                        Art.Font,
                         (percentage * 100).ToString("0") + "%",
                         progressBarPosition,
                         Color.Black
@@ -219,7 +219,7 @@ namespace GameLab
 
                 // Draw team number
                 spriteBatch.DrawString(
-                    Art.Arial,
+                    Art.Font,
                     readyItems.Peek().TeamNumber.ToString(),
                     readyItemPosition + Vector2.One * 5,
                     Color.Black

@@ -24,6 +24,7 @@ namespace GameLab
             int buttonHeight = 100;
             int buttonCount = 3;
             Thickness borderThickness = new Thickness(1);
+            int fontSize = 50;
 
             VerticalStackPanel menu = new()
             {
@@ -37,7 +38,7 @@ namespace GameLab
             Label startText = new()
             {
                 Text = "Start Game",
-                Font = UI.FontSystem.GetFont(50),
+                Font = UI.FontSystem.GetFont(fontSize),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -52,7 +53,7 @@ namespace GameLab
             Label optionsText = new()
             {
                 Text = "Options",
-                Font = UI.FontSystem.GetFont(50),
+                Font = UI.FontSystem.GetFont(fontSize),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -67,7 +68,7 @@ namespace GameLab
             Label quitText = new()
             {
                 Text = "Quit",
-                Font = UI.FontSystem.GetFont(50),
+                Font = UI.FontSystem.GetFont(fontSize),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
