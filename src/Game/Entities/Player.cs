@@ -406,9 +406,9 @@ namespace GameLab
             // Handle interactions with item source buildings
             if (closestInteractiveBuilding is ItemSourceBuilding itemSourceBuilding)
             {
-                if (_playerInput.PickUpDown())
+                if (_playerInput.PickUpPressed())
                 {
-                    itemSourceBuilding.Interact(gameTime, this);
+                    GiveItem(gameTime, itemSourceBuilding.Item);
                 }
             }
 

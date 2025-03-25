@@ -9,8 +9,6 @@
     "dashAccelerationFactor": 4,
     "dashDecelerationFactor": 4,
     "playerRange": 1,
-    "itemSourcePickUpDuration": 0.5,
-    "itemSourceCancelThreshold": 0.1,
     "ShipHeight": 1,
     "ShipWidth": 1,
     "OrderList": {
