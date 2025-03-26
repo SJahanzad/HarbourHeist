@@ -110,9 +110,7 @@ namespace GameLab
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
-
-            
-
+    
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
             _graphics.PreferredBackBufferHeight = GraphicsDevice.DisplayMode.Height;

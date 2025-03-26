@@ -1,8 +1,8 @@
 namespace GameLab
 {
-    public enum ActionState
+    public enum AnimationState
     {
         Idle,
-        Moving
+        Walk
     }
 }

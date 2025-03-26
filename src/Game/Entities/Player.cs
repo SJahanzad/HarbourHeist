@@ -86,8 +86,10 @@ namespace GameLab
 
         // Player inventory
         public Item[] Inventory { get; } = new Item[3];
+
         // Index of the currently selected item in the inventory
         private int _inventoryIndex = 0;
+
         // Manage dashing
         private float _dashStartTime = 0;
         private bool _dashing = false;
@@ -99,7 +101,7 @@ namespace GameLab
         private InteractiveBuilding _focussedBuilding = null;
 
         // Animation
-        private ActionState ActionState { get; set; }
+        private AnimationState AnimationState { get; set; }
         private AnimatedSprite AnimatedSprite {get; set; }
 
         /**
@@ -108,7 +110,7 @@ namespace GameLab
         public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics)
             : base(game, new Vector2(0, 0))
         {
-            ActionState = ActionState.Idle;
+            AnimationState = AnimationState.Idle;
             Location = new Vector2(HitboxRadius, HitboxRadius);
             _playerIndex = playerIndex;
             Team = team;
@@ -143,7 +145,6 @@ namespace GameLab
             {
                 _playerInput = new KeyboardInputWrapper();
             }
-
             AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.darkPirate : Art.lightPirate, "idle");
         }
 
@@ -161,14 +162,14 @@ namespace GameLab
             this.UpdateBuildingInteraction(gameTime);
             this.UpdatePowerUpInteraction(gameTime);
 
-            if (_playerInput.MovementDirection == Vector2.Zero && ActionState == ActionState.Moving)
+            if (!_playerInput.IsMoving() && AnimationState == AnimationState.Walk)
             {
-                ActionState = ActionState.Idle;
+                AnimationState = AnimationState.Idle;
                 AnimatedSprite.SetAnimation("idle");
             }
-            else if (_playerInput.MovementDirection != Vector2.Zero && ActionState == ActionState.Idle)
+            else if (_playerInput.IsMoving() && AnimationState == AnimationState.Idle)
             {
-                ActionState = ActionState.Moving;
+                AnimationState = AnimationState.Walk;
                 AnimatedSprite.SetAnimation("walk");
             }
 
@@ -191,31 +192,34 @@ namespace GameLab
                 Vector2.One
             );
 
-            // Draw name tag above the player
+            DrawNametag(spriteBatch);
+            DrawInventory(spriteBatch);
+        }
+
+        // Draw Nametag
+        private void DrawNametag(SpriteBatchWrapper spriteBatch)
+        {
+            if (_playerInput.ShowInventoryPressed()) return;
+
             string playerName = "P" + _playerNumber;
             float scale = 1f;
-            float textWidth = Art.Font.MeasureString(playerName).X * scale;
-            float textHeight = Art.Font.MeasureString(playerName).Y * scale;
+            Vector2 textSize = Art.Font.MeasureString(playerName) * scale;
+            Vector2 backgroundSize = textSize*1.2f;
 
-            float backgroundWidth = textWidth * 1.2f;
-            float backgroundHeight = textHeight * 1.2f;
-
-            var textLoc = new Vector2(
-                Location.X - textWidth / 2,
-                Location.Y - 32 - 20 * scale
+            Vector2 textLoc = new(
+                Location.X - textSize.X / 2,
+                Location.Y - Constants.TileSize//32 - 20 * scale
             );
-
             spriteBatch.Draw(
                 Art.Pixel,
                 new Rectangle(
-                    (int) (textLoc.X - (backgroundWidth - textWidth) / 2),
-                    (int) (textLoc.Y - (backgroundHeight - textHeight) / 2),
-                    (int) backgroundWidth,
-                    (int) backgroundHeight
+                    (int) (textLoc.X - (backgroundSize.X - textSize.X) / 2),
+                    (int) (textLoc.Y - (backgroundSize.Y - textSize.Y) / 2),
+                    (int) backgroundSize.X,
+                    (int) backgroundSize.Y
                 ),
                 new Color(0, 0, 0, 150)
-            ); // Dark background
-
+            );
             spriteBatch.DrawString(
                 Art.Font,
                 playerName,
@@ -226,20 +230,29 @@ namespace GameLab
                 scale,
                 SpriteEffects.None,
                 0
-            ); // Text
+            );
         }
 
         /** 
          * Draw the player's inventory.
          */
-        public void DrawInventory(SpriteBatchWrapper spriteBatch, Vector2 location)
+        private void DrawInventory(SpriteBatchWrapper spriteBatch)
         {
+            if (!_playerInput.ShowInventoryPressed()) return;
+
+            
+            Vector2 inventorySize = new Vector2(3*ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
+            Vector2 inventoryLocation = Location - new Vector2(inventorySize.X/2, inventorySize.Y*2);
+
             for (int i = 0; i < Inventory.Length; i++)
             {
+                //Location for the currently drawn inventory slot
+                inventoryLocation.X += HitboxRadius/2;
+
                 ItemDrawer.Draw(
                     spriteBatch,
                     Inventory[i],
-                    location + new Vector2((int)(HitboxRadius * (i + 1f)), 0),
+                    inventoryLocation + new Vector2((int)(ItemDrawer.ITEM_ICON_HEIGHT * i), 0),
                     i == _inventoryIndex
                 );
             }

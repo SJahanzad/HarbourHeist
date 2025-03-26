@@ -34,15 +34,15 @@ namespace GameLab
 
             MainMenu.Initialize();
             Lobby.Initialize();
-            Inventory.Initialize();
+            //Inventory.Initialize();
         }
 
         public void Draw()
         {
             if (Game.GameState == GameState.MainMenu)
                 MainMenu.Draw();
-            else if (Game.GameState == GameState.InGame)
-                Inventory.Draw();
+            //else if (Game.GameState == GameState.InGame)
+                //Inventory.Draw();
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Draw();
             else if (Game.GameState == GameState.GameOver && GameOver != null)
@@ -55,8 +55,8 @@ namespace GameLab
         {
             if (Game.GameState == GameState.MainMenu)
                 MainMenu.Update();
-            else if (Game.GameState == GameState.InGame)
-                Inventory.Update();
+            //else if (Game.GameState == GameState.InGame)
+                //Inventory.Update();
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Update();
             else if (Game.GameState == GameState.GameOver)

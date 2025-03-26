@@ -88,7 +88,7 @@ namespace GameLab
          * Helper function to parse the user-defined option values from strings to JsonElements
          * which are later saved to configuration file (config.json)
          */
-        public static Dictionary<string, JsonElement> getParsedJsonDict(ref Dictionary<string, object> dict_in)
+        public static Dictionary<string, JsonElement> GetParsedJsonDict(ref Dictionary<string, object> dict_in)
         {
             Dictionary<string, JsonElement> dict_out = new();
 

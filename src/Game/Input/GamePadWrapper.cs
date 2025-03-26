@@ -69,6 +69,11 @@ namespace GameLab
             }
         }
 
+        public bool IsMoving()
+        {
+            return MovementDirection.Length() > 0.1f;
+        }
+
         public Vector2 LookDirection
         {
             get { return _currentState.ThumbSticks.Right; }
@@ -97,6 +102,11 @@ namespace GameLab
         public bool DashPressed()
         {
             return IsButtonPressed(DASH_KEY);
+        }
+
+        public bool ShowInventoryPressed()
+        {
+            return IsButtonPressed(INVENTORY_LEFT_KEY) || IsButtonPressed(INVENTORY_RIGHT_KEY);
         }
 
         public bool InventoryLeftPressed()

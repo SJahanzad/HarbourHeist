@@ -10,6 +10,7 @@ namespace GameLab
         // Configuration object: contains a field for each configuration value
         // in the JSON file
         public class Config {
+
             // Player movement configurations
             public float MaxPlayerVelocity { get; set; }
             public float PlayerAcceleration { get; set; }

@@ -45,6 +45,11 @@ namespace GameLab
             }
         }
         
+        public bool IsMoving()
+        {
+            return MovementDirection.Length() > 0.1f;
+        }
+
         public bool IsButtonPressed(Keys key)
         {
             return _currentState.IsKeyDown(key) && _oldState.IsKeyUp(key);
@@ -90,6 +95,11 @@ namespace GameLab
         public bool DashPressed()
         {
             return IsButtonPressed(Keys.Space);
+        }
+
+        public bool ShowInventoryPressed()
+        {
+            return IsButtonDown(Keys.Tab);
         }
 
         public bool InventoryLeftPressed()

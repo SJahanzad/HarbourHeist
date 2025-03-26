@@ -70,7 +70,7 @@ namespace GameLab
 
             saveButton.Click += (sender, args) =>
             {
-                Dictionary<string, JsonElement> jsonConfig = Utils.getParsedJsonDict(ref config);
+                Dictionary<string, JsonElement> jsonConfig = Utils.GetParsedJsonDict(ref config);
                 File.WriteAllText("Content/Config/config.json", JsonSerializer.Serialize(jsonConfig));
                 ConfigurationManager.LoadConfig();
             };

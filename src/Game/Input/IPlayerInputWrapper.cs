@@ -10,6 +10,8 @@ namespace GameLab
 
         public Vector2 MovementDirection { get; }
 
+        public bool IsMoving();
+
         public bool DropOffPressed();
         public bool DropOffDown();
 
@@ -17,6 +19,8 @@ namespace GameLab
         public bool PickUpDown();
 
         public bool DashPressed();
+
+        public bool ShowInventoryPressed();
 
         public bool InventoryLeftPressed();
 
