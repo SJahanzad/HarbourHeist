@@ -208,7 +208,7 @@ namespace GameLab
 
             Vector2 textLoc = new(
                 Location.X - textSize.X / 2,
-                Location.Y - Constants.TileSize//32 - 20 * scale
+                Location.Y - Constants.TileSize*1.5f//32 - 20 * scale
             );
             spriteBatch.Draw(
                 Art.Pixel,
