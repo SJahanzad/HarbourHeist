@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Newtonsoft.Json.Linq;
 
 namespace GameLab
 {
@@ -88,14 +88,14 @@ namespace GameLab
          * Helper function to parse the user-defined option values from strings to JsonElements
          * which are later saved to configuration file (config.json)
          */
-        public static Dictionary<string, JsonElement> GetParsedJsonDict(ref Dictionary<string, object> dict_in)
+        public static Dictionary<string, JToken> GetParsedJsonDict(ref Dictionary<string, object> dict_in)
         {
-            Dictionary<string, JsonElement> dict_out = new();
+            Dictionary<string, JToken> dict_out = new();
 
             foreach (var kvp in dict_in)
             {
                 string thing = kvp.Value.ToString();
-                dict_out[kvp.Key] = JsonDocument.Parse(kvp.Value.ToString()).RootElement;
+                dict_out[kvp.Key] = JToken.Parse(kvp.Value.ToString());
             }
 
             return dict_out;

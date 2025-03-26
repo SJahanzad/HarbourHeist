@@ -8,26 +8,26 @@ namespace GameLab
     public class ItemDrawer
     {
         private static Dictionary<Item, Texture2D> _textures = new Dictionary<Item, Texture2D>();
-        public static int ITEM_ICON_HEIGHT { get; set; }
         
         /**
          * Draw an item
+         * Note that this function's position input is the *center* of the drawn item
          */
         public static void Draw(SpriteBatchWrapper spriteBatch, Item item, Vector2 position, bool selected)
-        {
-            if (selected)
-            {
-                spriteBatch.Draw(
-                    Art.ItemSelected, 
-                    new Rectangle(
-                        (int) position.X - ITEM_ICON_HEIGHT / 2,
-                        (int) position.Y - ITEM_ICON_HEIGHT / 2,
-                       ITEM_ICON_HEIGHT,
-                       ITEM_ICON_HEIGHT
-                    ),
-                    Color.White
-                );
-            }
+        {            
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+
+            // Draw the item background
+            spriteBatch.Draw(
+                selected ? Art.InventoryBackgroundSelected : Art.InventoryBackgroundUnselected, 
+                new Rectangle(
+                    (int) position.X - itemIconSize / 2,
+                    (int) position.Y - itemIconSize / 2,
+                    itemIconSize,
+                    itemIconSize
+                ),
+                Color.White
+            );
 
             Texture2D texture = null;
             switch (item)
@@ -52,10 +52,10 @@ namespace GameLab
                 spriteBatch.Draw(
                     texture, 
                     new Rectangle(
-                        (int) position.X - ITEM_ICON_HEIGHT / 2,
-                        (int) position.Y - ITEM_ICON_HEIGHT / 2,
-                        ITEM_ICON_HEIGHT,
-                        ITEM_ICON_HEIGHT
+                        (int) position.X - itemIconSize / 2,
+                        (int) position.Y - itemIconSize / 2,
+                        itemIconSize,
+                        itemIconSize
                     ),
                     Color.White
                 );

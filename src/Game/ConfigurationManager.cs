@@ -11,6 +11,16 @@ namespace GameLab
         // in the JSON file
         public class Config {
 
+            // UI config
+            public class UIConfig
+            {
+                public int ItemIconSize { get; set; }
+                public float ItemFontScale { get; set;}
+                public float PlayerFontScale { get; set;}
+            }
+
+            public UIConfig UI { get; set; }
+
             // Player movement configurations
             public float MaxPlayerVelocity { get; set; }
             public float PlayerAcceleration { get; set; }
@@ -28,7 +38,6 @@ namespace GameLab
             public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
 
             //Ship config
-
             public int ShipWidth { get; set; }
             public int ShipHeight { get; set; }
 
@@ -70,6 +79,7 @@ namespace GameLab
             }
 
             public PowerUpConfig PowerUp { get; set; }
+
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();
@@ -83,20 +93,6 @@ namespace GameLab
         public static void Initialize()
         {
             LoadConfig();
-        }
-
-        /**
-         * Updates the configuration manager.
-         * This should be called in GameLabGame.Update().
-         */
-        public static void Update()
-        {
-            _keyboardInputWrapper.Update();
-            
-            if (_keyboardInputWrapper.IsButtonPressed(Keys.F5))
-            {
-                LoadConfig();
-            }
         }
 
         /**

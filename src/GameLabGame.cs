@@ -12,7 +12,6 @@ namespace GameLab
         private bool _menuMusicPlaying = false;
         private bool _inGamePlaying = false;
         // Maps (derived from tiled map)
-        public readonly int SquareSize = 32;
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
         public MapManager? CurrentMapManager
@@ -103,13 +102,11 @@ namespace GameLab
         protected override void Initialize()
         {
             Console.WriteLine("Game.Initialize");
-
-            // TODO: Re-evaluate this
-            ItemDrawer.ITEM_ICON_HEIGHT = (int)(SquareSize * 0.5f);
             
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
+
     
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
@@ -183,7 +180,7 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            ConfigurationManager.Update();
+            //ConfigurationManager.Update();
             var config = ConfigurationManager.GetConfig();
 
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))

@@ -41,8 +41,8 @@ namespace GameLab
                 squareX = random.Next(game.Map.GetLength(1));
             }
             Location = new Vector2(
-                squareX * game.SquareSize + game.SquareSize / 2,
-                squareY * game.SquareSize + game.SquareSize / 2
+                squareX * Constants.TileSize + Constants.TileSize / 2,
+                squareY * Constants.TileSize + Constants.TileSize / 2
             );
             
             // Pick random powerup

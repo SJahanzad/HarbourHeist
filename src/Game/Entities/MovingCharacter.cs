@@ -117,26 +117,26 @@ namespace GameLab
          */
         private Vector2 ClipDelta(Vector2 location, Vector2 delta)
         {
-            int squareX = (int)(location.X / _game.SquareSize);
-            int squareY = (int)(location.Y / _game.SquareSize);
+            int squareX = (int)(location.X / Constants.TileSize);
+            int squareY = (int)(location.Y / Constants.TileSize);
 
             // Check collisions with edges
             if (squareX + 1 >= _game.Map.GetLength(1) || _game.Map[squareY, squareX + 1].Solid)
             {
-                delta.X = Math.Min(delta.X, _game.SquareSize - (location.X % _game.SquareSize) - HitboxRadius);
+                delta.X = Math.Min(delta.X, Constants.TileSize - (location.X % Constants.TileSize) - HitboxRadius);
             }
             if (squareX - 1 < 0 || _game.Map[squareY, squareX - 1].Solid)
             {
-                delta.X = Math.Max(delta.X, -(location.X % _game.SquareSize) + HitboxRadius);
+                delta.X = Math.Max(delta.X, -(location.X % Constants.TileSize) + HitboxRadius);
             }
 
             if (squareY + 1 >= _game.Map.GetLength(0) || _game.Map[squareY + 1, squareX].Solid)
             {
-                delta.Y = Math.Min(delta.Y, _game.SquareSize - (location.Y % _game.SquareSize) - HitboxRadius);
+                delta.Y = Math.Min(delta.Y, Constants.TileSize - (location.Y % Constants.TileSize) - HitboxRadius);
             }
             if (squareY - 1 < 0 || _game.Map[squareY - 1, squareX].Solid)
             {
-                delta.Y = Math.Max(delta.Y, -(location.Y % _game.SquareSize) + HitboxRadius);
+                delta.Y = Math.Max(delta.Y, -(location.Y % Constants.TileSize) + HitboxRadius);
             }
 
             // Check collisions with corners
@@ -154,8 +154,8 @@ namespace GameLab
                        )
                     {
                         Vector2 corner = new Vector2(
-                            (squareX + Math.Max(0, deltaX)) * _game.SquareSize,
-                            (squareY + Math.Max(0, deltaY)) * _game.SquareSize
+                            (squareX + Math.Max(0, deltaX)) * Constants.TileSize,
+                            (squareY + Math.Max(0, deltaY)) * Constants.TileSize
                         );
 
 

@@ -102,8 +102,8 @@ namespace GameLab
         private void ComputePath()
         {
             // Compute current location
-            int startX = (int) Location.X / _game.SquareSize;
-            int startY = (int) Location.Y / _game.SquareSize;
+            int startX = (int) Location.X / Constants.TileSize;
+            int startY = (int) Location.Y / Constants.TileSize;
 
             Tuple<int, int> start = new Tuple<int, int>(startX, startY);
 
@@ -226,8 +226,8 @@ namespace GameLab
         private Vector2 SquareCoordsToLocation(int x, int y)
         {
             return new Vector2(
-                x * _game.SquareSize + _game.SquareSize / 2,
-                y * _game.SquareSize + _game.SquareSize / 2
+                x * Constants.TileSize + Constants.TileSize / 2,
+                y * Constants.TileSize + Constants.TileSize / 2
             );
         }
     }

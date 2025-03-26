@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.Xna.Framework;
 
@@ -66,7 +67,10 @@ namespace GameLab
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
-            Vector2 position = new Vector2(SquareX, SquareY) * _game.SquareSize;
+            Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
+
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
 
             //Draw ship
             var texture = TeamIndex == 0 ? Art.ShipDark : Art.ShipLight;
@@ -81,7 +85,7 @@ namespace GameLab
             }
             else
             {
-                storagePosition = position + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
+                storagePosition = position + new Vector2(itemIconSize, itemIconSize);
             }
 
             foreach (KeyValuePair<Item, int> entry in _orderList)
@@ -90,19 +94,29 @@ namespace GameLab
                 int requiredCount = entry.Value;
                 int currentCount = storage.TryGetValue(item, out int count) ? count : 0;
 
+                // Draw item
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 2, 0) * i,
-                    false
+                    storagePosition + new Vector2(itemIconSize * i, 0),
+                    true
                 );
 
-                // Draw count
+                // Draw how many more of this item is needed
+                int remaining = requiredCount - currentCount;
+                string countString = remaining <= 0 ? "-" : remaining.ToString();
+                Vector2 stringSize = Art.Font.MeasureString(countString) * fontScale;
+                Vector2 stringPosition = new(
+                    storagePosition.X - stringSize.X/2,
+                    storagePosition.Y - itemIconSize - stringSize.Y/2
+                );
+
                 spriteBatch.DrawString(
                     Art.Font,
-                    currentCount.ToString() + "/" + requiredCount.ToString(),
-                    storagePosition + new Vector2(ItemDrawer.ITEM_ICON_HEIGHT * 2, 0) * i + Vector2.One * 5,
-                    Color.Black
+                    countString,
+                    stringPosition + new Vector2(i * itemIconSize, 0),
+                    Color.Black,
+                    fontScale
                 );
 
                 i++;

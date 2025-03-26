@@ -98,7 +98,7 @@ namespace GameLab
         public PowerUpManager PowerUpManager { get; } = new PowerUpManager();
 
         // Focussed building
-        private InteractiveBuilding _focussedBuilding = null;
+        private InteractiveBuilding _focusedBuilding = null;
 
         // Animation
         private AnimationState AnimationState { get; set; }
@@ -161,19 +161,7 @@ namespace GameLab
             base.UpdateLocation(gameTime, _playerInput.MovementDirection);
             this.UpdateBuildingInteraction(gameTime);
             this.UpdatePowerUpInteraction(gameTime);
-
-            if (!_playerInput.IsMoving() && AnimationState == AnimationState.Walk)
-            {
-                AnimationState = AnimationState.Idle;
-                AnimatedSprite.SetAnimation("idle");
-            }
-            else if (_playerInput.IsMoving() && AnimationState == AnimationState.Idle)
-            {
-                AnimationState = AnimationState.Walk;
-                AnimatedSprite.SetAnimation("walk");
-            }
-
-            AnimatedSprite.Update(gameTime);
+            UpdateAnimation(gameTime);
         }
 
         /**
@@ -185,8 +173,8 @@ namespace GameLab
             spriteBatch._spriteBatch.Draw(
                 AnimatedSprite,
                 new Vector2(
-                    Location.X - 32 / 2,
-                    Location.Y - 32
+                    Location.X - Constants.TileSize / 2,
+                    Location.Y - Constants.TileSize
                 ),
                 0,
                 Vector2.One
@@ -199,16 +187,20 @@ namespace GameLab
         // Draw Nametag
         private void DrawNametag(SpriteBatchWrapper spriteBatch)
         {
-            if (_playerInput.ShowInventoryPressed()) return;
+            //Nametag should only be visible if inventory is not open
+            bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is Ship);
+            if (_playerInput.ShowInventoryPressed() || closeToBuilding) return;
+
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            float fontScale = ConfigurationManager.GetConfig().UI.PlayerFontScale;
 
             string playerName = "P" + _playerNumber;
-            float scale = 1f;
-            Vector2 textSize = Art.Font.MeasureString(playerName) * scale;
+            Vector2 textSize = Art.Font.MeasureString(playerName) * fontScale;
             Vector2 backgroundSize = textSize*1.2f;
 
             Vector2 textLoc = new(
                 Location.X - textSize.X / 2,
-                Location.Y - Constants.TileSize*1.5f//32 - 20 * scale
+                Location.Y - Constants.TileSize - textSize.Y
             );
             spriteBatch.Draw(
                 Art.Pixel,
@@ -220,17 +212,7 @@ namespace GameLab
                 ),
                 new Color(0, 0, 0, 150)
             );
-            spriteBatch.DrawString(
-                Art.Font,
-                playerName,
-                textLoc,
-                Color.White,
-                0,
-                Vector2.Zero,
-                scale,
-                SpriteEffects.None,
-                0
-            );
+            spriteBatch.DrawString(Art.Font, playerName,textLoc, Color.White, fontScale);
         }
 
         /** 
@@ -238,21 +220,28 @@ namespace GameLab
          */
         private void DrawInventory(SpriteBatchWrapper spriteBatch)
         {
-            if (!_playerInput.ShowInventoryPressed()) return;
-
+            //Inventory should be drawn if button pressed or player is close to the right building
+            bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is Ship);
+            if (!_playerInput.ShowInventoryPressed() && !closeToBuilding) return;
             
-            Vector2 inventorySize = new Vector2(3*ItemDrawer.ITEM_ICON_HEIGHT, ItemDrawer.ITEM_ICON_HEIGHT);
-            Vector2 inventoryLocation = Location - new Vector2(inventorySize.X/2, inventorySize.Y*2);
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            float fontScale = ConfigurationManager.GetConfig().UI.PlayerFontScale;
+
+            Vector2 inventoryLocation = new(
+                Location.X - itemIconSize,
+                Location.Y - Constants.TileSize - itemIconSize/2
+            );
 
             for (int i = 0; i < Inventory.Length; i++)
             {
-                //Location for the currently drawn inventory slot
-                inventoryLocation.X += HitboxRadius/2;
-
+                Vector2 iteratedLocation = new(
+                    inventoryLocation.X + itemIconSize * i,
+                    inventoryLocation.Y
+                );
                 ItemDrawer.Draw(
                     spriteBatch,
                     Inventory[i],
-                    inventoryLocation + new Vector2((int)(ItemDrawer.ITEM_ICON_HEIGHT * i), 0),
+                    iteratedLocation,
                     i == _inventoryIndex
                 );
             }
@@ -372,8 +361,8 @@ namespace GameLab
         private void UpdateBuildingInteraction(GameTime gameTime)
         {
             // Find buildings
-            int squareX = (int)(Location.X / _game.SquareSize);
-            int squareY = (int)(Location.Y / _game.SquareSize);
+            int squareX = (int)(Location.X / Constants.TileSize);
+            int squareY = (int)(Location.Y / Constants.TileSize);
 
             float minDistance = float.MaxValue;
             InteractiveBuilding closestInteractiveBuilding = null;
@@ -403,8 +392,8 @@ namespace GameLab
                     float distance = Vector2.DistanceSquared(
                         Location,
                         new Vector2(
-                            x * _game.SquareSize + _game.SquareSize / 2,
-                            y * _game.SquareSize + _game.SquareSize / 2
+                            x * Constants.TileSize + Constants.TileSize / 2,
+                            y * Constants.TileSize + Constants.TileSize / 2
                         )
                     );
 
@@ -422,7 +411,7 @@ namespace GameLab
                 }
             }
 
-            _focussedBuilding = closestInteractiveBuilding;
+            _focusedBuilding = closestInteractiveBuilding;
 
             // Stop if there is no building to interact with
             if (closestInteractiveBuilding == null)
@@ -527,6 +516,23 @@ namespace GameLab
                     }
                 }
             }
+        }
+
+        // Update animation
+        private void UpdateAnimation(GameTime gameTime)
+        {
+            if (!_playerInput.IsMoving() && AnimationState == AnimationState.Walk)
+            {
+                AnimationState = AnimationState.Idle;
+                AnimatedSprite.SetAnimation("idle");
+            }
+            else if (_playerInput.IsMoving() && AnimationState == AnimationState.Idle)
+            {
+                AnimationState = AnimationState.Walk;
+                AnimatedSprite.SetAnimation("walk");
+            }
+
+            AnimatedSprite.Update(gameTime);
         }
 
         /**

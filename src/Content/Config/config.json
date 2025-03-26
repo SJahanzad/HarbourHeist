@@ -1,1 +1,43 @@
-{"maxPlayerVelocity":100,"playerAcceleration":500,"playerDeceleration":1000,"playerHitboxRadius":10,"dashMaxVelocityFactor":2,"dashDuration":0.2,"dashCooldown":1,"dashAccelerationFactor":4,"dashDecelerationFactor":4,"playerRange":1,"ShipHeight":1,"ShipWidth":1,"OrderList":{"Wood":4,"Iron":2,"Barrel":1},"npc":{"numNPCs":0,"maxVelocity":200,"acceleration":10000,"deceleration":100,"hitboxRadius":20},"powerUp":{"despawnTime":10,"maxPowerUpsOnMap":5,"spawnsPerSecond":0.1,"speed":{"factor":2,"duration":5},"inventoryUnion":{"uses":3}}}
+{
+  "maxPlayerVelocity": 100,
+  "playerAcceleration": 500,
+  "playerDeceleration": 1000,
+  "playerHitboxRadius": 10,
+  "dashMaxVelocityFactor": 2,
+  "dashDuration": 0.2,
+  "dashCooldown": 1,
+  "dashAccelerationFactor": 4,
+  "dashDecelerationFactor": 4,
+  "playerRange": 1,
+  "ShipHeight": 1,
+  "ShipWidth": 1,
+  "OrderList": {
+    "Wood": 4,
+    "Iron": 2,
+    "Barrel": 1
+  },
+  "npc": {
+    "numNPCs": 0,
+    "maxVelocity": 200,
+    "acceleration": 10000,
+    "deceleration": 100,
+    "hitboxRadius": 20
+  },
+  "powerUp": {
+    "despawnTime": 10,
+    "maxPowerUpsOnMap": 5,
+    "spawnsPerSecond": 0.1,
+    "speed": {
+      "factor": 2,
+      "duration": 5
+    },
+    "inventoryUnion": {
+      "uses": 3
+    }
+  },
+  "ui": {
+    "itemIconSize": 32,
+    "itemFontScale": 2.0,
+    "playerFontScale": 1.0
+  }
+}

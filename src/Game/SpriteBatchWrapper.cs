@@ -30,25 +30,19 @@ namespace GameLab
                 color);
         }
 
-        // TODO: Remove
-        /*public void Draw(Texture2D texture, Rectangle destinationRectangle, Rectangle sourceRectangle, Color color)
-        {
-            _spriteBatch.Draw(texture, destinationRectangle, sourceRectangle, color);
-        }
-        */
         public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color)
         {
             _spriteBatch.Draw(texture, destinationRectangle, color);
         }
 
-        public void DrawString(SpriteFont font, string text, Vector2 position, Color color)
+        /*public void DrawString(SpriteFont font, string text, Vector2 position, Color color)
         {
             _spriteBatch.DrawString(font, text, position, color);
-        }
+        }*/
 
-        public void DrawString(SpriteFont font, string text, Vector2 position, Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float layerDepth)
+        public void DrawString(SpriteFont font, string text, Vector2 position, Color color, float scale = 1f)
         {
-            _spriteBatch.DrawString(font, text, position, color, rotation, origin, scale, effects, layerDepth);
+            _spriteBatch.DrawString(font, text, position, color, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
         }
 
         public Vector2 ToIsometric(Vector2 position)
