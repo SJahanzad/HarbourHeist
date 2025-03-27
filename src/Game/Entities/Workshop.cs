@@ -114,43 +114,50 @@ namespace GameLab
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }
 
+            // Adjust drawn sizes according to config
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
             float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
             
-            Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
+            Vector2 screenPosition = new Vector2(SquareX, SquareY) * Constants.TileSize;
 
-            int numberOfItems = storage.Keys.Count;
             // Draw items
-            Vector2 storagePosition = new(
-                position.X + Constants.TileSize/2 - (numberOfItems-1)*itemIconSize/2,
-                position.Y - itemIconSize/2
+            int numberOfItems = storage.Keys.Count + 2;
+            Vector2 centeredTopOfWorkshop = new(
+                screenPosition.X + Constants.TileSize/2 ,
+                screenPosition.Y - itemIconSize/2
             );
 
+            // This vector keeps track of the item display + crafting progress + output bar
+            Vector2 centeredTopOfWorkshopShifted = new(
+                    centeredTopOfWorkshop.X - (numberOfItems-1)*itemIconSize/2,
+                    centeredTopOfWorkshop.Y
+                );
+            
             int i = 0;
             foreach (KeyValuePair<Item, int> entry in storage)
             {
                 Item item = entry.Key;
                 int count = entry.Value;
-
+                centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
                 // Draw Item
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(itemIconSize, 0) * i,
+                    centeredTopOfWorkshopShifted,
                     true
                 );
 
-                // Draw count - note that "storagePosition" is at the center of the item drawn
+                // Draw count
                 string countString = count.ToString();
                 Vector2 stringSize = Art.Font.MeasureString(countString) * fontScale;
-                Vector2 stringPosition = new(
-                    storagePosition.X - stringSize.X/2,
-                    storagePosition.Y - itemIconSize - stringSize.Y/2
+                Vector2 centeredTopOfItems = new(
+                    centeredTopOfWorkshopShifted.X,
+                    centeredTopOfWorkshopShifted.Y - itemIconSize
                 );
                 spriteBatch.DrawString(
                     Art.Font,
                     count.ToString(),
-                    stringPosition + new Vector2(i * itemIconSize, 0),
+                    centeredTopOfItems - new Vector2(stringSize.X/2, stringSize.Y/2),
                     Color.Black,
                     fontScale
                 );
@@ -161,7 +168,8 @@ namespace GameLab
             // Show Crafting Progress
             bool progressBarChart = false;
             bool printPercentage = false;
-            Vector2 progressBarPosition = position - new Vector2(0, 3*itemIconSize);
+            //TODO: Rename
+            Vector2 progressBarPosition = centeredTopOfWorkshopShifted + new Vector2(itemIconSize/2, -itemIconSize/2);
             if (orders.Count > 0)
             {
                 Order order = orders.Peek();
@@ -222,7 +230,7 @@ namespace GameLab
             }
 
             // Draw ready item
-            Vector2 readyItemPosition = progressBarPosition + Vector2.UnitY * itemIconSize;
+            Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize/2);
             if (readyItems.Count > 0)
             {
                 ItemDrawer.Draw(
