@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Newtonsoft.Json;
 
@@ -107,15 +108,8 @@ namespace GameLab
          * Updates the building configuration manager.
          * This should be called in the game's update loop.
          */
-        public static void Update()
+        public static void Update(GameTime gameTime)
         {
-            _keyboardInputWrapper.Update();
-
-            // Reload the configuration file if F5 is pressed
-            if (_keyboardInputWrapper.IsButtonPressed(Keys.F5))
-            {
-                LoadConfig();
-            }
         }
 
         /**

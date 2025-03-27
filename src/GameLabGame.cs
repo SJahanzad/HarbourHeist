@@ -202,7 +202,7 @@ namespace GameLab
                     SoundManager.PlayMusic("inGame_theme");
                     _inGamePlaying = true;
                 }
-                WorkshopConfigManager.Update();
+                WorkshopConfigManager.Update(gameTime);
 
                 CurrentMapManager.Update(gameTime);
 

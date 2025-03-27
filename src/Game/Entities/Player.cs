@@ -20,11 +20,11 @@ namespace GameLab
             get
             {
                 var config = ConfigurationManager.GetConfig();
-                var maxVelocity = config.MaxPlayerVelocity;
+                var maxVelocity = config.Player.MaxPlayerVelocity;
 
                 if (_dashing)
                 {
-                    maxVelocity *= config.DashMaxVelocityFactor;
+                    maxVelocity *= config.Player.DashMaxVelocityFactor;
                 }
                 if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
@@ -40,11 +40,11 @@ namespace GameLab
             get
             {
                 var config = ConfigurationManager.GetConfig();
-                var acceleration = config.PlayerAcceleration;
+                var acceleration = config.Player.PlayerAcceleration;
 
                 if (_dashing)
                 {
-                    acceleration *= config.DashAccelerationFactor;
+                    acceleration *= config.Player.DashAccelerationFactor;
                 }
                 if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
@@ -59,11 +59,11 @@ namespace GameLab
             get
             {
                 var config = ConfigurationManager.GetConfig();
-                var deceleration = config.PlayerDeceleration;
+                var deceleration = config.Player.PlayerDeceleration;
                 
                 if (_dashing)
                 {
-                    deceleration *= config.DashDecelerationFactor;
+                    deceleration *= config.Player.DashDecelerationFactor;
                 }
                 if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
@@ -77,7 +77,7 @@ namespace GameLab
         {
             get
             {
-                return ConfigurationManager.GetConfig().PlayerHitboxRadius;
+                return ConfigurationManager.GetConfig().Player.PlayerHitboxRadius;
             }
         }
 
@@ -189,7 +189,7 @@ namespace GameLab
         {
             //Nametag should only be visible if inventory is not open
             bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is Ship);
-            if (_playerInput.ShowInventoryPressed() || closeToBuilding) return;
+            if (_playerInput.ShowInventory() || closeToBuilding) return;
 
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
             float fontScale = ConfigurationManager.GetConfig().UI.PlayerFontScale;
@@ -222,8 +222,8 @@ namespace GameLab
         {
             //Inventory should be drawn if button pressed or player is close to the right building
             bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is Ship);
-            if (!_playerInput.ShowInventoryPressed() && !closeToBuilding) return;
-            
+            if (!_playerInput.ShowInventory() && !closeToBuilding) return;
+
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
             float fontScale = ConfigurationManager.GetConfig().UI.PlayerFontScale;
 
@@ -259,14 +259,14 @@ namespace GameLab
             // Start dashing
             if (
                 _playerInput.DashPressed() &&
-                totalSeconds - _dashStartTime > config.DashCooldown
+                totalSeconds - _dashStartTime > config.Player.DashCooldown
             )
             {
                 _dashing = true;
                 _dashStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
             }
             // Stop dashing
-            if (totalSeconds - _dashStartTime > config.DashDuration)
+            if (totalSeconds - _dashStartTime > config.Player.DashDuration)
             {
                 _dashing = false;
             }
@@ -367,7 +367,7 @@ namespace GameLab
             float minDistance = float.MaxValue;
             InteractiveBuilding closestInteractiveBuilding = null;
 
-            int playerRange = ConfigurationManager.GetConfig().PlayerRange;
+            int playerRange = ConfigurationManager.GetConfig().Player.PlayerRange;
 
             for (int deltaY = -playerRange; deltaY <= playerRange; deltaY++)
             {

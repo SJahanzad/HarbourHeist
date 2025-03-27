@@ -25,8 +25,8 @@ namespace GameLab
                 game, 
                 squareX, 
                 squareY, 
-                ConfigurationManager.GetConfig().ShipWidth,
-                ConfigurationManager.GetConfig().ShipHeight
+                1,
+                1
             )
         {
 

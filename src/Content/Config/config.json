@@ -1,16 +1,16 @@
 {
-  "maxPlayerVelocity": 100,
-  "playerAcceleration": 500,
-  "playerDeceleration": 1000,
-  "playerHitboxRadius": 10,
-  "dashMaxVelocityFactor": 2,
-  "dashDuration": 0.2,
-  "dashCooldown": 1,
-  "dashAccelerationFactor": 4,
-  "dashDecelerationFactor": 4,
-  "playerRange": 1,
-  "ShipHeight": 1,
-  "ShipWidth": 1,
+  "player": {
+    "maxPlayerVelocity": 100,
+    "playerAcceleration": 500,
+    "playerDeceleration": 1000,
+    "playerHitboxRadius": 10,
+    "dashMaxVelocityFactor": 2,
+    "dashDuration": 0.2,
+    "dashCooldown": 1,
+    "dashAccelerationFactor": 4,
+    "dashDecelerationFactor": 4,
+    "playerRange": 1
+  },
   "OrderList": {
     "Wood": 4,
     "Iron": 2,
@@ -38,10 +38,11 @@
   "ui": {
     "itemIconSize": 25,
     "itemFontScale": 2.0,
-    "playerFontScale": 1.0
+    "playerFontScale": 1.0,
+    "inventoryOpenDuration": 1.0
   },
   "audio": {
-    "musicVolume": 0.05,
+    "musicVolume": 0.2,
     "soundEffectVolume": 0.1
   }
 }

@@ -20,10 +20,9 @@ namespace GameLab
 
         public bool DashPressed();
 
-        public bool ShowInventoryPressed();
-
+        // Inventory
+        public bool ShowInventory();
         public bool InventoryLeftPressed();
-
         public bool InventoryRightPressed();
 
         public bool ToggleJoinShipPressed();

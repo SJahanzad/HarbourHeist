@@ -6,12 +6,14 @@ namespace GameLab
 
     public class GamePadWrapper : IPlayerInputWrapper
     {
+        // Key mapping
         private const Buttons PICK_UP_KEY = Buttons.Y;
         private const Buttons DROP_OFF_KEY = Buttons.A;
         private const Buttons DASH_KEY = Buttons.B;
         private const Buttons INVENTORY_LEFT_KEY = Buttons.LeftShoulder;
         private const Buttons INVENTORY_RIGHT_KEY = Buttons.RightShoulder;
         
+        // State variables
         private GamePadState _currentState;
         private GamePadState _oldState;
         private PlayerIndex _playerIndex;
@@ -42,6 +44,21 @@ namespace GameLab
                     _rumbleDuration = 0;
                 }
             }
+
+            if(InventoryLeftPressed() || InventoryRightPressed())
+            {
+                _showInventory = true;
+                _inventoryStart = (float) gameTime.TotalGameTime.TotalSeconds;
+            }
+            // Hide inventory
+            if(_showInventory == true)
+            {
+                if(gameTime.TotalGameTime.TotalSeconds - _inventoryStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
+                {
+                    _inventoryStart = 0;
+                    _showInventory = false;
+                }
+            }
         }
 
         public bool Connected
@@ -59,6 +76,7 @@ namespace GameLab
             return _currentState.IsButtonDown(button) && _oldState.IsButtonUp(button);
         }
 
+        //Movement
         public Vector2 MovementDirection
         {
             get { 
@@ -68,62 +86,57 @@ namespace GameLab
                 );
             }
         }
-
         public bool IsMoving()
         {
             return MovementDirection.Length() > 0.1f;
         }
-
+        public bool DashPressed()
+        {
+            return IsButtonPressed(DASH_KEY);
+        }
+        // Unused for now
         public Vector2 LookDirection
         {
             get { return _currentState.ThumbSticks.Right; }
         }
 
+        // Item dropoff and pickup
         public bool DropOffPressed()
         {
             return IsButtonPressed(DROP_OFF_KEY);
         }
-
         public bool DropOffDown()
         {
             return IsButtonDown(DROP_OFF_KEY);
         }
-
         public bool PickUpPressed()
         {
             return IsButtonPressed(PICK_UP_KEY);
         }
-
         public bool PickUpDown()
         {
             return IsButtonDown(PICK_UP_KEY);
         }
 
-        public bool DashPressed()
+        // Inventory
+        private float _inventoryStart = 0;
+        private bool _showInventory = false;
+        public bool ShowInventory()
         {
-            return IsButtonPressed(DASH_KEY);
+            return _showInventory;
         }
-
-        public bool ShowInventoryPressed()
-        {
-            return IsButtonPressed(INVENTORY_LEFT_KEY) || IsButtonPressed(INVENTORY_RIGHT_KEY);
-        }
-
         public bool InventoryLeftPressed()
         {
             return IsButtonPressed(INVENTORY_LEFT_KEY);
         }
-
         public bool InventoryRightPressed()
         {
             return IsButtonPressed(INVENTORY_RIGHT_KEY);
         }
-
         public bool ToggleJoinShipPressed()
         {
             return IsButtonPressed(Buttons.A);
         }
-
         public bool UsePowerUpPressed()
         {
             return IsButtonPressed(Buttons.LeftTrigger);

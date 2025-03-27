@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -80,16 +81,25 @@ namespace GameLab
 
         public void Update(GameTime gameTime)
         {
-            this.Update();
-        }
-
-        public void Update()
-        {
             KeyboardState newState = Keyboard.GetState();
 
             _oldState = _currentState;
             _currentState = newState;
 
+            // Manage Inventory
+            if(InventoryLeftPressed() || InventoryRightPressed())
+            {
+                _showInventory = true;
+                _inventoryStart = (float) gameTime.TotalGameTime.TotalSeconds;
+            }
+            // Hide inventory
+            if(_showInventory == true)
+            {
+                if((float) gameTime.TotalGameTime.TotalSeconds - _inventoryStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
+                {
+                    _showInventory = false;
+                }
+            }
         }
 
         public bool DashPressed()
@@ -97,16 +107,15 @@ namespace GameLab
             return IsButtonPressed(Keys.Space);
         }
 
-        public bool ShowInventoryPressed()
-        {
-            return IsButtonDown(Keys.Tab);
+        private float _inventoryStart = 0;
+        private bool _showInventory;
+        public bool ShowInventory(){
+            return _showInventory;
         }
-
         public bool InventoryLeftPressed()
         {
             return IsButtonPressed(Keys.Left);
         }
-
         public bool InventoryRightPressed()
         {
             return IsButtonPressed(Keys.Right);

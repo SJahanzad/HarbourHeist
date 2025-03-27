@@ -11,48 +11,45 @@ namespace GameLab
         // in the JSON file
         public class Config {
 
-            // UI config
+            // Configs are organized into classes for each thematic grouping.
+            // such as "UIConfig, PlayerConfig". First we define their contents
+            // and later in the "Config" class we define member variables for each
+            // subconfig (see end of this class)
             public class UIConfig
             {
                 public int ItemIconSize { get; set; }
                 public float ItemFontScale { get; set;}
                 public float PlayerFontScale { get; set;}
+                public float InventoryOpenDuration { get; set; }
             }
 
-            // Audio Config
             public class AudioConfig
             {
                 public float MusicVolume { get; set; }
                 public float SoundEffectVolume { get; set; }
             }
 
-            public UIConfig UI { get; set; }
-            public AudioConfig Audio { get; set;}
+            public class PlayerConfig
+            {
+                public float MaxPlayerVelocity { get; set; }
+                public float PlayerAcceleration { get; set; }
+                public float PlayerDeceleration { get; set; }
+                public float PlayerHitboxRadius { get; set; }
 
-            // Player movement configurations
-            public float MaxPlayerVelocity { get; set; }
-            public float PlayerAcceleration { get; set; }
-            public float PlayerDeceleration { get; set; }
-            public float PlayerHitboxRadius { get; set; }
+                // Player dash configurations
+                public float DashMaxVelocityFactor { get; set; }
+                public float DashDuration { get; set; }
+                public float DashCooldown { get; set; }
+                public float DashAccelerationFactor { get; set; }
+                public float DashDecelerationFactor { get; set; }
 
-            // Player dash configurations
-            public float DashMaxVelocityFactor { get; set; }
-            public float DashDuration { get; set; }
-            public float DashCooldown { get; set; }
-            public float DashAccelerationFactor { get; set; }
-            public float DashDecelerationFactor { get; set; }
+                // Player-building interaction 
+                public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
+            }
 
-            // Player-building interaction 
-            public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
-
-            //Ship config
-            public int ShipWidth { get; set; }
-            public int ShipHeight { get; set; }
-
-            // Round configuration
+            // Order list configuration
             public Dictionary<String, int> OrderList; //convert upon load, otherwise the json load gets messy
 
-            // NPC configuration
             public class NPCConfig {
                 public int NumNPCs { get; set; }
                 public float MaxVelocity { get; set; }
@@ -60,9 +57,7 @@ namespace GameLab
                 public float Deceleration { get; set; }
                 public int HitboxRadius { get; set; }
             }
-            public NPCConfig NPC { get; set; }
 
-            // Power-up configuration
             public class PowerUpConfig {
                 public float DespawnTime { get; set; }
                 public float MaxPowerUpsOnMap { get; set; }
@@ -86,6 +81,10 @@ namespace GameLab
                 public InventoryUnionConfig InventoryUnion { get; set; }
             }
 
+            public UIConfig UI { get; set; }
+            public AudioConfig Audio { get; set; }
+            public PlayerConfig Player { get; set; }
+            public NPCConfig NPC { get; set; }
             public PowerUpConfig PowerUp { get; set; }
 
         }
