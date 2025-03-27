@@ -39,5 +39,9 @@
     "itemIconSize": 25,
     "itemFontScale": 2.0,
     "playerFontScale": 1.0
+  },
+  "audio": {
+    "musicVolume": 0.1,
+    "soundEffectVolume": 0.1
   }
 }

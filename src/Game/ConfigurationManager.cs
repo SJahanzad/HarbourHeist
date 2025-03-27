@@ -19,7 +19,15 @@ namespace GameLab
                 public float PlayerFontScale { get; set;}
             }
 
+            // Audio Config
+            public class AudioConfig
+            {
+                public float MusicVolume { get; set; }
+                public float SoundEffectVolume { get; set; }
+            }
+
             public UIConfig UI { get; set; }
+            public AudioConfig Audio { get; set;}
 
             // Player movement configurations
             public float MaxPlayerVelocity { get; set; }
