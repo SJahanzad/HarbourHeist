@@ -143,7 +143,7 @@ namespace GameLab
                 }
             }
 
-            this.ComputeMap();
+            ComputeMap();
         }
 
         /**
@@ -233,29 +233,21 @@ namespace GameLab
                     case "lumberjack":
                         Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Wood);
                         break;
-                    case "ship0":
-                        if(_game.GameState == GameState.Lobby)
-                        {
-                            Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
-                        }
-                        else
-                        {
-                            Ship ship0 = new Ship(_game, x, y, 0);
-                            Map[y, x] = ship0;
-                            _game.Ship0 = ship0;
-                        }
+                    case "lobby_dark":
+                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
                         break;
-                    case "ship1":
-                    if (_game.GameState == GameState.Lobby)
-                    {
+                    case "ship_dark":
+                        Ship shipDark = new Ship(_game, x, y, 0);
+                        Map[y, x] = shipDark;
+                        _game.Ship0 = shipDark;
+                        break;
+                    case "lobby_light":
                         Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
-                    }
-                    else
-                    {
-                        Ship ship1 = new Ship(_game, x, y, 1);
-                        Map[y, x] = ship1;
-                        _game.Ship1 = ship1;
-                    }
+                        break;
+                    case "ship_light":
+                        Ship shipLight = new Ship(_game, x, y, 1);
+                        Map[y, x] = shipLight;
+                        _game.Ship1 = shipLight;
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);

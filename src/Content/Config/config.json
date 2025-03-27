@@ -41,7 +41,7 @@
     "playerFontScale": 1.0
   },
   "audio": {
-    "musicVolume": 0.1,
+    "musicVolume": 0.05,
     "soundEffectVolume": 0.1
   }
 }

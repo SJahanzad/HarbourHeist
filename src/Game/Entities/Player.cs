@@ -441,6 +441,7 @@ namespace GameLab
                         Team.RemovePlayer(this);
                         lobbyShip.Team.AddPlayer(this);
                         Team = lobbyShip.Team;
+                        AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.darkPirate : Art.lightPirate, "idle");
                     }
                     else
                     {

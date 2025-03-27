@@ -45,8 +45,10 @@ namespace GameLab
         public static Texture2D[] PieTextures; // Progress Pie Chart
 
         //Ship texture
-        public static Texture2D ShipDark { get; private set; } // Ship for team 0
-        public static Texture2D ShipLight { get; private set; } // Ship for team 1
+        public static Texture2D ShipDark { get; private set; }
+        public static Texture2D ShipLight { get; private set; }
+        public static Texture2D LobbyShipDark { get; private set; }
+        public static Texture2D LobbyShipLight { get; private set; }
 
         // Power-up textures
         public static Texture2D PowerUpToCollect { get; private set; }
@@ -142,6 +144,8 @@ namespace GameLab
             // Ships
             ShipDark = content.Load<Texture2D>("Art/Ship/ShipDark");
             ShipLight = content.Load<Texture2D>("Art/Ship/ShipLight");
+            LobbyShipDark = content.Load<Texture2D>("Art/Ship/LobbyShipDark");
+            LobbyShipLight = content.Load<Texture2D>("Art/Ship/LobbyShipLight");
 
             // Power-up textures
             PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/powerup");

@@ -107,7 +107,6 @@ namespace GameLab
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
 
-    
             // Set screen size
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
             _graphics.PreferredBackBufferHeight = GraphicsDevice.DisplayMode.Height;
@@ -118,9 +117,7 @@ namespace GameLab
             _graphics.ApplyChanges();
 
 
-            // Create map managers
-            MainMapManager = new MapManager(this, "map");
-            LobbyMapManager = new MapManager(this, "lobby");
+            
 
             lobbyDone = false;
             GameState = GameState.MainMenu;
@@ -131,15 +128,11 @@ namespace GameLab
         protected override void LoadContent()
         {
             Console.WriteLine("Game.LoadContent");
-
-            // Load maps
-            MainMapManager.LoadContent(Content, GraphicsDevice, Window);
-            LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
-
+            
             // Load all art
             Art.LoadContent(this, Content);
 
-            // Create teams
+            // Create teams (needs to be above map loading, since Map depends on Teams)
             Team0 = new Team(0);
             Team1 = new Team(1);
             Players = new Player[4];
@@ -148,30 +141,34 @@ namespace GameLab
             Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
             Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
 
+            // Create and load maps
+            MainMapManager = new MapManager(this, "map");
+            LobbyMapManager = new MapManager(this, "lobby");
+            MainMapManager.LoadContent(Content, GraphicsDevice, Window);
+            LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
+
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
 
-            // Find a random location for the NPC that is not solid
-            // Random random = new Random();
-            // for (int i = 0; i < NPCs.Length; i++)
-            // {
-            //     int x = random.Next(numSquaresX);
-            //     int y = random.Next(numSquaresY);
-            //
-            //     while (MainMap[y, x].Solid)
-            //     {
-            //         x = random.Next(numSquaresX);
-            //         y = random.Next(numSquaresY);
-            //     }
-            //
-            //     NPCs[i] = new NPC(
-            //         this,
-            //         new Vector2(
-            //             x * SquareSize + SquareSize / 2,
-            //             y * SquareSize + SquareSize / 2
-            //         )
-            //     );
-            // }
+            /* Find a random location for the NPC that is not solid
+            Random random = new Random();
+            for (int i = 0; i < NPCs.Length; i++)
+            {
+                int x = random.Next(numSquaresX);
+                int y = random.Next(numSquaresY);
+                            while (MainMap[y, x].Solid)
+                {
+                    x = random.Next(numSquaresX);
+                    y = random.Next(numSquaresY);
+                }
+                            NPCs[i] = new NPC(
+                    this,
+                    new Vector2(
+                        x * SquareSize + SquareSize / 2,
+                        y * SquareSize + SquareSize / 2
+                     )
+                 );
+            }*/
 
             SoundManager.LoadContent(Content);
 
