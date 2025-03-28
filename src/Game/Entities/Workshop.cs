@@ -154,7 +154,7 @@ namespace GameLab
                         // Calculate position for this icon
                         centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
                         // Draw the ingredient icon (using your existing ItemDrawer)
-                        ItemDrawer.Draw(spriteBatch, ingredient, centeredTopOfWorkshopShifted, true);
+                        ItemDrawer.Draw(spriteBatch, ingredient, centeredTopOfWorkshopShifted);
                     }
                 }
             }
@@ -289,8 +289,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     _config.Output,
-                    readyItemPosition,
-                    true
+                    readyItemPosition
                 );
 
                 // Instead of drawing team number text, draw a border around the output item.
