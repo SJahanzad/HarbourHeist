@@ -15,20 +15,26 @@ namespace GameLab
             Despawned
         }
 
-        public DroppedItem(Vector2 position, Item item, GameTime gameTime)
+        public DroppedItem(Vector2 position, Item item, Player droppedBy, GameTime gameTime)
         {
             Position = position;
             Item = item;
 
             var config = ConfigurationManager.GetConfig();
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
-            DespawnTime = currentTime + config.DroppedItem.DespawnTime;
+            _despawnTime = currentTime + config.DroppedItem.DespawnTime;
+            _droppedBy = droppedBy;
+            _canBeCollectedByPlayerWhoDropped = false;
         }
 
         public Vector2 Position { get; }
         public Item Item { get; }
         public State CurrentState { get; private set; } = State.Present;
-        public float DespawnTime { get; private set; }
+
+        private float _despawnTime;
+
+        private Player _droppedBy;
+        private bool _canBeCollectedByPlayerWhoDropped;
 
         public void Draw(SpriteBatchWrapper spriteBatch)
         {
@@ -57,15 +63,34 @@ namespace GameLab
 
             // Despawn the item after a certain time
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
-            if (currentTime > DespawnTime)
+            if (currentTime > _despawnTime)
             {
                 CurrentState = State.Despawned;
             }
         }
 
-        public void Collect()
+        public void MarkOutOfRange(Player player)
         {
+            if (player == _droppedBy)
+            {
+                _canBeCollectedByPlayerWhoDropped = true;
+            }
+        }
+
+        public bool Collect(Player player)
+        {
+            if (CurrentState == State.PickedUp || CurrentState == State.Despawned)
+            {
+                return false;
+            }
+
+            if (player == _droppedBy && !_canBeCollectedByPlayerWhoDropped)
+            {
+                return false;
+            }
+
             CurrentState = State.PickedUp;
+            return true;
         }
     }
 }

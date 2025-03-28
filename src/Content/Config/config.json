@@ -46,7 +46,8 @@
     "soundEffectVolume": 0.1
   },
   "droppedItem": {
-    "despawnTime": 5,
-    "textureScale": 0.5
+    "despawnTime": 20,
+    "textureScale": 0.5,
+    "hitboxRadius": 10
   }
 }

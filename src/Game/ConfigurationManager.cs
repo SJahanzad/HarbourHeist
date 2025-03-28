@@ -84,6 +84,7 @@ namespace GameLab
             public class DroppedItemConfig {
                 public float DespawnTime { get; set; }
                 public float TextureScale { get; set; }
+                public float HitboxRadius { get; set; }
             }
 
             public UIConfig UI { get; set; }

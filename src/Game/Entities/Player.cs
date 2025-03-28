@@ -159,6 +159,7 @@ namespace GameLab
             base.UpdateLocation(gameTime, _playerInput.MovementDirection);
             this.UpdateBuildingInteraction(gameTime);
             this.UpdatePowerUpInteraction(gameTime);
+            this.UpdateDroppedItemsInteraction(gameTime);
             UpdateAnimation(gameTime);
         }
 
@@ -417,11 +418,9 @@ namespace GameLab
                 // Check if player drops off item
                 if (_playerInput.DropOffPressed() && Inventory[_inventoryIndex] != Item.None)
                 {
-                    System.Console.WriteLine("Dropping item");
-                    _game.DroppedItems.Add(new DroppedItem(Location, Inventory[_inventoryIndex], gameTime));
+                    _game.DroppedItems.Add(new DroppedItem(Location, Inventory[_inventoryIndex], this, gameTime));
                     Inventory[_inventoryIndex] = Item.None;
                 }
-
 
                 return;
             }
@@ -526,6 +525,36 @@ namespace GameLab
             }
         }
 
+        /**
+         * Handle player's interaction with dropped items.
+         */
+        private void UpdateDroppedItemsInteraction(GameTime gameTime)
+        {
+            // Check if player is close enough to a dropped item to pick it up
+            var droppedItems = _game.DroppedItems;
+
+            var droppedItemHitboxRadius = ConfigurationManager.GetConfig().DroppedItem.HitboxRadius;
+            var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);
+
+            foreach (DroppedItem item in droppedItems)
+            {
+                if (item.CurrentState == DroppedItem.State.Present)
+                {
+                    if (Vector2.DistanceSquared(Location, item.Position) < collectionRadiusSq)
+                    {
+                        if (item.Collect(this))
+                        {
+                            GiveItem(gameTime, item.Item);
+                        }
+                    } 
+                    else
+                    {
+                        item.MarkOutOfRange(this);
+                    }
+                }
+            }
+        }
+
         // Update animation
         private void UpdateAnimation(GameTime gameTime)
         {
@@ -559,9 +588,6 @@ namespace GameLab
                     return;
                 }
             }
-
-            // TODO: Handle case where inventory is full (for now vibrate)
-            _playerInput.Rumble(gameTime, 0.2f);
         }
 
         /**
