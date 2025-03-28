@@ -6,8 +6,9 @@
             "iron"
         ],
         "output": "barrel",
-        "storageLimit": 10,
+        "storageLimit": 1,
         "craftingDuration": 10,
         "width": 1,
         "height": 1
-    } ]
+    }]
+

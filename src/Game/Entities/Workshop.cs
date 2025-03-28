@@ -97,9 +97,12 @@ namespace GameLab
                 if (order.Complete(gameTime))
                 {
                     System.Console.WriteLine("Crafting complete");
+                    // Replace any previously finished barrel with the new one
+                    readyItems.Clear(); 
                     readyItems.Enqueue(order.team);
                     orders.Dequeue();
                 }
+
             }
         }
 
@@ -133,37 +136,53 @@ namespace GameLab
                     centeredTopOfWorkshop.Y
                 );
             
-            int i = 0;
-            foreach (KeyValuePair<Item, int> entry in storage)
+            if (orders.Count == 0) 
             {
-                Item item = entry.Key;
-                int count = entry.Value;
-                centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
-                // Draw Item
-                ItemDrawer.Draw(
-                    spriteBatch,
-                    item,
-                    centeredTopOfWorkshopShifted,
-                    true
-                );
+                for (int i = 0; i < _config.Ingredients.Length; i++)
+                {
+                    Item ingredient = _config.Ingredients[i];
 
-                // Draw count
-                string countString = count.ToString();
-                Vector2 stringSize = Art.Font.MeasureString(countString) * fontScale;
-                Vector2 centeredTopOfItems = new(
-                    centeredTopOfWorkshopShifted.X,
-                    centeredTopOfWorkshopShifted.Y - itemIconSize
-                );
-                spriteBatch.DrawString(
-                    Art.Font,
-                    count.ToString(),
-                    centeredTopOfItems - new Vector2(stringSize.X/2, stringSize.Y/2),
-                    Color.Black,
-                    fontScale
-                );
-
-                i++;
+                    // Check the storage value; if 0, draw the icon
+                    if (storage.ContainsKey(ingredient) && storage[ingredient] == 0)
+                    {
+                        // Calculate position for this icon
+                        centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
+                        // Draw the ingredient icon (using your existing ItemDrawer)
+                        ItemDrawer.Draw(spriteBatch, ingredient, centeredTopOfWorkshopShifted, true);
+                    }
+                }
             }
+            // int i = 0;
+            // foreach (KeyValuePair<Item, int> entry in storage)
+            // {
+            //     Item item = entry.Key;
+            //     int count = entry.Value;
+            //     centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
+            //     // Draw Item
+            //     ItemDrawer.Draw(
+            //         spriteBatch,
+            //         item,
+            //         centeredTopOfWorkshopShifted,
+            //         true
+            //     );
+
+            //     // Draw count
+            //     string countString = count.ToString();
+            //     Vector2 stringSize = Art.Font.MeasureString(countString) * fontScale;
+            //     Vector2 centeredTopOfItems = new(
+            //         centeredTopOfWorkshopShifted.X,
+            //         centeredTopOfWorkshopShifted.Y - itemIconSize
+            //     );
+            //     spriteBatch.DrawString(
+            //         Art.Font,
+            //         count.ToString(),
+            //         centeredTopOfItems - new Vector2(stringSize.X/2, stringSize.Y/2),
+            //         Color.Black,
+            //         fontScale
+            //     );
+
+            //     i++;
+            // }
 
             // Show Crafting Progress
             bool progressBarChart = false;
@@ -212,11 +231,20 @@ namespace GameLab
                     //progressBarPosition.Y = progressBarPosition.Y - 7;
                     // progressBarPosition.X = progressBarPosition.X + 2;
                     int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
+
+                    // Determine the color for the progress pie based on the team of the order
+                    Color progressColor = Color.White; 
+                    if (orders.Count > 0)
+                    {
+                        progressColor = orders.Peek().team.TeamNumber == 1 ? Color.White  : Color.Black;
+                    }
+
                     spriteBatch.Draw(
                         Art.PieTextures[index],
                         progressBarPosition,
-                        Color.White
-                    );  
+                        progressColor
+                    );
+
                 }
 
                 if(printPercentage) {
@@ -230,7 +258,26 @@ namespace GameLab
             }
 
             // Draw ready item
-            Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize/2);
+            // Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize/2);
+            // if (readyItems.Count > 0)
+            // {
+            //     ItemDrawer.Draw(
+            //         spriteBatch,
+            //         _config.Output,
+            //         readyItemPosition,
+            //         true
+            //     );
+
+            //     // Draw team number
+            //     spriteBatch.DrawString(
+            //         Art.Font,
+            //         readyItems.Peek().TeamNumber.ToString(),
+            //         readyItemPosition + Vector2.One * 5,
+            //         Color.Black
+            //     );
+            // }
+            // Draw ready item
+            Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize / 2);
             if (readyItems.Count > 0)
             {
                 ItemDrawer.Draw(
@@ -240,14 +287,39 @@ namespace GameLab
                     true
                 );
 
-                // Draw team number
-                spriteBatch.DrawString(
-                    Art.Font,
-                    readyItems.Peek().TeamNumber.ToString(),
-                    readyItemPosition + Vector2.One * 5,
-                    Color.Black
+                // Instead of drawing team number text, draw a border around the output item.
+                // Decide on a border color based on team. For example, if TeamNumber 1 = white, otherwise black.
+                Color borderColor = (readyItems.Peek().TeamNumber == 1) ? Color.White : Color.Black;
+
+                // Calculate the top-left corner of the image
+                Vector2 topLeft = readyItemPosition - new Vector2(itemIconSize / 2f, itemIconSize / 2f);
+
+                // Use a smaller border thickness
+                int borderThickness = 2;
+
+                // Create a rectangle that exactly matches the image, then shrink it a bit so the border draws inside
+                Rectangle borderRect = new Rectangle(
+                    (int)topLeft.X,
+                    (int)topLeft.Y,
+                    itemIconSize,
+                    itemIconSize
                 );
+                // Shrink the rectangle by 2 pixels total (1 on each side)
+                borderRect.Inflate(0, 0);
+
+
+
+                // Draw top border
+                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderRect.Width, borderThickness), borderColor);
+                // Draw left border
+                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderThickness, borderRect.Height), borderColor);
+                // Draw bottom border
+                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y + borderRect.Height - borderThickness, borderRect.Width, borderThickness), borderColor);
+                // Draw right border
+                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X + borderRect.Width - borderThickness, borderRect.Y, borderThickness, borderRect.Height), borderColor);
+
             }
+
         }
 
         /**
@@ -257,7 +329,12 @@ namespace GameLab
          * @return The item picked up, or null if no item is available
          */
         public bool DropOff(GameTime gameTime, Player player, Item item)
-        {
+        {   
+            if (orders.Count > 0)
+            {
+                return false;
+            }
+
             // Check if the workshop can store the item
             if (!storage.ContainsKey(item) || storage[item] >= _config.StorageLimit)
             {
