@@ -43,7 +43,7 @@ namespace GameLab
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
-        public static Texture2D[] PieTextures; // Progress Pie Chart
+        public static Texture2D[,] PieTextures; // Progress Pie Chart
 
         //Ship texture
         public static Texture2D ShipDark { get; private set; }
@@ -136,9 +136,10 @@ namespace GameLab
             Pixel.SetData(new[] { Color.White });
 
             // Used for Progress Pie Charts
-            PieTextures = new Texture2D[11];
+            PieTextures = new Texture2D[11,2];
             for (int i = 0; i <= 10; i++) {
-                PieTextures[i] = content.Load<Texture2D>($"Art/pieCharts/pie_{i * 10}");
+                PieTextures[i,0] = content.Load<Texture2D>($"Art/pieCharts/black_pie_{i * 10}");
+                PieTextures[i,1] = content.Load<Texture2D>($"Art/pieCharts/white_pie_{i * 10}");
             } 
 
             // Ships

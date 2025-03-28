@@ -191,76 +191,19 @@ namespace GameLab
             // }
 
             // Show Crafting Progress
-            bool progressBarChart = false;
-            bool printPercentage = false;
-            //TODO: Rename
             Vector2 progressBarPosition = centeredTopOfWorkshopShifted + new Vector2(itemIconSize/2, -itemIconSize/2);
             if (orders.Count > 0)
             {
                 Order order = orders.Peek();
                 float percentage = order.PercentageComplete(gameTime);
 
-                //decide between progress display types
-                if(progressBarChart) { //progress bar
-
-                    // Bar size
-                    int barWidth = 20;
-                    int barHeight = 8;
-
-                    // Background bar (gray)
-                    spriteBatch.Draw(
-                        Art.Pixel, // 1x1 white pixel texture — see note below
-                        new Rectangle(
-                            (int)progressBarPosition.X,
-                            ((int)progressBarPosition.Y - 30),
-                            barWidth,
-                            barHeight
-                        ),
-                        Color.Gray
-                    );
-
-                    // Filled portion (blue)
-                    spriteBatch.Draw(
-                        Art.Pixel,
-                        new Rectangle(
-                            (int)progressBarPosition.X,
-                            ((int)progressBarPosition.Y-30),
-                            (int)(barWidth * MathHelper.Clamp(percentage, 0f, 1f)),
-                            barHeight
-                        ),
-                        Color.CornflowerBlue
-                    );
-                } 
-                else
-                { //progress pie
-                    // try to center over building
-                    //progressBarPosition.Y = progressBarPosition.Y - 7;
-                    // progressBarPosition.X = progressBarPosition.X + 2;
-                    int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
-
-                    // Determine the color for the progress pie based on the team of the order
-                    Color progressColor = Color.White; 
-                    if (orders.Count > 0)
-                    {
-                        progressColor = orders.Peek().team.TeamNumber == 1 ? Color.White  : Color.Black;
-                    }
-
-                    spriteBatch.Draw(
-                        Art.PieTextures[index],
-                        progressBarPosition,
-                        progressColor
-                    );
-
-                }
-
-                if(printPercentage) {
-                    spriteBatch.DrawString(
-                        Art.Font,
-                        (percentage * 100).ToString("0") + "%",
-                        progressBarPosition,
-                        Color.Black
-                    );
-                }
+                //progress pie chart, made from pregenerated pie charts
+                int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
+                spriteBatch.Draw(
+                    Art.PieTextures[index, orders.Peek().team.TeamNumber],
+                    progressBarPosition,
+                    Color.White
+                );  
             }
 
             // Draw ready item
