@@ -39,7 +39,8 @@
     "itemIconSize": 25,
     "itemFontScale": 2.0,
     "playerFontScale": 1.0,
-    "inventoryOpenDuration": 1.0
+    "inventoryOpenDuration": 1.0,
+    "rumbleDuration": 0.05
   },
   "audio": {
     "musicVolume": 0.2,

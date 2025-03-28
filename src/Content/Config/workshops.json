@@ -5,10 +5,34 @@
             "wood",
             "iron"
         ],
-        "output": "barrel",
-        "storageLimit": 1,
+        "output": "emptyBarrel",
+        "storageLimit": 10,
         "craftingDuration": 10,
         "width": 1,
         "height": 1
-    }]
-
+    },
+    {
+        "type": "well",
+        "ingredients": [
+            "emptyBarrel"
+        ],
+        "output": "filledBarrel",
+        "storageLimit": 10,
+        "craftingDuration": 3,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "type": "smith",
+        "ingredients": [
+            "iron",
+            "iron",
+            "wood"
+        ],
+        "output": "weapon",
+        "storageLimit": 10,
+        "craftingDuration": 15,
+        "width": 1,
+        "height": 1
+    }
+]

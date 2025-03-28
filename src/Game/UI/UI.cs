@@ -11,7 +11,6 @@ namespace GameLab
         public Desktop Desktop  { get; private set; }
         public FontSystem FontSystem  { get; private set; }
         private MainMenu MainMenu { get; set; }
-        private Inventory Inventory { get; set; }
         private Lobby Lobby { get; set; }
         private GameOver GameOver { get; set; }
 
@@ -30,7 +29,6 @@ namespace GameLab
 
             MainMenu = new MainMenu(Game, this);
             Lobby = new Lobby(Game, this);
-            Inventory = new Inventory(Game, this);
 
             MainMenu.Initialize();
             Lobby.Initialize();

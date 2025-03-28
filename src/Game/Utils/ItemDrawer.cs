@@ -13,13 +13,59 @@ namespace GameLab
          * Draw an item
          * Note that this function's position input is the *center* of the drawn item
          */
-        public static void Draw(SpriteBatchWrapper spriteBatch, Item item, Vector2 position, bool selected)
+        public static void Draw(SpriteBatchWrapper spriteBatch, Item item, Vector2 position)
+        {            
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+
+            Texture2D texture = null;
+            switch (item)
+            {
+                case Item.Wood:
+                    texture = Art.ItemWood;
+                    break;
+                case Item.Iron:
+                    texture = Art.ItemIron;
+                    break;
+                case Item.EmptyBarrel:
+                    texture = Art.ItemEmptyBarrel;
+                    break;
+                case Item.FilledBarrel:
+                    texture = Art.ItemFilledBarrel;
+                    break;
+                case Item.Weapon:
+                    texture = Art.ItemWeapon;
+                    break;
+                case Item.Compass:
+                    texture = Art.ItemCompass;
+                    break;
+                case Item.None:
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException("No texture found for item type");
+            }
+
+            if (texture != null)
+            {
+                spriteBatch.Draw(
+                    texture, 
+                    new Rectangle(
+                        (int) position.X - itemIconSize / 2,
+                        (int) position.Y - itemIconSize / 2,
+                        itemIconSize,
+                        itemIconSize
+                    ),
+                    Color.White
+                );
+            }
+        }
+        // For inventories we additionally want a background
+        public static void DrawForInventory(SpriteBatchWrapper spriteBatch, Item item, Vector2 position, bool selected)
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
             // Draw the item background
             spriteBatch.Draw(
-                selected ? Art.InventoryBackgroundSelected : Art.InventoryBackgroundUnselected, 
+                selected ? Art.Selected : Art.Unselected, 
                 new Rectangle(
                     (int) position.X - itemIconSize / 2,
                     (int) position.Y - itemIconSize / 2,
@@ -38,8 +84,17 @@ namespace GameLab
                 case Item.Iron:
                     texture = Art.ItemIron;
                     break;
-                case Item.Barrel:
-                    texture = Art.ItemBarrel;
+                case Item.EmptyBarrel:
+                    texture = Art.ItemEmptyBarrel;
+                    break;
+                case Item.FilledBarrel:
+                    texture = Art.ItemFilledBarrel;
+                    break;
+                case Item.Weapon:
+                    texture = Art.ItemWeapon;
+                    break;
+                case Item.Compass:
+                    texture = Art.ItemCompass;
                     break;
                 case Item.None:
                     break;

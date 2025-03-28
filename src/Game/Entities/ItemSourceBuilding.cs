@@ -32,7 +32,7 @@ namespace GameLab
             switch (Item)
             {
                 case Item.Wood:
-                    texture = Art.Lumberjack;
+                    texture = Art.Forest;
                     break;
                 case Item.Iron:
                     texture = Art.Mine;

@@ -64,10 +64,16 @@ namespace GameLab
                     return Art.ItemWood;
                 case Item.Iron:
                     return Art.ItemIron;
-                case Item.Barrel:
-                    return Art.ItemBarrel;
+                case Item.EmptyBarrel:
+                    return Art.ItemEmptyBarrel;
+                case Item.FilledBarrel:
+                    return Art.ItemFilledBarrel;
+                case Item.Weapon:
+                    return Art.ItemWeapon;
+                case Item.Compass:
+                    return Art.ItemCompass;
                 default:
-                    return Art.ItemSelected;
+                    return Art.Unselected;
             }
         }
 

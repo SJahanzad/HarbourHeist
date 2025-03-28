@@ -5,6 +5,9 @@ namespace GameLab
         None,
         Wood,
         Iron,
-        Barrel
+        EmptyBarrel,
+        FilledBarrel,
+        Weapon,
+        Compass
     }
 }
