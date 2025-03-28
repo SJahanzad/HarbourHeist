@@ -12,6 +12,8 @@ namespace GameLab
         private const Buttons DASH_KEY = Buttons.B;
         private const Buttons INVENTORY_LEFT_KEY = Buttons.LeftShoulder;
         private const Buttons INVENTORY_RIGHT_KEY = Buttons.RightShoulder;
+        private const Buttons TOGGLE_JOIN_SHIP_KEY = Buttons.A;
+        private const Buttons USE_POWER_UP_KEY = Buttons.LeftTrigger;
         
         // State variables
         private GamePadState _currentState;
@@ -135,11 +137,11 @@ namespace GameLab
         }
         public bool ToggleJoinShipPressed()
         {
-            return IsButtonPressed(Buttons.A);
+            return IsButtonPressed(TOGGLE_JOIN_SHIP_KEY);
         }
         public bool UsePowerUpPressed()
         {
-            return IsButtonPressed(Buttons.LeftTrigger);
+            return IsButtonPressed(USE_POWER_UP_KEY);
         }
 
         public void Rumble(GameTime gameTime, float duration)
