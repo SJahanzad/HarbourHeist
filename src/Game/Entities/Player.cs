@@ -188,7 +188,7 @@ namespace GameLab
         private void DrawNametag(SpriteBatchWrapper spriteBatch)
         {
             //Nametag should only be visible if inventory is not open
-            bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is Ship);
+            bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is LobbyShip);
             if (_playerInput.ShowInventory() || closeToBuilding) return;
 
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
@@ -221,7 +221,7 @@ namespace GameLab
         private void DrawInventory(SpriteBatchWrapper spriteBatch)
         {
             //Inventory should be drawn if button pressed or player is close to the right building
-            bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is Ship);
+            bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is LobbyShip);
             if (!_playerInput.ShowInventory() && !closeToBuilding) return;
 
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
