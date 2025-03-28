@@ -35,6 +35,21 @@ namespace GameLab
             _spriteBatch.Draw(texture, destinationRectangle, color);
         }
 
+        public void DrawCenter(Texture2D texture, Vector2 position, Color color, float scale = 1.0f)
+        {
+            _spriteBatch.Draw(
+                texture,
+                position - new Vector2(texture.Width / 2, texture.Height / 2),
+                null,
+                color,
+                0,
+                Vector2.Zero,
+                scale,
+                SpriteEffects.None,
+                0
+            );
+        }
+
         /*public void DrawString(SpriteFont font, string text, Vector2 position, Color color)
         {
             _spriteBatch.DrawString(font, text, position, color);

@@ -11,6 +11,7 @@ namespace GameLab
         private GraphicsDeviceManager _graphics;
         private bool _menuMusicPlaying = false;
         private bool _inGamePlaying = false;
+        
         // Maps (derived from tiled map)
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
@@ -71,6 +72,9 @@ namespace GameLab
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
 
+        // Dropped items
+        public List<DroppedItem> DroppedItems { get; set; } = new List<DroppedItem>();
+
         // Power-ups
         public List<PowerUpToCollect> PowerUpsToCollect { get; set; } = new List<PowerUpToCollect>();
 
@@ -115,9 +119,6 @@ namespace GameLab
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
-
-
-            
 
             lobbyDone = false;
             GameState = GameState.MainMenu;
@@ -225,6 +226,14 @@ namespace GameLab
                     NPCs[i].Update(gameTime);
                 }
 
+                // Update dropped items
+                foreach (DroppedItem droppedItem in DroppedItems)
+                {
+                    droppedItem.Update(gameTime);
+                }
+                // Manage dropped items: remove despawned and picked up items
+                DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
+
                 // Manage power-ups: remove despawned power-ups, add new power-ups
                 PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
                 if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
@@ -283,6 +292,12 @@ namespace GameLab
             {
                 var spriteBatch = CurrentMapManager.SpriteBatch;
                 spriteBatch.Begin();
+                
+                // Draw dropped items
+                foreach (DroppedItem droppedItem in DroppedItems)
+                {
+                    droppedItem.Draw(spriteBatch);
+                }
 
                 // Draw NPCs
                 for (int i = 0; i < NPCs.Length; i++)
@@ -303,7 +318,6 @@ namespace GameLab
                 }
 
                 spriteBatch.End();
-
 
                 base.Draw(gameTime);
             }

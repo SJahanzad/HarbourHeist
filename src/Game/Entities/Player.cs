@@ -1,8 +1,6 @@
-using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using MonoGame.Extended.Animations;
 using MonoGame.Extended.Graphics;
 using static GameLab.ConfigurationManager;
 
@@ -416,6 +414,15 @@ namespace GameLab
             // Stop if there is no building to interact with
             if (closestInteractiveBuilding == null)
             {
+                // Check if player drops off item
+                if (_playerInput.DropOffPressed() && Inventory[_inventoryIndex] != Item.None)
+                {
+                    System.Console.WriteLine("Dropping item");
+                    _game.DroppedItems.Add(new DroppedItem(Location, Inventory[_inventoryIndex], gameTime));
+                    Inventory[_inventoryIndex] = Item.None;
+                }
+
+
                 return;
             }
 
