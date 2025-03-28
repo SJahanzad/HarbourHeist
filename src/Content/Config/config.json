@@ -1,10 +1,10 @@
 {
   "player": {
-    "maxPlayerVelocity": 100,
+    "maxPlayerVelocity": 200,
     "playerAcceleration": 500,
     "playerDeceleration": 1000,
     "playerHitboxRadius": 10,
-    "dashMaxVelocityFactor": 2,
+    "dashMaxVelocityFactor": 4,
     "dashDuration": 0.2,
     "dashCooldown": 1,
     "dashAccelerationFactor": 4,
@@ -45,5 +45,10 @@
   "audio": {
     "musicVolume": 0.2,
     "soundEffectVolume": 0.1
+  },
+  "droppedItem": {
+    "despawnTime": 20,
+    "textureScale": 0.5,
+    "hitboxRadius": 10
   }
 }

@@ -82,12 +82,18 @@ namespace GameLab
                 public InventoryUnionConfig InventoryUnion { get; set; }
             }
 
+            public class DroppedItemConfig {
+                public float DespawnTime { get; set; }
+                public float TextureScale { get; set; }
+                public float HitboxRadius { get; set; }
+            }
+
             public UIConfig UI { get; set; }
             public AudioConfig Audio { get; set; }
             public PlayerConfig Player { get; set; }
             public NPCConfig NPC { get; set; }
             public PowerUpConfig PowerUp { get; set; }
-
+            public DroppedItemConfig DroppedItem { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();
