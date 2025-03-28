@@ -39,6 +39,7 @@ namespace GameLab
         public static Texture2D Path { get; private set; }
         public static Texture2D Cooper { get; private set; }
         public static Texture2D Well { get; private set; }
+        public static Texture2D Smith { get; private set; }
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
@@ -128,6 +129,7 @@ namespace GameLab
             Mine = content.Load<Texture2D>("Art/Buildings/Mine");
             Well = content.Load<Texture2D>("Art/Buildings/Well");
             Cooper = content.Load<Texture2D>("Art/Buildings/Cooper");
+            Smith = content.Load<Texture2D>("Art/Buildings/Smith");
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);

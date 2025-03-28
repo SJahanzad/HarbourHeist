@@ -230,6 +230,9 @@ namespace GameLab
                     case "well":
                         Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Well));
                         break;
+                    case "smith":
+                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
+                        break;
                     case "mine":
                         Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Iron);
                         break;
