@@ -555,36 +555,6 @@ namespace GameLab
             }
         }
 
-        /**
-         * Handle player's interaction with dropped items.
-         */
-        private void UpdateDroppedItemsInteraction(GameTime gameTime)
-        {
-            // Check if player is close enough to a dropped item to pick it up
-            var droppedItems = _game.DroppedItems;
-
-            var droppedItemHitboxRadius = ConfigurationManager.GetConfig().DroppedItem.HitboxRadius;
-            var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);
-
-            foreach (DroppedItem item in droppedItems)
-            {
-                if (item.CurrentState == DroppedItem.State.Present)
-                {
-                    if (Vector2.DistanceSquared(Location, item.Position) < collectionRadiusSq)
-                    {
-                        if (item.Collect(this))
-                        {
-                            GiveItem(gameTime, item.Item);
-                        }
-                    } 
-                    else
-                    {
-                        item.MarkOutOfRange(this);
-                    }
-                }
-            }
-        }
-
         // Update animation
         private void UpdateAnimation(GameTime gameTime)
         {
