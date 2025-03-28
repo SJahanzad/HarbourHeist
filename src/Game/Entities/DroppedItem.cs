@@ -15,7 +15,7 @@ namespace GameLab
             Despawned
         }
 
-        public DroppedItem(Vector2 position, Item item, Player droppedBy, GameTime gameTime)
+        public DroppedItem(Vector2 position, Item item, GameTime gameTime)
         {
             Position = position;
             Item = item;
@@ -23,8 +23,6 @@ namespace GameLab
             var config = ConfigurationManager.GetConfig();
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
             _despawnTime = currentTime + config.DroppedItem.DespawnTime;
-            _droppedBy = droppedBy;
-            _canBeCollectedByPlayerWhoDropped = false;
         }
 
         public Vector2 Position { get; }
@@ -32,9 +30,6 @@ namespace GameLab
         public State CurrentState { get; private set; } = State.Present;
 
         private float _despawnTime;
-
-        private Player _droppedBy;
-        private bool _canBeCollectedByPlayerWhoDropped;
 
         public void Draw(SpriteBatchWrapper spriteBatch)
         {
@@ -69,22 +64,9 @@ namespace GameLab
             }
         }
 
-        public void MarkOutOfRange(Player player)
-        {
-            if (player == _droppedBy)
-            {
-                _canBeCollectedByPlayerWhoDropped = true;
-            }
-        }
-
-        public bool Collect(Player player)
+        public bool Collect()
         {
             if (CurrentState == State.PickedUp || CurrentState == State.Despawned)
-            {
-                return false;
-            }
-
-            if (player == _droppedBy && !_canBeCollectedByPlayerWhoDropped)
             {
                 return false;
             }

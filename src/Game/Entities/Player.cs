@@ -334,8 +334,7 @@ namespace GameLab
                     if (itemSelected != Item.None)
                     {
                         Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
-                        Inventory[_inventoryIndex] = Item.None;
-                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                        RemoveSelectedItem();
                     }
                     else
                     {
@@ -418,8 +417,8 @@ namespace GameLab
                 // Check if player drops off item
                 if (_playerInput.DropOffPressed() && Inventory[_inventoryIndex] != Item.None)
                 {
-                    _game.DroppedItems.Add(new DroppedItem(Location, Inventory[_inventoryIndex], this, gameTime));
-                    Inventory[_inventoryIndex] = Item.None;
+                    _game.DroppedItems.Add(new DroppedItem(Location, Inventory[_inventoryIndex], gameTime));
+                    RemoveSelectedItem();
                 }
 
                 return;
@@ -467,9 +466,7 @@ namespace GameLab
 
                     if (droppedOff)
                     {
-                        Inventory[_inventoryIndex] = Item.None;
-                        SoundManager.PlaySound("itemDrop");
-                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                        RemoveSelectedItem();
                     }
                     else
                     {
@@ -513,9 +510,7 @@ namespace GameLab
 
                     if (droppedOff)
                     {
-                        Inventory[_inventoryIndex] = Item.None;
-                        SoundManager.PlaySound("itemDrop");
-                        _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+                        RemoveSelectedItem();
                     }
                     else
                     {
@@ -536,21 +531,22 @@ namespace GameLab
             var droppedItemHitboxRadius = ConfigurationManager.GetConfig().DroppedItem.HitboxRadius;
             var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);
 
+            if (!_playerInput.PickUpDown())
+            {
+                return;
+            }
+
             foreach (DroppedItem item in droppedItems)
             {
                 if (item.CurrentState == DroppedItem.State.Present)
                 {
                     if (Vector2.DistanceSquared(Location, item.Position) < collectionRadiusSq)
                     {
-                        if (item.Collect(this))
+                        if (!InventoryFull() && item.Collect())
                         {
                             GiveItem(gameTime, item.Item);
                         }
                     } 
-                    else
-                    {
-                        item.MarkOutOfRange(this);
-                    }
                 }
             }
         }
@@ -636,6 +632,17 @@ namespace GameLab
         public override int GetHashCode()
         {
             return _playerIndex.GetHashCode();
+        }
+
+        /**
+         * Remove selected item from inventory.
+         * Plays a sound and changes selected inventory index.
+         */
+        public void RemoveSelectedItem()
+        {
+            Inventory[_inventoryIndex] = Item.None;
+            SoundManager.PlaySound("itemDrop");
+            _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
         }
     }
 }
