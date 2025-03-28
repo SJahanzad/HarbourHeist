@@ -145,7 +145,7 @@ namespace GameLab
             {
                 _playerInput = new KeyboardInputWrapper();
             }
-            AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.darkPirate : Art.lightPirate, "idle");
+            AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.DarkPirate : Art.LightPirate, "idle");
         }
 
         /**
@@ -238,7 +238,7 @@ namespace GameLab
                     inventoryLocation.X + itemIconSize * i,
                     inventoryLocation.Y
                 );
-                ItemDrawer.Draw(
+                ItemDrawer.DrawForInventory(
                     spriteBatch,
                     Inventory[i],
                     iteratedLocation,
@@ -343,7 +343,7 @@ namespace GameLab
                         PowerUpManager.PowerUpUsesLeft++;
 
                         // Vibrate
-                        _playerInput.Rumble(gameTime, 0.2f);
+                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
                     }
                 }
             }
@@ -441,12 +441,12 @@ namespace GameLab
                         Team.RemovePlayer(this);
                         lobbyShip.Team.AddPlayer(this);
                         Team = lobbyShip.Team;
-                        AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.darkPirate : Art.lightPirate, "idle");
+                        AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.DarkPirate : Art.LightPirate, "idle");
                     }
                     else
                     {
                         // TODO: Handle case where player is already in the team
-                        _playerInput.Rumble(gameTime, 0.2f);
+                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
                     }
                 }
             }
@@ -467,7 +467,7 @@ namespace GameLab
                     }
                     else
                     {
-                        _playerInput.Rumble(gameTime, 0.2f);
+                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
                     }
                 }
 
@@ -477,7 +477,7 @@ namespace GameLab
                     if (InventoryFull())
                     {
                         // TODO: Handle full inventories (for now vibrate)
-                        _playerInput.Rumble(gameTime, 0.2f);
+                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
                     }
                     else
                     {
@@ -490,7 +490,7 @@ namespace GameLab
                         else
                         {
                             // TODO> Handle case where workshop has no items to pick up
-                            _playerInput.Rumble(gameTime, 0.2f);
+                            _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
                         }
                     }
                 }
@@ -513,7 +513,7 @@ namespace GameLab
                     }
                     else
                     {
-                        _playerInput.Rumble(gameTime, 0.2f);
+                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
                     }
                 }
             }
@@ -554,7 +554,7 @@ namespace GameLab
             }
 
             // TODO: Handle case where inventory is full (for now vibrate)
-            _playerInput.Rumble(gameTime, 0.2f);
+            _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
         }
 
         /**

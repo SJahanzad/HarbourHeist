@@ -98,8 +98,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(itemIconSize * i, 0),
-                    true
+                    storagePosition + new Vector2(itemIconSize * i, 0)
                 );
 
                 // Draw how many more of this item is needed

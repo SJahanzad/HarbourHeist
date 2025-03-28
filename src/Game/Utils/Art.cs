@@ -14,8 +14,8 @@ namespace GameLab
     public class Art
     {
         // Player textures
-        public static SpriteSheet darkPirate { get; private set;}
-        public static SpriteSheet lightPirate { get; private set;}
+        public static SpriteSheet DarkPirate { get; private set;}
+        public static SpriteSheet LightPirate { get; private set;}
 
         // NPC textures
         public static Texture2D NPC { get; private set; }
@@ -23,22 +23,22 @@ namespace GameLab
         // Item textures
         public static Texture2D ItemWood { get; private set; }
         public static Texture2D ItemIron { get; private set; }
-        public static Texture2D ItemBarrel { get; private set; }
+        public static Texture2D ItemEmptyBarrel { get; private set; }
+        public static Texture2D ItemPegLeg { get; private set; }
+        public static Texture2D ItemWeapon { get; private set; }
+        public static Texture2D ItemFilledBarrel { get; private set; }
+        public static Texture2D ItemCompass { get; private set; }
 
         // Inventory textures
-        public static Texture2D ItemSelected { get; private set; }
-        public static Texture2D InventoryBackgroundSelected { get; private set; }
-        public static Texture2D InventoryBackgroundUnselected { get; private set; }
-
-        // Tile textures
-        public static Texture2D Pier { get; private set; }
-        public static Texture2D Water { get; private set; }
+        public static Texture2D Selected { get; private set; }
+        public static Texture2D Unselected { get; private set; }
 
         // Building textures
-        public static Texture2D Lumberjack { get; private set; }
+        public static Texture2D Forest { get; private set; }
         public static Texture2D Mine { get; private set; }
         public static Texture2D Path { get; private set; }
         public static Texture2D Cooper { get; private set; }
+        public static Texture2D Well { get; private set; }
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
@@ -68,16 +68,16 @@ namespace GameLab
         {
             // Player textures
             // Dark Pirate
-            Texture2D texture = content.Load<Texture2D>("Art/Pirate/darkpirate");
-            Texture2DAtlas atlas = Texture2DAtlas.Create("Atlas/darkpirate", texture, 32, 32);
-            darkPirate = new SpriteSheet("SpriteSheet/darkpirate", atlas);
-            darkPirate.DefineAnimation("idle", builder =>
+            Texture2D texture = content.Load<Texture2D>("Art/Pirate/Dark");
+            Texture2DAtlas atlas = Texture2DAtlas.Create("Atlas/DarkPirate", texture, 32, 32);
+            DarkPirate = new SpriteSheet("SpriteSheet/DarkPirate", atlas);
+            DarkPirate.DefineAnimation("idle", builder =>
             {
                 builder.IsLooping(true)
                     .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
                     .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
             });
-            darkPirate.DefineAnimation("walk", builder =>
+            DarkPirate.DefineAnimation("walk", builder =>
             {
                 builder.IsLooping(true)
                     .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
@@ -86,16 +86,16 @@ namespace GameLab
                     .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
             });
             //Light Pirate
-            texture = content.Load<Texture2D>("Art/Pirate/lightpirate");
-            atlas = Texture2DAtlas.Create("Atlas/lightpirate", texture, 32, 32);
-            lightPirate = new SpriteSheet("SpriteSheet/lightpirate", atlas);
-            lightPirate.DefineAnimation("idle", builder =>
+            texture = content.Load<Texture2D>("Art/Pirate/Light");
+            atlas = Texture2DAtlas.Create("Atlas/LightPirate", texture, 32, 32);
+            LightPirate = new SpriteSheet("SpriteSheet/LightPirate", atlas);
+            LightPirate.DefineAnimation("idle", builder =>
             {
                 builder.IsLooping(true)
                     .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
                     .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
             });
-            lightPirate.DefineAnimation("walk", builder =>
+            LightPirate.DefineAnimation("walk", builder =>
             {
                 builder.IsLooping(true)
                     .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
@@ -112,22 +112,22 @@ namespace GameLab
             );
 
             // Item textures
-            ItemWood = content.Load<Texture2D>("Art/Items/item_wood");
-            ItemIron = content.Load<Texture2D>("Art/Items/item_iron");
-            ItemBarrel = content.Load<Texture2D>("Art/Items/item_barrel");
+            ItemWood = content.Load<Texture2D>("Art/Items/Wood");
+            ItemIron = content.Load<Texture2D>("Art/Items/Iron");
+            ItemEmptyBarrel = content.Load<Texture2D>("Art/Items/EmptyBarrel");
+            ItemFilledBarrel = content.Load<Texture2D>("Art/Items/FilledBarrel");
+            ItemWeapon = content.Load<Texture2D>("Art/Items/Weapon");
+            ItemCompass = content.Load<Texture2D>("Art/Items/Compass");
 
             // Inventory textures
-            ItemSelected = Utils.CreateRectangleTexture(
-                game.GraphicsDevice,
-                new Color(0, 0, 0, 50)
-            );
-
-            InventoryBackgroundSelected = content.Load<Texture2D>("Art/Items/inventory_slot");
-            InventoryBackgroundUnselected = content.Load<Texture2D>("Art/Items/inventory_slot_unselected");
+            Selected = content.Load<Texture2D>("Art/Items/Selected");
+            Unselected = content.Load<Texture2D>("Art/Items/Unselected");
 
             // Building textures
-            Lumberjack = content.Load<Texture2D>("Art/Buildings/building_lumberjack");
-            Mine = content.Load<Texture2D>("Art/Buildings/building_mine");
+            Forest = content.Load<Texture2D>("Art/Buildings/Forest");
+            Mine = content.Load<Texture2D>("Art/Buildings/Mine");
+            Well = content.Load<Texture2D>("Art/Buildings/Well");
+            Cooper = content.Load<Texture2D>("Art/Buildings/Cooper");
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
@@ -139,8 +139,6 @@ namespace GameLab
                 PieTextures[i] = content.Load<Texture2D>($"Art/pieCharts/pie_{i * 10}");
             } 
 
-            Cooper = content.Load<Texture2D>("Art/Buildings/building_cooper");
-
             // Ships
             ShipDark = content.Load<Texture2D>("Art/Ship/ShipDark");
             ShipLight = content.Load<Texture2D>("Art/Ship/ShipLight");
@@ -148,9 +146,9 @@ namespace GameLab
             LobbyShipLight = content.Load<Texture2D>("Art/Ship/LobbyShipLight");
 
             // Power-up textures
-            PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/powerup");
-            PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/speed");
-            PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/inventory_union");
+            PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/Powerup");
+            PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/Speed");
+            PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");

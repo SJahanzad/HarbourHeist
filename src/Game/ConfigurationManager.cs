@@ -21,6 +21,7 @@ namespace GameLab
                 public float ItemFontScale { get; set;}
                 public float PlayerFontScale { get; set;}
                 public float InventoryOpenDuration { get; set; }
+                public float RumbleDuration { get; set; }
             }
 
             public class AudioConfig

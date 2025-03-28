@@ -227,10 +227,13 @@ namespace GameLab
                     case "cooper":
                         Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
                         break;
+                    case "well":
+                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Well));
+                        break;
                     case "mine":
                         Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Iron);
                         break;
-                    case "lumberjack":
+                    case "forest":
                         Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Wood);
                         break;
                     case "lobby_dark":

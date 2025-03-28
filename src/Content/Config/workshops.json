@@ -5,9 +5,21 @@
             "wood",
             "iron"
         ],
-        "output": "barrel",
+        "output": "emptyBarrel",
         "storageLimit": 10,
         "craftingDuration": 10,
         "width": 1,
         "height": 1
-    } ]
+    },
+    {
+        "type": "well",
+        "ingredients": [
+            "emptyBarrel"
+        ],
+        "output": "filledBarrel",
+        "storageLimit": 10,
+        "craftingDuration": 3,
+        "width": 1,
+        "height": 1
+    }
+]

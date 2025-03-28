@@ -110,6 +110,9 @@ namespace GameLab
                 case WorkshopType.Cooper:
                     Draw(spriteBatch, Art.Cooper);
                     break;
+                case WorkshopType.Well:
+                    Draw(spriteBatch, Art.Well);
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }
@@ -143,8 +146,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    centeredTopOfWorkshopShifted,
-                    true
+                    centeredTopOfWorkshopShifted
                 );
 
                 // Draw count
@@ -236,8 +238,7 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     _config.Output,
-                    readyItemPosition,
-                    true
+                    readyItemPosition
                 );
 
                 // Draw team number

@@ -12,7 +12,8 @@ namespace GameLab
      */
     public enum WorkshopType
     {
-        Cooper
+        Cooper,
+        Well
     }
 
     /**
