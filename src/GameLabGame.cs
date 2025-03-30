@@ -176,6 +176,40 @@ namespace GameLab
             UI.Initialize();
         }
 
+        private void UpdatePowerups(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            // Manage power-ups: remove despawned power-ups, add new power-ups
+                PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
+                if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
+                {
+                    Random random = new Random();
+
+                    if (random.NextDouble() < config.PowerUp.SpawnsPerSecond * gameTime.ElapsedGameTime.TotalSeconds)
+                    {
+                        // TODO: Despawn power-ups when switching map
+                        PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
+                    }
+                }
+
+                // Update power-ups
+                foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+                {
+                    powerUp.Update(gameTime);
+                }
+        }
+        private void UpdateDropped(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            // Update dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Update(gameTime);
+            }
+            // Manage dropped items: remove despawned and picked up items
+            DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
+        }
+
         protected override void Update(GameTime gameTime)
         {
             //ConfigurationManager.Update();
@@ -226,32 +260,9 @@ namespace GameLab
                     NPCs[i].Update(gameTime);
                 }
 
-                // Update dropped items
-                foreach (DroppedItem droppedItem in DroppedItems)
-                {
-                    droppedItem.Update(gameTime);
-                }
-                // Manage dropped items: remove despawned and picked up items
-                DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
-
-                // Manage power-ups: remove despawned power-ups, add new power-ups
-                PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
-                if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
-                {
-                    Random random = new Random();
-
-                    if (random.NextDouble() < config.PowerUp.SpawnsPerSecond * gameTime.ElapsedGameTime.TotalSeconds)
-                    {
-                        // TODO: Despawn power-ups when switching map
-                        PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
-                    }
-                }
-
-                // Update power-ups
-                foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
-                {
-                    powerUp.Update(gameTime);
-                }
+                UpdateDropped(gameTime);
+                UpdatePowerups(gameTime);
+                
             }
             else if (GameState == GameState.Lobby)
             {
@@ -269,6 +280,9 @@ namespace GameLab
                 {
                     player.Update(gameTime);
                 }
+
+                UpdateDropped(gameTime);
+                UpdatePowerups(gameTime);
             }
 
             UI.Update();
@@ -278,6 +292,23 @@ namespace GameLab
             CheckWin();
         }
 
+        private void DrawPowerups(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            // Draw power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+            {
+                powerUp.Draw(gameTime, spriteBatch);
+            }
+        }
+
+        private void DrawDropped(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            // Draw dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Draw(spriteBatch);
+            }
+        }
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.Black);
@@ -293,11 +324,7 @@ namespace GameLab
                 var spriteBatch = CurrentMapManager.SpriteBatch;
                 spriteBatch.Begin();
                 
-                // Draw dropped items
-                foreach (DroppedItem droppedItem in DroppedItems)
-                {
-                    droppedItem.Draw(spriteBatch);
-                }
+                
 
                 // Draw NPCs
                 for (int i = 0; i < NPCs.Length; i++)
@@ -305,11 +332,8 @@ namespace GameLab
                     NPCs[i].Draw(spriteBatch);
                 }
 
-                // Draw power-ups
-                foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
-                {
-                    powerUp.Draw(gameTime, spriteBatch);
-                }
+                DrawPowerups(spriteBatch, gameTime);
+                DrawDropped(spriteBatch, gameTime);
 
                 // Draw player
                 foreach (Player player in Players)
@@ -325,6 +349,9 @@ namespace GameLab
             {
                 var spriteBatch = CurrentMapManager.SpriteBatch;
                 spriteBatch.Begin();
+
+                DrawPowerups(spriteBatch, gameTime);
+                DrawDropped(spriteBatch, gameTime);
 
                 // Draw player
                 foreach (Player player in Players)
