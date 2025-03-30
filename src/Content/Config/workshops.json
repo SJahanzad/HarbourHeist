@@ -34,5 +34,28 @@
         "craftingDuration": 15,
         "width": 1,
         "height": 1
+    },
+    {
+        "type": "carpenter",
+        "ingredients": [
+            "wood",
+            "wood"
+        ],
+        "output": "pegLeg",
+        "storageLimit": 10,
+        "craftingDuration": 6,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "type": "market",
+        "ingredients": [
+            "iron"
+        ],
+        "output": "compass",
+        "storageLimit": 10,
+        "craftingDuration": 10,
+        "width": 1,
+        "height": 1
     }
 ]

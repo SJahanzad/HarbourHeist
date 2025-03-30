@@ -38,6 +38,9 @@ namespace GameLab
                 case Item.Compass:
                     texture = Art.ItemCompass;
                     break;
+                case Item.PegLeg:
+                    texture = Art.ItemPegLeg;
+                    break;
                 case Item.None:
                     break;
                 default:
@@ -95,6 +98,9 @@ namespace GameLab
                     break;
                 case Item.Compass:
                     texture = Art.ItemCompass;
+                    break;
+                case Item.PegLeg:
+                    texture = Art.ItemPegLeg;
                     break;
                 case Item.None:
                     break;

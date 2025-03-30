@@ -40,6 +40,8 @@ namespace GameLab
         public static Texture2D Cooper { get; private set; }
         public static Texture2D Well { get; private set; }
         public static Texture2D Smith { get; private set; }
+        public static Texture2D Carpenter { get; private set; }
+        public static Texture2D Market { get; private set; }
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
@@ -118,6 +120,7 @@ namespace GameLab
             ItemEmptyBarrel = content.Load<Texture2D>("Art/Items/EmptyBarrel");
             ItemFilledBarrel = content.Load<Texture2D>("Art/Items/FilledBarrel");
             ItemWeapon = content.Load<Texture2D>("Art/Items/Weapon");
+            ItemPegLeg = content.Load<Texture2D>("Art/Items/PegLeg");
             ItemCompass = content.Load<Texture2D>("Art/Items/Compass");
 
             // Inventory textures
@@ -130,6 +133,8 @@ namespace GameLab
             Well = content.Load<Texture2D>("Art/Buildings/Well");
             Cooper = content.Load<Texture2D>("Art/Buildings/Cooper");
             Smith = content.Load<Texture2D>("Art/Buildings/Smith");
+            Carpenter = content.Load<Texture2D>("Art/Buildings/Carpenter");
+            Market = content.Load<Texture2D>("Art/Buildings/Market");
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);

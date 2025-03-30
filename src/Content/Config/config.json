@@ -12,9 +12,10 @@
     "playerRange": 1
   },
   "OrderList": {
-    "Wood": 4,
-    "Iron": 2,
-    "Barrel": 1
+    "FilledBarrel": 1,
+    "Weapon": 2,
+    "Compass": 2,
+    "PegLeg": 2
   },
   "npc": {
     "numNPCs": 0,

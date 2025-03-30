@@ -8,6 +8,7 @@ namespace GameLab
         EmptyBarrel,
         FilledBarrel,
         Weapon,
-        Compass
+        Compass,
+        PegLeg
     }
 }

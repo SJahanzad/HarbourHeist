@@ -119,6 +119,12 @@ namespace GameLab
                 case WorkshopType.Smith:
                     Draw(spriteBatch, Art.Smith);
                     break;
+                case WorkshopType.Carpenter:
+                    Draw(spriteBatch, Art.Carpenter);
+                    break;
+                case WorkshopType.Market:
+                    Draw(spriteBatch, Art.Market);
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }

@@ -14,7 +14,9 @@ namespace GameLab
     {
         Cooper,
         Well,
-        Smith
+        Smith,
+        Carpenter,
+        Market
     }
 
     /**
