@@ -6,7 +6,7 @@
             "iron"
         ],
         "output": "emptyBarrel",
-        "storageLimit": 10,
+        "storageLimit": 1,
         "craftingDuration": 10,
         "width": 1,
         "height": 1
@@ -17,7 +17,7 @@
             "emptyBarrel"
         ],
         "output": "filledBarrel",
-        "storageLimit": 10,
+        "storageLimit": 1,
         "craftingDuration": 3,
         "width": 1,
         "height": 1
@@ -30,7 +30,7 @@
             "wood"
         ],
         "output": "weapon",
-        "storageLimit": 10,
+        "storageLimit": 2,
         "craftingDuration": 15,
         "width": 1,
         "height": 1
@@ -38,11 +38,10 @@
     {
         "type": "carpenter",
         "ingredients": [
-            "wood",
             "wood"
         ],
         "output": "pegLeg",
-        "storageLimit": 10,
+        "storageLimit": 1,
         "craftingDuration": 6,
         "width": 1,
         "height": 1
@@ -53,7 +52,7 @@
             "iron"
         ],
         "output": "compass",
-        "storageLimit": 10,
+        "storageLimit": 1,
         "craftingDuration": 10,
         "width": 1,
         "height": 1
