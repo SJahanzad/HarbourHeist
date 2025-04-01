@@ -9,7 +9,22 @@
     "dashCooldown": 1,
     "dashAccelerationFactor": 4,
     "dashDecelerationFactor": 4,
-    "playerRange": 1
+    "playerRange": 1,
+    "inventorySize": 3,
+    "characters": {
+      "runner": {
+        "maxPlayerVelocity": 300,
+        "playerAcceleration": 750,
+        "playerDeceleration": 1000
+      },
+      "carrier": {
+        "inventorySize": 4
+      }
+    },
+    "playerCharacters": [
+      "runner",
+      "carrier"
+    ]
   },
   "OrderList": {
     "FilledBarrel": 1,

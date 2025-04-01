@@ -13,12 +13,32 @@ namespace GameLab
         private IPlayerInputWrapper _playerInput;
         private int _playerNumber;
 
+        protected string Character {
+            get
+            {
+                var config = ConfigurationManager.GetConfig();
+                if (_playerIndex == PlayerIndex.One || _playerIndex == PlayerIndex.Three)
+                {
+                    return config.Player.PlayerCharacters[0];
+                }
+                else
+                {
+                    return config.Player.PlayerCharacters[1];
+                }
+            }
+        }
+
         protected override float MaxVelocity
         {
             get
             {
                 var config = ConfigurationManager.GetConfig();
                 var maxVelocity = config.Player.MaxPlayerVelocity;
+                var character = config.Player.Characters[Character];
+                if (character != null && character.ContainsKey("maxPlayerVelocity"))
+                {
+                    maxVelocity = (float)character["maxPlayerVelocity"];
+                }
 
                 if (_dashing)
                 {
@@ -39,6 +59,11 @@ namespace GameLab
             {
                 var config = ConfigurationManager.GetConfig();
                 var acceleration = config.Player.PlayerAcceleration;
+                var character = config.Player.Characters[Character];
+                if (character != null && character.ContainsKey("playerAcceleration"))
+                {
+                    acceleration = (float)character["playerAcceleration"];
+                }
 
                 if (_dashing)
                 {
@@ -58,7 +83,12 @@ namespace GameLab
             {
                 var config = ConfigurationManager.GetConfig();
                 var deceleration = config.Player.PlayerDeceleration;
-                
+                var character = config.Player.Characters[Character];
+                if (character != null && character.ContainsKey("playerDeceleration"))
+                {
+                    deceleration = (float)character["playerDeceleration"];
+                }
+
                 if (_dashing)
                 {
                     deceleration *= config.Player.DashDecelerationFactor;
@@ -79,11 +109,26 @@ namespace GameLab
             }
         }
 
+        protected int InventorySize
+        {
+            get
+            {
+                var config = ConfigurationManager.GetConfig();
+                int inventorySize = config.Player.InventorySize;
+                var character = config.Player.Characters[Character];
+                if (character != null && character.ContainsKey("inventorySize"))
+                {
+                    inventorySize = (int)character["inventorySize"];
+                }
+                return inventorySize;
+            }
+        }
+
         // Team the player is a member of
         public Team Team { get; set; }
 
         // Player inventory
-        public Item[] Inventory { get; } = new Item[3];
+        public Item[] Inventory { get; set; }
 
         // Index of the currently selected item in the inventory
         private int _inventoryIndex = 0;
@@ -112,6 +157,7 @@ namespace GameLab
             Location = new Vector2(HitboxRadius, HitboxRadius);
             _playerIndex = playerIndex;
             Team = team;
+            Inventory = new Item[InventorySize];
             team.AddPlayer(this);
 
             switch (_playerIndex)

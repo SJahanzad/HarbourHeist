@@ -46,6 +46,13 @@ namespace GameLab
 
                 // Player-building interaction 
                 public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
+
+                // Player inventory
+                public int InventorySize { get; set; }
+
+                // Player characters
+                public Dictionary<string, Dictionary<string, float>> Characters { get; set; }
+                public List<string> PlayerCharacters { get; set; }
             }
 
             // Order list configuration
