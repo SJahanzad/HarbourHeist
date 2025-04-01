@@ -366,6 +366,13 @@ namespace GameLab
             UI.Draw();
         }
 
+        // To ensure players don't take items from the lobby to the game:
+        public void ClearPlayerInventory() {
+            foreach (Player player in Players){
+                player.ClearInventory();
+            }
+        }
+
         private void CheckWin() {
             if(GameState != GameState.InGame || Ship0 == null || Ship1 == null) return;
             

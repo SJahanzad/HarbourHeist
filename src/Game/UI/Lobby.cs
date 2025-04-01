@@ -56,6 +56,7 @@ namespace GameLab
                 Game.lobbyDone = true;
                 Game.GameState = GameState.InGame;
                 Game.CurrentMapManager.ActivateMap();
+                Game.ClearPlayerInventory(); 
             };
 
             Panel = new();

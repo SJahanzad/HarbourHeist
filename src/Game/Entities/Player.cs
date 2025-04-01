@@ -683,5 +683,12 @@ namespace GameLab
             // PlayerSound("ItemDrop");
             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
         }
+
+        public void ClearInventory() {
+            for (int i = 0; i < 3; i++)  {
+                Inventory[i] = Item.None;
+            }
+        }
+
     }
 }
