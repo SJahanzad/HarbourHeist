@@ -18,12 +18,12 @@ public static class SoundManager
         // Load sound effects
         float soundFxVolume = ConfigurationManager.GetConfig().Audio.SoundEffectVolume;
 
-        var _PirateSounds = new List<string> { "arr1", "arr2", "pirateVocal", 
+        _PirateSounds = new List<string> { "arr1", "arr2", "pirateVocal", 
             "pirateGibberish1", "pirateGibberish2", "pirateGibberish3", "pirateGibberish4", "pirateGibberish5", "pirateGibberish6"};
 
         var groupedSoundEffects = new Dictionary<string, List<string>>()
         {
-            { "PickUp", new List<string> { "itemPickup", "mapPickUp", "woodPickUp", "ironPickUp", "swordPickUp" } },
+            { "PickUp", new List<string> { "itemPickUp", "mapPickUp", "woodPickUp", "ironPickUp", "swordPickUp" } },
             { "Drop", new List<string> { "itemDrop", "mapDrop" } },
             { "Crafted", new List<string> { "barrelCrafted", "compassCrafted", "pegLegCrafted", "swordCrafted", "waterBarrelCrafted"} },
             { "Pirates", _PirateSounds }
