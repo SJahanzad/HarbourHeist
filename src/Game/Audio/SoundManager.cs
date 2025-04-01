@@ -3,41 +3,81 @@ using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Media;
 using System.Collections.Generic;
+using System; // for random pirate noise
+
 
 public static class SoundManager
 {
-    private static Dictionary<string, SoundEffectInstance> soundEffectInstanceDict = new Dictionary<string, SoundEffectInstance>();
-    private static Dictionary<string, Song> songs = new Dictionary<string, Song>();
+    private static Dictionary<string, SoundEffectInstance> _SoundEffectInstanceDict = new Dictionary<string, SoundEffectInstance>();
+    private static Dictionary<string, Song> _Songs = new Dictionary<string, Song>();
+    private static List<string> _PirateSounds  = new List<string>();
+
 
     public static void LoadContent(ContentManager content)
     {
         // Load sound effects
-        SoundEffect itemPickUp = content.Load<SoundEffect>("Audio/itemPickUp");
-        SoundEffect itemDrop = content.Load<SoundEffect>("Audio/itemDrop");
-        soundEffectInstanceDict["itemPickUp"] = itemPickUp.CreateInstance();
-        soundEffectInstanceDict["itemDrop"] = itemDrop.CreateInstance();
+        float soundFxVolume = ConfigurationManager.GetConfig().Audio.SoundEffectVolume;
+
+        var _PirateSounds = new List<string> { "arr1", "arr2", "pirateVocal", 
+            "PirateGibberish1", "PirateGibberish2", "PirateGibberish3", "PirateGibberish4", "PirateGibberish5", "PirateGibberish6"};
+
+        var groupedSoundEffects = new Dictionary<string, List<string>>()
+        {
+            { "PickUp", new List<string> { "itemPickUp", "mapPickUp", "woodPickUp", "ironPickUp", "swordPickUp" } },
+            { "Drop", new List<string> { "itemDrop", "mapDrop" } },
+            { "Crafted", new List<string> { "barrelCrafted", "compassCrafted", "pegLegCrafted", "swordCrafted", "waterBarrelCrafted"} },
+            { "Pirates", _PirateSounds }
+        };
+
+    
+
+        // Load all sounds into a dict
+        foreach (var group in groupedSoundEffects)
+        {
+            foreach (string soundFile in group.Value)
+            {
+                SoundEffect soundEffect = content.Load<SoundEffect>($"Audio/{group.Key}/{soundFile}");
+                SoundEffectInstance instance = soundEffect.CreateInstance();
+                instance.Volume = soundFxVolume;
+                _SoundEffectInstanceDict[soundFile] = instance;
+            }
+        }
 
         // Load songs
-        songs["menu_theme"] = content.Load<Song>("Audio/menuSong1");
-        songs["inGame_theme"] = content.Load<Song>("Audio/gameSong1");
+        _Songs["menu_theme"] = content.Load<Song>("Audio/Music/menuSong1");
+        _Songs["inGame_theme"] = content.Load<Song>("Audio/Music/gameSong1");
+        MediaPlayer.Volume = ConfigurationManager.GetConfig().Audio.MusicVolume;
     }
 
-    public static void PlaySound(string name)
+    public static void PlaySound(string name, float x, float width)
     {
-        if (soundEffectInstanceDict.ContainsKey(name))
+        if (_SoundEffectInstanceDict.ContainsKey(name))
         {
-            soundEffectInstanceDict[name].Volume = ConfigurationManager.GetConfig().Audio.SoundEffectVolume;
-            soundEffectInstanceDict[name].Play();
+            SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict[name];
+
+            float panFactor = 0.7f;
+;
+            float nx = 2 * (x / width) - 1; //calculate panning
+            nx = nx * panFactor; //limit max pan
+            // add later:
+            // curSoundEffectInstance.Pan = nx;
+            curSoundEffectInstance.Play();
         }
+    }
+
+    public static void PlayPirateSound() {
+        Random random = new Random();
+        int randSoundIndex = random.Next(0, 9);  
+        SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict[_PirateSounds[randSoundIndex]];
+        curSoundEffectInstance.Play();
     }
 
     public static void PlayMusic(string name, bool isRepeating = true)
     {
-        if (songs.ContainsKey(name))
+        if (_Songs.ContainsKey(name))
         {
             MediaPlayer.IsRepeating = isRepeating;
-            MediaPlayer.Volume = ConfigurationManager.GetConfig().Audio.MusicVolume;
-            MediaPlayer.Play(songs[name]);
+            MediaPlayer.Play(_Songs[name]);
         }
     }
 

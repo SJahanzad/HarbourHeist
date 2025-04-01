@@ -334,6 +334,8 @@ namespace GameLab
                     if (itemSelected != Item.None)
                     {
                         Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
+                        PlayerSound("itemPickup");
+                        PlayerSound("itemDrop");
                         RemoveSelectedItem();
                     }
                     else
@@ -419,6 +421,7 @@ namespace GameLab
                 {
                     _game.DroppedItems.Add(new DroppedItem(Location, Inventory[_inventoryIndex], gameTime));
                     RemoveSelectedItem();
+                    PlayerSound("mapDrop");
                 }
 
                 return;
@@ -432,7 +435,9 @@ namespace GameLab
             {
                 if (_playerInput.PickUpPressed())
                 {
+
                     GiveItem(gameTime, itemSourceBuilding.Item);
+                    PickUpItemSound(itemSourceBuilding.Item);
                 }
             }
 
@@ -467,6 +472,7 @@ namespace GameLab
                     if (droppedOff)
                     {
                         RemoveSelectedItem();
+                        PlayerSound("itemDrop");
                     }
                     else
                     {
@@ -488,7 +494,7 @@ namespace GameLab
                         if (item != Item.None)
                         {
                             GiveItem(gameTime, item);
-
+                            PickUpItemSound(item);
                         }
                         else
                         {
@@ -511,6 +517,7 @@ namespace GameLab
                     if (droppedOff)
                     {
                         RemoveSelectedItem();
+                        SoundManager.PlayPirateSound();
                     }
                     else
                     {
@@ -545,6 +552,8 @@ namespace GameLab
                         if (!InventoryFull() && item.Collect())
                         {
                             GiveItem(gameTime, item.Item);
+                            PlayerSound("mapPickUp");
+
                         }
                     } 
                 }
@@ -568,6 +577,36 @@ namespace GameLab
             AnimatedSprite.Update(gameTime);
         }
 
+        public void PickUpItemSound(Item item) {
+            string name = "";
+            switch (item) {
+                case Item.Wood:
+                    name = "woodPickUp";
+                    break;
+                case Item.Iron:
+                    name = "woodPickUp";
+                    break;
+                case Item.Weapon:
+                    name = "swordPickUp";
+                    break;
+                default:
+                    name = "itemPickUp";
+                    break;
+            }
+            // pass relevant values for sound panning
+            float squareX = (Location.X / Constants.TileSize);
+            float mapWidth = _game.Map.GetLength(1);
+
+            SoundManager.PlaySound(name, squareX, mapWidth);
+        }
+
+        public void PlayerSound(string name) {
+            // pass relevant values for sound panning
+            float squareX = (Location.X / Constants.TileSize);
+            float mapWidth = _game.Map.GetLength(1);
+            SoundManager.PlaySound(name, squareX, mapWidth);
+        }
+
         /**
          * Give player an item.
          */
@@ -580,7 +619,6 @@ namespace GameLab
                 {
                     Inventory[index] = item;
                     _inventoryIndex = index;
-                    SoundManager.PlaySound("itemPickUp");
                     return;
                 }
             }
@@ -641,7 +679,8 @@ namespace GameLab
         public void RemoveSelectedItem()
         {
             Inventory[_inventoryIndex] = Item.None;
-            SoundManager.PlaySound("itemDrop");
+
+            // PlayerSound("ItemDrop");
             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
         }
     }

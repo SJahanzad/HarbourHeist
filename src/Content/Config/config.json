@@ -45,7 +45,7 @@
   },
   "audio": {
     "musicVolume": 0.2,
-    "soundEffectVolume": 0.1
+    "soundEffectVolume": 0.8
   },
   "droppedItem": {
     "despawnTime": 20,

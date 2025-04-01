@@ -578,29 +578,143 @@
 /processorParam:TextureFormat=Color
 /build:Art/Ship/ShipLight.png
 
-#begin Audio/gameSong1.mp3
-/importer:Mp3Importer
-/processor:SongProcessor
-/processorParam:Quality=Best
-/build:Audio/gameSong1.mp3
-
-#begin Audio/itemDrop.wav
+#begin Audio/Crafted/barrelCrafted.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/itemDrop.wav
+/build:Audio/Crafted/barrelCrafted.wav
 
-#begin Audio/itemPickUp.wav
+#begin Audio/Crafted/compassCrafted.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/itemPickUp.wav
+/build:Audio/Crafted/compassCrafted.wav
 
-#begin Audio/menuSong1.mp3
+#begin Audio/Crafted/pegLegCrafted.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Crafted/pegLegCrafted.wav
+
+#begin Audio/Crafted/swordCrafted.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Crafted/swordCrafted.wav
+
+#begin Audio/Crafted/waterBarrelCrafted.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Crafted/waterBarrelCrafted.wav
+
+#begin Audio/Drop/itemDrop.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Drop/itemDrop.wav
+
+#begin Audio/Drop/mapDrop.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Drop/mapDrop.wav
+
+#begin Audio/Music/gameSong1.mp3
 /importer:Mp3Importer
 /processor:SongProcessor
 /processorParam:Quality=Best
-/build:Audio/menuSong1.mp3
+/build:Audio/Music/gameSong1.mp3
+
+#begin Audio/Music/menuSong1.mp3
+/importer:Mp3Importer
+/processor:SongProcessor
+/processorParam:Quality=Best
+/build:Audio/Music/menuSong1.mp3
+
+#begin Audio/PickUp/ironPickUp.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PickUp/ironPickUp.wav
+
+#begin Audio/PickUp/itemPickup.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PickUp/itemPickup.wav
+
+#begin Audio/PickUp/mapPickUp.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PickUp/mapPickUp.wav
+
+#begin Audio/PickUp/swordPickUp.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PickUp/swordPickUp.wav
+
+#begin Audio/PickUp/woodPickUp.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PickUp/woodPickUp.wav
+
+#begin Audio/Pirates/arr1.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/arr1.wav
+
+#begin Audio/Pirates/arr2.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/arr2.wav
+
+#begin Audio/Pirates/pirateGibberish1.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/pirateGibberish1.wav
+
+#begin Audio/Pirates/pirateGibberish2.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/pirateGibberish2.wav
+
+#begin Audio/Pirates/pirateGibberish3.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/pirateGibberish3.wav
+
+#begin Audio/Pirates/pirateGibberish4.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/pirateGibberish4.wav
+
+#begin Audio/Pirates/pirateGibberish5.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/pirateGibberish5.wav
+
+#begin Audio/Pirates/pirateGibberish6.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/pirateGibberish6.wav
+
+#begin Audio/Pirates/pirateVocal.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Pirates/pirateVocal.wav
 
 #begin Font/Font.spritefont
 /importer:FontDescriptionImporter
