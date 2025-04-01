@@ -738,7 +738,7 @@ namespace GameLab
         }
 
         public void ClearInventory() {
-            for (int i = 0; i < 3; i++)  {
+            for (int i = 0; i < Inventory.Length; i++)  {
                 Inventory[i] = Item.None;
             }
         }
