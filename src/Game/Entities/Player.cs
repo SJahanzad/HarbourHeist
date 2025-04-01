@@ -105,7 +105,14 @@ namespace GameLab
         {
             get
             {
-                return ConfigurationManager.GetConfig().Player.PlayerHitboxRadius;
+                var config = ConfigurationManager.GetConfig();
+                var hitboxRadius = config.Player.PlayerHitboxRadius;
+                var character = config.Player.Characters[Character];
+                if (character != null && character.ContainsKey("playerHitboxRadius"))
+                {
+                    hitboxRadius = (float)character["playerHitboxRadius"];
+                }
+                return hitboxRadius;
             }
         }
 
