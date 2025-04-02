@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using Microsoft.Xna.Framework;
 using MonoGame.Extended.Collections;
 namespace GameLab
 {
@@ -15,6 +16,13 @@ namespace GameLab
         public List<Player> Players { get; }
         // ship storage is def in team
         public Bag<Item> BagItems { get; set; }
+
+        public Color Color {
+            get
+            {
+                return TeamNumber == 0 ? Color.White : Color.Black;
+            }
+        }
         
         /**
          * Constructor for the Team class.
@@ -83,6 +91,15 @@ namespace GameLab
 
             // Check if the team numbers are equal
             return TeamNumber == other.TeamNumber;
+        }
+
+        /**
+         * GetHashCode method for the Team class.
+         * @return The hash code of the team.
+         */
+        public override int GetHashCode()
+        {
+            return TeamNumber;
         }
 
         /**
