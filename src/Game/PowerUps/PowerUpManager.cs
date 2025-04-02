@@ -15,6 +15,7 @@ namespace GameLab
 
         // Used to track time-based power-ups (e.g. speed)
         private float _powerUpActivationTime;
+        public float PickUpTime { get; set; }
 
         // Used to track the number of uses of a power-up (e.g. inventory union)
         public float PowerUpUsesLeft { get; set; }
@@ -138,11 +139,12 @@ namespace GameLab
          * Collects a power-up.
          * Returns whether the power-up was collected.
          */
-        public bool CollectPowerUp(PowerUp powerUp)
+        public bool CollectPowerUp(PowerUp powerUp, GameTime gameTime)
         {
             if (CollectedPowerUp == null)
             {
                 CollectedPowerUp = powerUp;
+                PickUpTime = (float) gameTime.TotalGameTime.TotalSeconds;
 
                 if (PowerUpInfos.IsUsesBased(powerUp))
                 {

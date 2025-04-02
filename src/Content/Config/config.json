@@ -52,7 +52,7 @@
     }
   },
   "ui": {
-    "itemIconSize": 25,
+    "itemIconSize": 15,
     "itemFontScale": 2.0,
     "playerFontScale": 1.0,
     "inventoryOpenDuration": 1.0,

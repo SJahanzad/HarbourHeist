@@ -234,7 +234,7 @@ namespace GameLab
 
             DrawNametag(spriteBatch);
             DrawInventory(spriteBatch);
-            DrawPowerUp(spriteBatch);
+            DrawPowerUp(spriteBatch, gameTime);
         }
 
         // Draw Nametag
@@ -299,9 +299,12 @@ namespace GameLab
         }
 
         // Draw Powerup Menu
-        private void DrawPowerUp(SpriteBatchWrapper spriteBatch)
+        private void DrawPowerUp(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            if(!_playerInput.ShowPowerUp()) return;
+            float curTime = (float) gameTime.TotalGameTime.TotalSeconds;
+            bool hasPowerUp = PowerUpManager.CollectedPowerUp != null;
+            bool hasRecentPowerUp = hasPowerUp && (curTime - PowerUpManager.PickUpTime < 2.0);
+            if(!_playerInput.ShowPowerUp() && !hasRecentPowerUp ) return;
 
             int itemIconSize = GetConfig().UI.ItemIconSize;
             
@@ -393,7 +396,7 @@ namespace GameLab
                 {
                     if (Vector2.DistanceSquared(Location, powerUp.Location) < HitboxRadius * HitboxRadius)
                     {
-                        var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp);
+                        var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
 
                         if (collected)
                         {
