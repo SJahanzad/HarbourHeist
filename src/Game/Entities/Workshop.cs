@@ -56,6 +56,9 @@ namespace GameLab
         private List<Item> _currentRequiredIngredients;
         private List<RequiredIngredientIndicator> _requiredIngredientIndicators;
 
+        // Progress bar
+        private WorkshopProgressBar _progressBar;
+
         // Queue of items ready for pickup 
         private Queue<Team> readyItems;
 
@@ -85,6 +88,17 @@ namespace GameLab
             
             readyItems = new Queue<Team>();
             orders = new Queue<Order>();
+
+            // Progress bar
+            var buildingWidth = Constants.TileSize * Width;
+            var progressBarConfig = ConfigurationManager.GetConfig().UI.WorkshopProgressBar;
+            var margin = new Vector2(0, - (progressBarConfig.Height + progressBarConfig.MarginBottom));
+
+            _progressBar = new WorkshopProgressBar(
+                new Vector2(squareX, squareY) * Constants.TileSize + margin,
+                buildingWidth,
+                new Color(52, 94, 235)
+            );
         }
 
         public override void Update(GameTime gameTime)
@@ -162,7 +176,16 @@ namespace GameLab
                 );
                 indicator.Draw(gameTime, spriteBatch, position);
             }
-            
+
+            // Draw progress bar
+            if (orders.Count > 0)
+            {
+                var order = orders.Peek();
+                var percentage = order.PercentageComplete(gameTime);
+
+                _progressBar.Draw(spriteBatch, percentage);
+            }
+
             // if (orders.Count == 0) 
             // {
             //     for (int i = 0; i < _config.Ingredients.Length; i++)

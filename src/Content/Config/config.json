@@ -60,7 +60,11 @@
     "requiredIngredientIndicator": {
         "animationSpeed": 5.0,
         "animationScale": 2.0,
-        "textureScale": 0.5
+        "textureScale": 0.8 
+    },
+    "workshopProgressBar": {
+      "height": 5,
+      "marginBottom": 5
     }
   },
   "audio": {

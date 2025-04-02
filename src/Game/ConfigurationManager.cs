@@ -33,6 +33,15 @@ namespace GameLab
                 }
 
                 public RequiredIngredientIndicatorConfig RequiredIngredientIndicator { get; set; }
+
+                public class WorkshopProgressBarConfig
+                {
+                    public float Height { get; set; }
+                    public string Color { get; set; }
+                    public float MarginBottom { get; set; }
+                }
+
+                public WorkshopProgressBarConfig WorkshopProgressBar { get; set; }
             }
 
             public class AudioConfig
