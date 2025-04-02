@@ -118,9 +118,11 @@ namespace GameLab
                 // Check if order is done
                 if (order.Complete(gameTime))
                 {
-                    // Replace any previously finished barrel with the new one
+                    // Replace any previously finished item with the new one
                     _readyItem = order.team;
                     orders.Dequeue();
+
+                    CraftingCompleteSound(_config.Output);
 
                     if (orders.Count == 0)
                     {
@@ -257,6 +259,38 @@ namespace GameLab
             // Player is on the correct team
             _readyItem = null;
             return _config.Output;
+        }
+
+        public void CraftingCompleteSound(Item item) {
+            string name = "";
+            switch (item) {
+                case Item.EmptyBarrel:
+                    name = "barrelCrafted";
+                    break;
+                case Item.Compass:
+                    name = "compassCrafted";
+                    break;
+                case Item.PegLeg:
+                    name = "pegLegCrafted";
+                    break;
+                case Item.Weapon:
+                    name = "swordCrafted";
+                    break;
+                case Item.FilledBarrel:
+                    name = "waterBarrelCrafted";
+                    break;
+                default:
+                    name = "itemPickUp";
+                    break;
+            }
+
+            // pass relevant values for sound panning
+            //float squareX = (Location.X / Constants.TileSize);
+            float squareX = 1f;
+            //float mapWidth = _game.Map.GetLength(1);
+            float mapWidth = 1f;
+
+            SoundManager.PlaySound(name, squareX, mapWidth);
         }
     }
 }

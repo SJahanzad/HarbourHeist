@@ -673,7 +673,7 @@ namespace GameLab
                     name = "woodPickUp";
                     break;
                 case Item.Iron:
-                    name = "woodPickUp";
+                    name = "ironPickUp";
                     break;
                 case Item.Weapon:
                     name = "swordPickUp";

@@ -55,6 +55,12 @@ public static class SoundManager
         {
             SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict[name];
 
+            // Check if the sound is already playing
+            if (curSoundEffectInstance.State == SoundState.Playing)
+            {
+                curSoundEffectInstance.Stop();  // Stop the current sound if it's still playing
+            }
+
             float panFactor = 0.7f;
 ;
             float nx = 2 * (x / width) - 1; //calculate panning
