@@ -14,6 +14,7 @@ namespace GameLab
             _building = building;
             _texture = Utils.CreateBorderEllipseTexture(
                 game.GraphicsDevice,
+                building.Width * Constants.TileSize * 2,
                 building.Width * Constants.TileSize,
                 Color.White
             );

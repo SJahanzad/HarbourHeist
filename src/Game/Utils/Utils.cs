@@ -47,30 +47,28 @@ namespace GameLab
          */
         public static Texture2D CreateBorderEllipseTexture(
             GraphicsDevice graphics,
-            int radius,
+            int width,
+            int height,
             Color color
         )
         {
-            var a = radius;
-            var b = radius / 2;
+            Texture2D texture = new Texture2D(graphics, width, height);
 
-            Texture2D texture = new Texture2D(graphics, radius * 2, radius * 2);
-
-            Color[] data = new Color[(radius * 2) * (radius * 2)];
+            Color[] data = new Color[width * height];
 
             for (int i = 0; i < data.Length; i++)
             {
                 data[i] = Color.Transparent;
             }
 
-            for (int i = 0; i < radius * 2; i++)
+            for (int i = 0; i < height; i++)
             {
-                for (int j = 0; j < radius * 2; j++)
+                for (int j = 0; j < width; j++)
                 {
-                    var y = i - radius;
-                    var x = j - radius;
+                    var y = i - height / 2;
+                    var x = j - width / 2;
 
-                    var distanceSquared = Math.Pow(x, 2) / Math.Pow(a, 2) + Math.Pow(y, 2) / Math.Pow(b, 2);
+                    var distanceSquared = Math.Pow(x, 2) / Math.Pow(width / 2, 2) + Math.Pow(y, 2) / Math.Pow(height / 2, 2);
 
                     if (distanceSquared < 1)
                     {
@@ -82,7 +80,7 @@ namespace GameLab
                             (byte) (color.B * opacity),
                             (byte) (opacity * 255)
                         );
-                        data[i * radius * 2 + j] = currColor;
+                        data[i * width + j] = currColor;
                     }
                 }
             }
