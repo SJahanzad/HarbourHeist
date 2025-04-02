@@ -45,6 +45,16 @@ namespace GameLab
                     Constants.TileSize * Width,
                     Constants.TileSize * Height
                 ),
+                normalTint
+            );
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(
+                    (int) position.X,
+                    (int) position.Y,
+                    Constants.TileSize * Width,
+                    Constants.TileSize * Height
+                ),
                 Focused ? focusedTint : normalTint
             );
 
