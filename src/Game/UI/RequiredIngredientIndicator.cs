@@ -60,8 +60,8 @@ namespace GameLab
             // Calculate scale to fit into the indicator
             var itemTexture = Utils.GetItemTexture(Item);
             var itemScale = Math.Min(
-                (float) (Width * 0.9) / itemTexture.Width,
-                (float) (Width * 0.9) / itemTexture.Height
+                (float) (Width * 0.85) / itemTexture.Width,
+                (float) (Width * 0.85) / itemTexture.Height
             );
 
             // Draw item texture
