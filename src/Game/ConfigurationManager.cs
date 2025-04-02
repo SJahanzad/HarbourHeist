@@ -42,6 +42,15 @@ namespace GameLab
                 }
 
                 public WorkshopProgressBarConfig WorkshopProgressBar { get; set; }
+
+                public class IteamReadyIndicatorConfig
+                {
+                    public float MaxScale { get; set; }
+                    public float MinScale { get; set; }
+                    public float AnimationSpeed { get; set; }
+                }
+
+                public IteamReadyIndicatorConfig ItemReadyIndicator { get; set; }
             }
 
             public class AudioConfig

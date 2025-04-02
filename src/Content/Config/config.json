@@ -65,6 +65,11 @@
     "workshopProgressBar": {
       "height": 5,
       "marginBottom": 5
+    },
+    "itemReadyIndicator": {
+      "minScale": 0.6,
+      "maxScale": 0.8,
+      "animationSpeed": 2
     }
   },
   "audio": {

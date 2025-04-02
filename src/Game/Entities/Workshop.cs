@@ -54,13 +54,14 @@ namespace GameLab
         // Keep track of required ingredients
         private Item[] _ingredients;
         private List<Item> _currentRequiredIngredients;
-        private List<RequiredIngredientIndicator> _requiredIngredientIndicators;
 
-        // Progress bar
+        // UI elements
         private WorkshopProgressBar _progressBar;
+        private List<RequiredIngredientIndicator> _requiredIngredientIndicators;
+        private ItemReadyIndicator _itemReadyIndicator;
 
         // Queue of items ready for pickup 
-        private Queue<Team> readyItems;
+        private Team? _readyItem;
 
         // The configuration of the workshop
         private WorkshopConfig _config;
@@ -86,10 +87,10 @@ namespace GameLab
                 _requiredIngredientIndicators.Add(new RequiredIngredientIndicator(ingredient));
             }
             
-            readyItems = new Queue<Team>();
+            _readyItem = null;
             orders = new Queue<Order>();
 
-            // Progress bar
+            // UI elements
             var buildingWidth = Constants.TileSize * Width;
             var progressBarConfig = ConfigurationManager.GetConfig().UI.WorkshopProgressBar;
             var margin = new Vector2(0, - (progressBarConfig.Height + progressBarConfig.MarginBottom));
@@ -99,6 +100,8 @@ namespace GameLab
                 buildingWidth,
                 new Color(52, 94, 235)
             );
+
+            _itemReadyIndicator = new ItemReadyIndicator(game, this);
         }
 
         public override void Update(GameTime gameTime)
@@ -109,17 +112,14 @@ namespace GameLab
                 Order order = orders.Peek();
                 if (!order.Started(gameTime))
                 {
-                    System.Console.WriteLine("Crafting started");
                     order.Start(gameTime);
                 }
 
                 // Check if order is done
                 if (order.Complete(gameTime))
                 {
-                    System.Console.WriteLine("Crafting complete");
                     // Replace any previously finished barrel with the new one
-                    readyItems.Clear(); 
-                    readyItems.Enqueue(order.team);
+                    _readyItem = order.team;
                     orders.Dequeue();
 
                     if (orders.Count == 0)
@@ -137,6 +137,13 @@ namespace GameLab
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
+            // Draw item ready indicator
+            if (_readyItem != null)
+            {
+                _itemReadyIndicator.Draw(gameTime, spriteBatch, _readyItem);
+            }
+
+            // Draw building
             Texture2D texture;
             switch (_config.Type)
             {
@@ -185,82 +192,6 @@ namespace GameLab
 
                 _progressBar.Draw(spriteBatch, percentage);
             }
-
-            // if (orders.Count == 0) 
-            // {
-            //     for (int i = 0; i < _config.Ingredients.Length; i++)
-            //     {
-            //         Item ingredient = _config.Ingredients[i];
-            //
-            //         // Check the storage value; if 0, draw the icon
-            //         if (storage.ContainsKey(ingredient) && storage[ingredient] == 0)
-            //         {
-            //             // Calculate position for this icon
-            //             centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
-            //             // Draw the ingredient icon (using your existing ItemDrawer)
-            //             ItemDrawer.Draw(spriteBatch, ingredient, centeredTopOfWorkshopShifted);
-            //         }
-            //     }
-            // }
-            //
-            // // Show Crafting Progress
-            // Vector2 progressBarPosition = centeredTopOfWorkshopShifted + new Vector2(itemIconSize/2, -itemIconSize/2);
-            // if (orders.Count > 0)
-            // {
-            //     Order order = orders.Peek();
-            //     float percentage = order.PercentageComplete(gameTime);
-            //
-            //     //progress pie chart, made from pregenerated pie charts
-            //     int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
-            //     spriteBatch.Draw(
-            //         Art.PieTextures[index, orders.Peek().team.TeamNumber],
-            //         progressBarPosition,
-            //         Color.White
-            //     );  
-            // }
-            //
-            // // Draw ready item
-            // Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize / 2);
-            // if (readyItems.Count > 0)
-            // {
-            //     ItemDrawer.Draw(
-            //         spriteBatch,
-            //         _config.Output,
-            //         readyItemPosition
-            //     );
-            //
-            //     // Instead of drawing team number text, draw a border around the output item.
-            //     // Decide on a border color based on team. For example, if TeamNumber 1 = white, otherwise black.
-            //     Color borderColor = (readyItems.Peek().TeamNumber == 1) ? Color.White : Color.Black;
-            //
-            //     // Calculate the top-left corner of the image
-            //     Vector2 topLeft = readyItemPosition - new Vector2(itemIconSize / 2f, itemIconSize / 2f);
-            //
-            //     // Use a smaller border thickness
-            //     int borderThickness = 2;
-            //
-            //     // Create a rectangle that exactly matches the image, then shrink it a bit so the border draws inside
-            //     Rectangle borderRect = new Rectangle(
-            //         (int)topLeft.X,
-            //         (int)topLeft.Y,
-            //         itemIconSize,
-            //         itemIconSize
-            //     );
-            //     // Shrink the rectangle by 2 pixels total (1 on each side)
-            //     borderRect.Inflate(0, 0);
-            //
-            //
-            //
-            //     // Draw top border
-            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderRect.Width, borderThickness), borderColor);
-            //     // Draw left border
-            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderThickness, borderRect.Height), borderColor);
-            //     // Draw bottom border
-            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y + borderRect.Height - borderThickness, borderRect.Width, borderThickness), borderColor);
-            //     // Draw right border
-            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X + borderRect.Width - borderThickness, borderRect.Y, borderThickness, borderRect.Height), borderColor);
-            //
-            // }
         }
 
         /**
@@ -304,7 +235,6 @@ namespace GameLab
                         duration
                     )
                 );
-                System.Console.WriteLine("Crafting started");
             }
 
             return true;
@@ -318,21 +248,14 @@ namespace GameLab
          */
         public Item PickUp(Player player)
         {
-            // Check if there is an item ready for pickup
-            if (readyItems.Count == 0)
-            {
-                return Item.None;
-            }
-
             // Check if the player is on the correct team
-            Team team = readyItems.Peek();
-            if (team != player.Team)
+            if (_readyItem != player.Team)
             {
                 return Item.None;
             }
 
             // Player is on the correct team
-            readyItems.Dequeue();
+            _readyItem = null;
             return _config.Output;
         }
     }

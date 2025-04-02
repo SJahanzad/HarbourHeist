@@ -43,6 +43,55 @@ namespace GameLab
         }
 
         /**
+         * Create border circle texture.
+         */
+        public static Texture2D CreateBorderEllipseTexture(
+            GraphicsDevice graphics,
+            int radius,
+            Color color
+        )
+        {
+            var a = radius;
+            var b = radius / 2;
+
+            Texture2D texture = new Texture2D(graphics, radius * 2, radius * 2);
+
+            Color[] data = new Color[(radius * 2) * (radius * 2)];
+
+            for (int i = 0; i < data.Length; i++)
+            {
+                data[i] = Color.Transparent;
+            }
+
+            for (int i = 0; i < radius * 2; i++)
+            {
+                for (int j = 0; j < radius * 2; j++)
+                {
+                    var y = i - radius;
+                    var x = j - radius;
+
+                    var distanceSquared = Math.Pow(x, 2) / Math.Pow(a, 2) + Math.Pow(y, 2) / Math.Pow(b, 2);
+
+                    if (distanceSquared < 1)
+                    {
+                        var opacity = Math.Min(Math.Pow(distanceSquared + 0.15, 3), 1);
+
+                        var currColor = new Color(
+                            (byte) (color.R * opacity),
+                            (byte) (color.G * opacity),
+                            (byte) (color.B * opacity),
+                            (byte) (opacity * 255)
+                        );
+                        data[i * radius * 2 + j] = currColor;
+                    }
+                }
+            }
+
+            texture.SetData(data);
+            return texture;
+        }
+
+        /**
          * Create the texture of a rectangle
          */
         public static Texture2D CreateRectangleTexture(
