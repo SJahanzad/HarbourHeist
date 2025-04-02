@@ -7,9 +7,9 @@ namespace GameLab
     public class GamePadWrapper : IPlayerInputWrapper
     {
         // Key mapping
-        private const Buttons PICK_UP_KEY = Buttons.Y;
-        private const Buttons DROP_OFF_KEY = Buttons.A;
-        private const Buttons DASH_KEY = Buttons.B;
+        private const Buttons PICK_UP_KEY = Buttons.A;
+        private const Buttons DROP_OFF_KEY = Buttons.B;
+        private const Buttons DASH_KEY = Buttons.RightTrigger;
         private const Buttons INVENTORY_LEFT_KEY = Buttons.LeftShoulder;
         private const Buttons INVENTORY_RIGHT_KEY = Buttons.RightShoulder;
         private const Buttons TOGGLE_JOIN_SHIP_KEY = Buttons.A;
