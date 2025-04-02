@@ -1,7 +1,9 @@
-using System; using System.IO;
+using System;
+using System.IO;
 using Microsoft.Xna.Framework.Input;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 
 namespace GameLab
 {
@@ -22,6 +24,15 @@ namespace GameLab
                 public float PlayerFontScale { get; set;}
                 public float InventoryOpenDuration { get; set; }
                 public float RumbleDuration { get; set; }
+
+                public class RequiredIngredientIndicatorConfig
+                {
+                    public float AnimationSpeed { get; set; }
+                    public float AnimationScale { get; set; }
+                    public float TextureScale { get; set; }
+                }
+
+                public RequiredIngredientIndicatorConfig RequiredIngredientIndicator { get; set; }
             }
 
             public class AudioConfig
@@ -114,6 +125,19 @@ namespace GameLab
         public static void Initialize()
         {
             LoadConfig();
+        }
+
+        /**
+         * Updates the configuration manager.
+         * This should be called in GameLabGame.Update().
+         */
+        public static void Update(GameTime gameTime)
+        {
+            _keyboardInputWrapper.Update(gameTime);
+            if (_keyboardInputWrapper.IsButtonDown(Keys.F5))
+            {
+                LoadConfig();
+            }
         }
 
         /**

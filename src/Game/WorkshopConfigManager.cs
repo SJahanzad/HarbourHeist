@@ -70,6 +70,20 @@ namespace GameLab
         }
 
         /**
+         * Updates the workshop configuration manager.
+         * This should be called in GameLabGame.Update().
+         */
+        public static void Update(GameTime gameTime)
+        {
+            _keyboardInputWrapper.Update(gameTime);
+
+            if (_keyboardInputWrapper.IsButtonDown(Keys.F5))
+            {
+                LoadConfig();
+            }
+        }
+
+        /**
          * Loads the building configuration from the JSON file.
          */
         public static void LoadConfig()
@@ -106,14 +120,6 @@ namespace GameLab
                 }
                 _workshopConfigs[config.Type] = config;
             }
-        }
-
-        /**
-         * Updates the building configuration manager.
-         * This should be called in the game's update loop.
-         */
-        public static void Update(GameTime gameTime)
-        {
         }
 
         /**

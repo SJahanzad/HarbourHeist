@@ -115,7 +115,7 @@ namespace GameLab
             _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
             _graphics.PreferredBackBufferHeight = GraphicsDevice.DisplayMode.Height;
             _graphics.HardwareModeSwitch = false;
-            _graphics.IsFullScreen = false;
+            _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
@@ -212,7 +212,8 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            //ConfigurationManager.Update();
+            ConfigurationManager.Update(gameTime);
+            WorkshopConfigManager.Update(gameTime);
             var config = ConfigurationManager.GetConfig();
 
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
