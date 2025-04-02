@@ -108,7 +108,7 @@ namespace GameLab
             {
                 _powerUpStart = curTime;
             }
-            if(_inventoryStart != 0)
+            if(_powerUpStart != 0)
             {
                 if(curTime - _powerUpStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
                 {

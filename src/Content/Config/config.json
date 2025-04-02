@@ -58,9 +58,9 @@
     "inventoryOpenDuration": 1.0,
     "rumbleDuration": 0.05,
     "requiredIngredientIndicator": {
-        "animationSpeed": 5.0,
-        "animationScale": 2.0,
-        "textureScale": 0.8 
+      "animationSpeed": 5.0,
+      "animationScale": 2.0,
+      "textureScale": 0.8
     },
     "workshopProgressBar": {
       "height": 5,
@@ -73,7 +73,7 @@
     }
   },
   "audio": {
-    "musicVolume": 0.2,
+    "musicVolume": 0.5,
     "soundEffectVolume": 0.8
   },
   "droppedItem": {
