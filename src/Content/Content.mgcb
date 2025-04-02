@@ -74,6 +74,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Buildings/Mine.png
 
+#begin Art/Buildings/RequiredIngredientIndicator.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/RequiredIngredientIndicator.png
+
 #begin Art/Buildings/Smith.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -470,18 +482,6 @@
 /processorParam:TextureFormat=Color
 /build:Art/pieCharts/white_pie_90.png
 
-#begin Art/Buildings/RequiredIngredientIndicator.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/Buildings/RequiredIngredientIndicator.png
-
 #begin Art/Pirate/Dark.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -727,6 +727,30 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/Pirates/pirateVocal.wav
+
+#begin Audio/PowerUps/InventoryUnion.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/InventoryUnion.wav
+
+#begin Audio/PowerUps/PowerUpPickUp.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/PowerUpPickUp.wav
+
+#begin Audio/PowerUps/SpeedupOver.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/SpeedupOver.wav
+
+#begin Audio/PowerUps/SpeedUpStart.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/SpeedUpStart.wav
 
 #begin Font/Font.spritefont
 /importer:FontDescriptionImporter

@@ -398,6 +398,7 @@ namespace GameLab
                         if (collected)
                         {
                             powerUp.Collect();
+                            PlayerSound("PowerUpPickUp");
                         }
                     }
                 }
@@ -407,7 +408,6 @@ namespace GameLab
             // Check if player wants to use power-up 
             if (_playerInput.ShowPowerUp() && _playerInput.PickUpPressed())
             {
-                PlayerSound("arr1");
                 var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
 
                 if (powerUpUsed == PowerUp.InventoryUnion)
@@ -418,8 +418,6 @@ namespace GameLab
                     if (itemSelected != Item.None)
                     {
                         Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
-                        PlayerSound("pirate");
-                        PlayerSound("itemDrop");
                         RemoveSelectedItem();
                     }
                     else
@@ -430,6 +428,7 @@ namespace GameLab
                         _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                 }
+                PlayPowerUpSound(powerUpUsed);
             }
             else if (_playerInput.ShowPowerUp() && _playerInput.DropOffPressed())
             {
@@ -680,6 +679,26 @@ namespace GameLab
                     break;
                 default:
                     name = "itemPickUp";
+                    break;
+            }
+            // pass relevant values for sound panning
+            float squareX = (Location.X / Constants.TileSize);
+            float mapWidth = _game.Map.GetLength(1);
+
+            SoundManager.PlaySound(name, squareX, mapWidth);
+        }
+
+        public void PlayPowerUpSound(PowerUp? powerUp) {
+            string name = "";
+            switch (powerUp) {
+                case PowerUp.Speed:
+                    name = "SpeedupStart";
+                    break;
+                case PowerUp.InventoryUnion:
+                    name = "InventoryUnion";
+                    break;
+                default:
+                    name = "PowerUpPickUp";
                     break;
             }
             // pass relevant values for sound panning

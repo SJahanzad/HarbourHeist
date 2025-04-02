@@ -26,7 +26,8 @@ public static class SoundManager
             { "PickUp", new List<string> { "itemPickUp", "mapPickUp", "woodPickUp", "ironPickUp", "swordPickUp" } },
             { "Drop", new List<string> { "itemDrop", "mapDrop" } },
             { "Crafted", new List<string> { "barrelCrafted", "compassCrafted", "pegLegCrafted", "swordCrafted", "waterBarrelCrafted"} },
-            { "Pirates", _PirateSounds }
+            { "Pirates", _PirateSounds },
+            { "PowerUps", new List<string> { "PowerUpPickUp", "InventoryUnion", "SpeedupOver", "SpeedupStart"} },
         };
 
     
