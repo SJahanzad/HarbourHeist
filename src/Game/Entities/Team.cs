@@ -20,7 +20,7 @@ namespace GameLab
         public Color Color {
             get
             {
-                return TeamNumber == 0 ? Color.White : Color.Black;
+                return TeamNumber == 0 ? Color.Black : Color.White;
             }
         }
         
