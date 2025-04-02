@@ -16,7 +16,7 @@ namespace GameLab
         protected string Character {
             get
             {
-                var config = ConfigurationManager.GetConfig();
+                var config = GetConfig();
                 if (_playerIndex == PlayerIndex.One || _playerIndex == PlayerIndex.Three)
                 {
                     return config.Player.PlayerCharacters[0];
@@ -32,7 +32,7 @@ namespace GameLab
         {
             get
             {
-                var config = ConfigurationManager.GetConfig();
+                var config = GetConfig();
                 var maxVelocity = config.Player.MaxPlayerVelocity;
                 var character = config.Player.Characters[Character];
                 if (character != null && character.ContainsKey("maxPlayerVelocity"))
@@ -57,7 +57,7 @@ namespace GameLab
         {
             get
             {
-                var config = ConfigurationManager.GetConfig();
+                var config = GetConfig();
                 var acceleration = config.Player.PlayerAcceleration;
                 var character = config.Player.Characters[Character];
                 if (character != null && character.ContainsKey("playerAcceleration"))
@@ -81,7 +81,7 @@ namespace GameLab
         {
             get
             {
-                var config = ConfigurationManager.GetConfig();
+                var config = GetConfig();
                 var deceleration = config.Player.PlayerDeceleration;
                 var character = config.Player.Characters[Character];
                 if (character != null && character.ContainsKey("playerDeceleration"))
@@ -105,7 +105,7 @@ namespace GameLab
         {
             get
             {
-                var config = ConfigurationManager.GetConfig();
+                var config = GetConfig();
                 var hitboxRadius = config.Player.PlayerHitboxRadius;
                 var character = config.Player.Characters[Character];
                 if (character != null && character.ContainsKey("playerHitboxRadius"))
@@ -120,7 +120,7 @@ namespace GameLab
         {
             get
             {
-                var config = ConfigurationManager.GetConfig();
+                var config = GetConfig();
                 int inventorySize = config.Player.InventorySize;
                 var character = config.Player.Characters[Character];
                 if (character != null && character.ContainsKey("inventorySize"))
@@ -234,6 +234,7 @@ namespace GameLab
 
             DrawNametag(spriteBatch);
             DrawInventory(spriteBatch);
+            DrawPowerUp(spriteBatch);
         }
 
         // Draw Nametag
@@ -243,8 +244,8 @@ namespace GameLab
             bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is LobbyShip);
             if (_playerInput.ShowInventory() || closeToBuilding) return;
 
-            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
-            float fontScale = ConfigurationManager.GetConfig().UI.PlayerFontScale;
+            int itemIconSize = GetConfig().UI.ItemIconSize;
+            float fontScale = GetConfig().UI.PlayerFontScale;
 
             string playerName = "P" + _playerNumber;
             Vector2 textSize = Art.Font.MeasureString(playerName) * fontScale;
@@ -267,17 +268,15 @@ namespace GameLab
             spriteBatch.DrawString(Art.Font, playerName,textLoc, Color.White, fontScale);
         }
 
-        /** 
-         * Draw the player's inventory.
-         */
+        // Draw Inventory
         private void DrawInventory(SpriteBatchWrapper spriteBatch)
         {
             //Inventory should be drawn if button pressed or player is close to the right building
             bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is LobbyShip);
             if (!_playerInput.ShowInventory() && !closeToBuilding) return;
 
-            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
-            float fontScale = ConfigurationManager.GetConfig().UI.PlayerFontScale;
+            int itemIconSize = GetConfig().UI.ItemIconSize;
+            float fontScale = GetConfig().UI.PlayerFontScale;
 
             Vector2 inventoryLocation = new(
                 Location.X - itemIconSize,
@@ -299,12 +298,43 @@ namespace GameLab
             }
         }
 
+        // Draw Powerup Menu
+        private void DrawPowerUp(SpriteBatchWrapper spriteBatch)
+        {
+            if(!_playerInput.ShowPowerUp()) return;
+
+            int itemIconSize = GetConfig().UI.ItemIconSize;
+            
+            Vector2 powerUpLocation = new(
+                Location.X + Constants.TileSize,
+                Location.Y - itemIconSize/2
+            );
+
+            Vector2 progressLocation = new(
+                powerUpLocation.X,
+                powerUpLocation.Y
+            );
+
+            ItemDrawer.DrawForPowerUp(
+                spriteBatch,
+                PowerUpManager.CollectedPowerUp,
+                powerUpLocation
+            );
+
+            /*int index = (int)(MathHelper.Clamp(_playerInput.PowerUpPercent(), 0f, 1f) * 10);
+            spriteBatch.Draw(
+                Art.PieTextures[index, Team.TeamNumber],
+                progressLocation,
+                Color.White
+            );*/
+        }
+
         /**
          * Handle player's dashing.
          */
         private void UpdateDash(GameTime gameTime)
         {
-            Config config = ConfigurationManager.GetConfig();
+            Config config = GetConfig();
 
             double totalSeconds = gameTime.TotalGameTime.TotalSeconds;
 
@@ -349,7 +379,7 @@ namespace GameLab
             // Check if player is close enough to a power-up to collect it
             var powerUps = _game.PowerUpsToCollect;
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
-            var config = ConfigurationManager.GetConfig();
+            var config = GetConfig();
 
             // Check if player is close enough to a power-up to collect it
             foreach (var powerUp in powerUps)
@@ -375,8 +405,9 @@ namespace GameLab
 
 
             // Check if player wants to use power-up 
-            if (_playerInput.UsePowerUpPressed())
+            if (_playerInput.ShowPowerUp() && _playerInput.PickUpPressed())
             {
+                PlayerSound("arr1");
                 var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
 
                 if (powerUpUsed == PowerUp.InventoryUnion)
@@ -387,7 +418,7 @@ namespace GameLab
                     if (itemSelected != Item.None)
                     {
                         Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
-                        PlayerSound("itemPickup");
+                        PlayerSound("pirate");
                         PlayerSound("itemDrop");
                         RemoveSelectedItem();
                     }
@@ -396,9 +427,14 @@ namespace GameLab
                         PowerUpManager.PowerUpUsesLeft++;
 
                         // Vibrate
-                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
+                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                 }
+            }
+            else if (_playerInput.ShowPowerUp() && _playerInput.DropOffPressed())
+            {
+                PowerUpManager.RemovePowerUp();
+                PlayerSound("itemDrop");
             }
         }
 
@@ -420,7 +456,7 @@ namespace GameLab
             float minDistance = float.MaxValue;
             InteractiveBuilding closestInteractiveBuilding = null;
 
-            int playerRange = ConfigurationManager.GetConfig().Player.PlayerRange;
+            int playerRange = GetConfig().Player.PlayerRange;
 
             for (int deltaY = -playerRange; deltaY <= playerRange; deltaY++)
             {
@@ -509,7 +545,7 @@ namespace GameLab
                     else
                     {
                         // TODO: Handle case where player is already in the team
-                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
+                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                 }
             }
@@ -529,7 +565,7 @@ namespace GameLab
                     }
                     else
                     {
-                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
+                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                 }
 
@@ -539,7 +575,7 @@ namespace GameLab
                     if (InventoryFull())
                     {
                         // TODO: Handle full inventories (for now vibrate)
-                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
+                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                     else
                     {
@@ -552,7 +588,7 @@ namespace GameLab
                         else
                         {
                             // TODO> Handle case where workshop has no items to pick up
-                            _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
+                            _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                         }
                     }
                 }
@@ -574,7 +610,7 @@ namespace GameLab
                     }
                     else
                     {
-                        _playerInput.Rumble(gameTime, ConfigurationManager.GetConfig().UI.RumbleDuration);
+                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                 }
             }
@@ -588,7 +624,7 @@ namespace GameLab
             // Check if player is close enough to a dropped item to pick it up
             var droppedItems = _game.DroppedItems;
 
-            var droppedItemHitboxRadius = ConfigurationManager.GetConfig().DroppedItem.HitboxRadius;
+            var droppedItemHitboxRadius = GetConfig().DroppedItem.HitboxRadius;
             var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);
 
             if (!_playerInput.PickUpDown())

@@ -29,6 +29,8 @@ namespace GameLab
 
         public bool UsePowerUpPressed();
 
+        public bool ShowPowerUp();
+
         public void Rumble(GameTime gameTime, float duration);
     }
 }

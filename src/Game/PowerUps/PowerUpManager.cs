@@ -68,8 +68,7 @@ namespace GameLab
                 // Check if the power-up has expired 
                 if (currentTime - _powerUpActivationTime > effectDuration)
                 {
-                    HaveActivePowerUp = false;
-                    CollectedPowerUp = null;
+                    RemovePowerUp();
                 }
             }
         }
@@ -113,13 +112,19 @@ namespace GameLab
                     Debug.Assert(PowerUpUsesLeft == 0);
 
                     // Power-up has been used up
-                    HaveActivePowerUp = false;
-                    CollectedPowerUp = null;
+                    RemovePowerUp();
                 }
                 return result;
             }
 
             return null;
+        }
+
+        // Remove the powerup
+        public void RemovePowerUp()
+        {
+            HaveActivePowerUp = false;
+            CollectedPowerUp = null;
         }
 
         /**

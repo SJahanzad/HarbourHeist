@@ -85,19 +85,34 @@ namespace GameLab
 
             _oldState = _currentState;
             _currentState = newState;
+            float curTime = (float) gameTime.TotalGameTime.TotalSeconds;
 
             // Manage Inventory
             if(InventoryLeftPressed() || InventoryRightPressed())
             {
                 _showInventory = true;
-                _inventoryStart = (float) gameTime.TotalGameTime.TotalSeconds;
+                _inventoryStart = curTime;
             }
+
             // Hide inventory
             if(_showInventory == true)
             {
-                if((float) gameTime.TotalGameTime.TotalSeconds - _inventoryStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
+                if(curTime - _inventoryStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
                 {
                     _showInventory = false;
+                }
+            }
+
+            // Manage PowerUps
+            if(UsePowerUpPressed())
+            {
+                _powerUpStart = curTime;
+            }
+            if(_inventoryStart != 0)
+            {
+                if(curTime - _powerUpStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
+                {
+                    _powerUpStart = 0;
                 }
             }
         }
@@ -126,6 +141,12 @@ namespace GameLab
             return IsButtonPressed(Keys.Enter);
         }
 
+        // PowerUp
+        private float _powerUpStart = 0;
+        public bool ShowPowerUp()
+        {
+            return _powerUpStart != 0;
+        }
         public bool UsePowerUpPressed()
         {
             return IsButtonPressed(Keys.LeftShift);

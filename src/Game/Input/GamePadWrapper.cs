@@ -36,6 +36,7 @@ namespace GameLab
 
             _oldState = _currentState;
             _currentState = newState;
+            float curTime = (float) gameTime.TotalGameTime.TotalSeconds;
 
             // Check if rumble should stop
             if (_rumbleDuration > 0)
@@ -50,15 +51,28 @@ namespace GameLab
             if(InventoryLeftPressed() || InventoryRightPressed())
             {
                 _showInventory = true;
-                _inventoryStart = (float) gameTime.TotalGameTime.TotalSeconds;
+                _inventoryStart = curTime;
             }
             // Hide inventory
-            if(_showInventory == true)
+            if (_showInventory == true)
             {
-                if(gameTime.TotalGameTime.TotalSeconds - _inventoryStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
+                if (curTime - _inventoryStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
                 {
                     _inventoryStart = 0;
                     _showInventory = false;
+                }
+            }
+
+            // Manage PowerUps
+            if(UsePowerUpPressed())
+            {
+                _powerUpStart = curTime;
+            }
+            if(_inventoryStart != 0)
+            {
+                if(curTime - _powerUpStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
+                {
+                    _powerUpStart = 0;
                 }
             }
         }
@@ -138,6 +152,12 @@ namespace GameLab
         public bool ToggleJoinShipPressed()
         {
             return IsButtonPressed(TOGGLE_JOIN_SHIP_KEY);
+        }
+
+        private float _powerUpStart = 0;
+        public bool ShowPowerUp()
+        {
+            return _powerUpStart != 0;
         }
         public bool UsePowerUpPressed()
         {

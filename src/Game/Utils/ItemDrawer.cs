@@ -122,5 +122,52 @@ namespace GameLab
                 );
             }
         }
+
+        // PowerUp inv drawing
+        public static void DrawForPowerUp(SpriteBatchWrapper spriteBatch, PowerUp? powerUp, Vector2 position)
+        {            
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+
+            // Draw the item background
+            spriteBatch.Draw(
+                Art.Selected, 
+                new Rectangle(
+                    (int) position.X - itemIconSize / 2,
+                    (int) position.Y - itemIconSize / 2,
+                    itemIconSize,
+                    itemIconSize
+                ),
+                Color.White
+            );
+
+            Texture2D texture = null;
+            switch (powerUp)
+            {
+                case PowerUp.Speed:
+                    texture = Art.PowerUpSpeed;
+                    break;
+                case PowerUp.InventoryUnion:
+                    texture = Art.PowerUpInventoryUnion;
+                    break;
+                default:
+                    //No powerups currently
+                    texture = null;
+                    break;
+            }
+
+            if (texture != null)
+            {
+                spriteBatch.Draw(
+                    texture, 
+                    new Rectangle(
+                        (int) position.X - itemIconSize / 2,
+                        (int) position.Y - itemIconSize / 2,
+                        itemIconSize,
+                        itemIconSize
+                    ),
+                    Color.White
+                );
+            }
+        }
     }
 }
