@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace GameLab
 {
@@ -50,8 +51,10 @@ namespace GameLab
             }
         }
 
-        // How many of each ingredient is stored in the building
-        private Dictionary<Item, int> storage;
+        // Keep track of required ingredients
+        private Item[] _ingredients;
+        private List<Item> _currentRequiredIngredients;
+        private List<RequiredIngredientIndicator> _requiredIngredientIndicators;
 
         // Queue of items ready for pickup 
         private Queue<Team> readyItems;
@@ -70,11 +73,14 @@ namespace GameLab
         ) : base(game, squareX, squareY, config.Width, config.Height)
         {
             _config = config;
-            storage = new Dictionary<Item, int>();
+
+            _currentRequiredIngredients = new List<Item>();
+            _requiredIngredientIndicators = new List<RequiredIngredientIndicator>();
 
             foreach (Item ingredient in _config.Ingredients)
             {
-                storage[ingredient] = 0;
+                _currentRequiredIngredients.Add(ingredient);
+                _requiredIngredientIndicators.Add(new RequiredIngredientIndicator(ingredient));
             }
             
             readyItems = new Queue<Team>();
@@ -101,179 +107,137 @@ namespace GameLab
                     readyItems.Clear(); 
                     readyItems.Enqueue(order.team);
                     orders.Dequeue();
-                }
 
+                    if (orders.Count == 0)
+                    {
+                        // Reset required ingredients
+                        foreach (Item ingredient in _config.Ingredients)
+                        {
+                            _currentRequiredIngredients.Add(ingredient);
+                            _requiredIngredientIndicators.Add(new RequiredIngredientIndicator(ingredient));
+                        }
+                    }
+                }
             }
         }
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
+            Texture2D texture;
             switch (_config.Type)
             {
                 case WorkshopType.Cooper:
-                    Draw(spriteBatch, Art.Cooper);
+                    texture = Art.Cooper;
                     break;
                 case WorkshopType.Well:
-                    Draw(spriteBatch, Art.Well);
+                    texture = Art.Well;
                     break;
                 case WorkshopType.Smith:
-                    Draw(spriteBatch, Art.Smith);
+                    texture = Art.Smith;
                     break;
                 case WorkshopType.Carpenter:
-                    Draw(spriteBatch, Art.Carpenter);
+                    texture = Art.Carpenter;
                     break;
                 case WorkshopType.Market:
-                    Draw(spriteBatch, Art.Market);
+                    texture = Art.Market;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }
+            Draw(spriteBatch, texture);
 
-            // Adjust drawn sizes according to config
-            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
-            float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
-            
             Vector2 screenPosition = new Vector2(SquareX, SquareY) * Constants.TileSize;
 
-            // Draw items
-            int numberOfItems = storage.Keys.Count + 2;
-            Vector2 centeredTopOfWorkshop = new(
-                screenPosition.X + Constants.TileSize/2 ,
-                screenPosition.Y - itemIconSize/2
-            );
+            // Draw required ingredient indicators
+            var numIndicators = _requiredIngredientIndicators.Count;
+            var totalIndicatorWidth = numIndicators * RequiredIngredientIndicator.Width;
 
-            // This vector keeps track of the item display + crafting progress + output bar
-            Vector2 centeredTopOfWorkshopShifted = new(
-                    centeredTopOfWorkshop.X - (numberOfItems-1)*itemIconSize/2,
-                    centeredTopOfWorkshop.Y
+            var margin = (Constants.TileSize * Width - totalIndicatorWidth) / (numIndicators + 1);
+
+            for (int i = 0; i < _requiredIngredientIndicators.Count; i++) {
+                var indicator = _requiredIngredientIndicators[i];
+                var position = screenPosition + new Vector2(
+                    margin * (i + 1) + RequiredIngredientIndicator.Width * i,
+                    - RequiredIngredientIndicator.Height / 2
                 );
+                indicator.Draw(gameTime, spriteBatch, position);
+            }
             
-            if (orders.Count == 0) 
-            {
-                for (int i = 0; i < _config.Ingredients.Length; i++)
-                {
-                    Item ingredient = _config.Ingredients[i];
-
-                    // Check the storage value; if 0, draw the icon
-                    if (storage.ContainsKey(ingredient) && storage[ingredient] == 0)
-                    {
-                        // Calculate position for this icon
-                        centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
-                        // Draw the ingredient icon (using your existing ItemDrawer)
-                        ItemDrawer.Draw(spriteBatch, ingredient, centeredTopOfWorkshopShifted);
-                    }
-                }
-            }
-            // int i = 0;
-            // foreach (KeyValuePair<Item, int> entry in storage)
+            // if (orders.Count == 0) 
             // {
-            //     Item item = entry.Key;
-            //     int count = entry.Value;
-            //     centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
-            //     // Draw Item
-            //     ItemDrawer.Draw(
-            //         spriteBatch,
-            //         item,
-            //         centeredTopOfWorkshopShifted,
-            //         true
-            //     );
-
-            //     // Draw count
-            //     string countString = count.ToString();
-            //     Vector2 stringSize = Art.Font.MeasureString(countString) * fontScale;
-            //     Vector2 centeredTopOfItems = new(
-            //         centeredTopOfWorkshopShifted.X,
-            //         centeredTopOfWorkshopShifted.Y - itemIconSize
-            //     );
-            //     spriteBatch.DrawString(
-            //         Art.Font,
-            //         count.ToString(),
-            //         centeredTopOfItems - new Vector2(stringSize.X/2, stringSize.Y/2),
-            //         Color.Black,
-            //         fontScale
-            //     );
-
-            //     i++;
+            //     for (int i = 0; i < _config.Ingredients.Length; i++)
+            //     {
+            //         Item ingredient = _config.Ingredients[i];
+            //
+            //         // Check the storage value; if 0, draw the icon
+            //         if (storage.ContainsKey(ingredient) && storage[ingredient] == 0)
+            //         {
+            //             // Calculate position for this icon
+            //             centeredTopOfWorkshopShifted += new Vector2(itemIconSize*i, 0);
+            //             // Draw the ingredient icon (using your existing ItemDrawer)
+            //             ItemDrawer.Draw(spriteBatch, ingredient, centeredTopOfWorkshopShifted);
+            //         }
+            //     }
             // }
-
-            // Show Crafting Progress
-            Vector2 progressBarPosition = centeredTopOfWorkshopShifted + new Vector2(itemIconSize/2, -itemIconSize/2);
-            if (orders.Count > 0)
-            {
-                Order order = orders.Peek();
-                float percentage = order.PercentageComplete(gameTime);
-
-                //progress pie chart, made from pregenerated pie charts
-                int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
-                spriteBatch.Draw(
-                    Art.PieTextures[index, orders.Peek().team.TeamNumber],
-                    progressBarPosition,
-                    Color.White
-                );  
-            }
-
-            // Draw ready item
-            // Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize/2);
+            //
+            // // Show Crafting Progress
+            // Vector2 progressBarPosition = centeredTopOfWorkshopShifted + new Vector2(itemIconSize/2, -itemIconSize/2);
+            // if (orders.Count > 0)
+            // {
+            //     Order order = orders.Peek();
+            //     float percentage = order.PercentageComplete(gameTime);
+            //
+            //     //progress pie chart, made from pregenerated pie charts
+            //     int index = (int)(MathHelper.Clamp(percentage, 0f, 1f) * 10);
+            //     spriteBatch.Draw(
+            //         Art.PieTextures[index, orders.Peek().team.TeamNumber],
+            //         progressBarPosition,
+            //         Color.White
+            //     );  
+            // }
+            //
+            // // Draw ready item
+            // Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize / 2);
             // if (readyItems.Count > 0)
             // {
             //     ItemDrawer.Draw(
             //         spriteBatch,
             //         _config.Output,
-            //         readyItemPosition,
-            //         true
+            //         readyItemPosition
             //     );
-
-            //     // Draw team number
-            //     spriteBatch.DrawString(
-            //         Art.Font,
-            //         readyItems.Peek().TeamNumber.ToString(),
-            //         readyItemPosition + Vector2.One * 5,
-            //         Color.Black
+            //
+            //     // Instead of drawing team number text, draw a border around the output item.
+            //     // Decide on a border color based on team. For example, if TeamNumber 1 = white, otherwise black.
+            //     Color borderColor = (readyItems.Peek().TeamNumber == 1) ? Color.White : Color.Black;
+            //
+            //     // Calculate the top-left corner of the image
+            //     Vector2 topLeft = readyItemPosition - new Vector2(itemIconSize / 2f, itemIconSize / 2f);
+            //
+            //     // Use a smaller border thickness
+            //     int borderThickness = 2;
+            //
+            //     // Create a rectangle that exactly matches the image, then shrink it a bit so the border draws inside
+            //     Rectangle borderRect = new Rectangle(
+            //         (int)topLeft.X,
+            //         (int)topLeft.Y,
+            //         itemIconSize,
+            //         itemIconSize
             //     );
+            //     // Shrink the rectangle by 2 pixels total (1 on each side)
+            //     borderRect.Inflate(0, 0);
+            //
+            //
+            //
+            //     // Draw top border
+            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderRect.Width, borderThickness), borderColor);
+            //     // Draw left border
+            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderThickness, borderRect.Height), borderColor);
+            //     // Draw bottom border
+            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y + borderRect.Height - borderThickness, borderRect.Width, borderThickness), borderColor);
+            //     // Draw right border
+            //     spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X + borderRect.Width - borderThickness, borderRect.Y, borderThickness, borderRect.Height), borderColor);
+            //
             // }
-            // Draw ready item
-            Vector2 readyItemPosition = progressBarPosition + new Vector2(itemIconSize, itemIconSize / 2);
-            if (readyItems.Count > 0)
-            {
-                ItemDrawer.Draw(
-                    spriteBatch,
-                    _config.Output,
-                    readyItemPosition
-                );
-
-                // Instead of drawing team number text, draw a border around the output item.
-                // Decide on a border color based on team. For example, if TeamNumber 1 = white, otherwise black.
-                Color borderColor = (readyItems.Peek().TeamNumber == 1) ? Color.White : Color.Black;
-
-                // Calculate the top-left corner of the image
-                Vector2 topLeft = readyItemPosition - new Vector2(itemIconSize / 2f, itemIconSize / 2f);
-
-                // Use a smaller border thickness
-                int borderThickness = 2;
-
-                // Create a rectangle that exactly matches the image, then shrink it a bit so the border draws inside
-                Rectangle borderRect = new Rectangle(
-                    (int)topLeft.X,
-                    (int)topLeft.Y,
-                    itemIconSize,
-                    itemIconSize
-                );
-                // Shrink the rectangle by 2 pixels total (1 on each side)
-                borderRect.Inflate(0, 0);
-
-
-
-                // Draw top border
-                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderRect.Width, borderThickness), borderColor);
-                // Draw left border
-                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y, borderThickness, borderRect.Height), borderColor);
-                // Draw bottom border
-                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X, borderRect.Y + borderRect.Height - borderThickness, borderRect.Width, borderThickness), borderColor);
-                // Draw right border
-                spriteBatch.Draw(Art.Pixel, new Rectangle(borderRect.X + borderRect.Width - borderThickness, borderRect.Y, borderThickness, borderRect.Height), borderColor);
-
-            }
-
         }
 
         /**
@@ -289,27 +253,24 @@ namespace GameLab
                 return false;
             }
 
-            // Check if the workshop can store the item
-            if (!storage.ContainsKey(item) || storage[item] >= _config.StorageLimit)
+            // Check if item is currently required
+            if (!_currentRequiredIngredients.Contains(item))
             {
                 return false;
             }
             
             // Workshop can store the item
-            storage[item]++;
+            _currentRequiredIngredients.Remove(item); // Only removes the first instance of the item
+
+            // Remove item from indicator list
+            _requiredIngredientIndicators.Remove(
+                _requiredIngredientIndicators.Find(
+                    indicator => indicator.Item == item
+                )
+            );
 
             // Check if the workshop has all the ingredients to start crafting
-            bool allIngredientsAvailable = true;
-            foreach (Item ingredient in _config.Ingredients)
-            {
-                if (!storage.ContainsKey(ingredient) || storage[ingredient] == 0)
-                {
-                    allIngredientsAvailable = false;
-                    break;
-                }
-            }
-
-            if (allIngredientsAvailable)
+            if (_currentRequiredIngredients.Count == 0)
             {
                 // Start crafting
                 float duration = _config.CraftingDuration;
@@ -321,12 +282,6 @@ namespace GameLab
                     )
                 );
                 System.Console.WriteLine("Crafting started");
-
-                // Remove ingredients from storage
-                foreach (Item ingredient in _config.Ingredients)
-                {
-                    storage[ingredient]--;
-                }
             }
 
             return true;

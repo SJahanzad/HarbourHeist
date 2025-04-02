@@ -46,6 +46,7 @@ namespace GameLab
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
         public static Texture2D[,] PieTextures; // Progress Pie Chart
+        public static Texture2D RequiredIngredientIndicator { get; private set; }
 
         //Ship texture
         public static Texture2D ShipDark { get; private set; }
@@ -146,6 +147,9 @@ namespace GameLab
                 PieTextures[i,0] = content.Load<Texture2D>($"Art/pieCharts/black_pie_{i * 10}");
                 PieTextures[i,1] = content.Load<Texture2D>($"Art/pieCharts/white_pie_{i * 10}");
             } 
+
+            // Required Item Indicator
+            RequiredIngredientIndicator = content.Load<Texture2D>("Art/Buildings/RequiredIngredientIndicator");
 
             // Ships
             ShipDark = content.Load<Texture2D>("Art/Ship/ShipDark");

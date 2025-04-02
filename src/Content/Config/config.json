@@ -1,13 +1,13 @@
 {
   "player": {
     "maxPlayerVelocity": 200,
-    "playerAcceleration": 500,
-    "playerDeceleration": 1000,
+    "playerAcceleration": 1000,
+    "playerDeceleration": 3000,
     "playerHitboxRadius": 10,
     "dashMaxVelocityFactor": 4,
     "dashDuration": 0.2,
     "dashCooldown": 1,
-    "dashAccelerationFactor": 4,
+    "dashAccelerationFactor": 8,
     "dashDecelerationFactor": 4,
     "playerRange": 1,
     "inventorySize": 3,
@@ -15,7 +15,7 @@
       "runner": {
         "maxPlayerVelocity": 300,
         "playerAcceleration": 750,
-        "playerDeceleration": 1000
+        "playerDeceleration": 4000
       },
       "carrier": {
         "inventorySize": 4
@@ -56,14 +56,19 @@
     "itemFontScale": 2.0,
     "playerFontScale": 1.0,
     "inventoryOpenDuration": 1.0,
-    "rumbleDuration": 0.05
+    "rumbleDuration": 0.05,
+    "requiredIngredientIndicator": {
+        "animationSpeed": 5.0,
+        "animationScale": 2.0,
+        "textureScale": 0.5
+    }
   },
   "audio": {
     "musicVolume": 0.2,
     "soundEffectVolume": 0.8
   },
   "droppedItem": {
-    "despawnTime": 20,
+    "despawnTime": 30,
     "textureScale": 0.5,
     "hitboxRadius": 10
   }

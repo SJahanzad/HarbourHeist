@@ -22,12 +22,19 @@ namespace GameLab
             Isometric = isometric;
         }
 
-        public void Draw(Texture2D texture, Vector2 position, Color color)
+        public void Draw(Texture2D texture, Vector2 position, Color color, float scale = 1.0f)
         {
             _spriteBatch.Draw(
                 texture,
                 position,
-                color);
+                null,
+                color,
+                0,
+                Vector2.Zero,
+                scale,
+                SpriteEffects.None,
+                0
+            );
         }
 
         public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color)
@@ -39,11 +46,11 @@ namespace GameLab
         {
             _spriteBatch.Draw(
                 texture,
-                position - new Vector2(texture.Width / 2, texture.Height / 2),
+                position,
                 null,
                 color,
                 0,
-                Vector2.Zero,
+                new Vector2(texture.Width / 2, texture.Height / 2),
                 scale,
                 SpriteEffects.None,
                 0
