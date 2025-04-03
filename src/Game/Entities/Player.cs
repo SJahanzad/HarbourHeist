@@ -196,7 +196,30 @@ namespace GameLab
             {
                 _playerInput = new KeyboardInputWrapper();
             }
-            AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.DarkPirate : Art.LightPirate, "idle");
+
+            AnimatedSprite = GetPlayerSprite();
+        }
+
+        private AnimatedSprite GetPlayerSprite()
+        {
+            AnimatedSprite result;
+            if(Team.TeamNumber == 0 && _playerIndex == PlayerIndex.One)
+            {
+                result = new AnimatedSprite(Art.DarkRunner, "idle");
+            }
+            else if(Team.TeamNumber == 0 && _playerIndex == PlayerIndex.Two)
+            {
+                result = new AnimatedSprite(Art.DarkPirate, "idle");
+            }
+            else if(Team.TeamNumber == 1 && _playerIndex == PlayerIndex.Three)
+            {
+                result = new AnimatedSprite(Art.LightRunner, "idle");
+            }
+            else
+            {
+                result = new AnimatedSprite(Art.LightPirate, "idle");
+            }
+            return result;
         }
 
         /**

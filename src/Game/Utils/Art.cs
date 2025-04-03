@@ -15,7 +15,9 @@ namespace GameLab
     {
         // Player textures
         public static SpriteSheet DarkPirate { get; private set;}
+        public static SpriteSheet DarkRunner { get; private set;}
         public static SpriteSheet LightPirate { get; private set;}
+        public static SpriteSheet LightRunner { get; private set;}
 
         // NPC textures
         public static Texture2D NPC { get; private set; }
@@ -72,41 +74,11 @@ namespace GameLab
         {
             // Player textures
             // Dark Pirate
-            Texture2D texture = content.Load<Texture2D>("Art/Pirate/Dark");
-            Texture2DAtlas atlas = Texture2DAtlas.Create("Atlas/DarkPirate", texture, 32, 32);
-            DarkPirate = new SpriteSheet("SpriteSheet/DarkPirate", atlas);
-            DarkPirate.DefineAnimation("idle", builder =>
-            {
-                builder.IsLooping(true)
-                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
-            });
-            DarkPirate.DefineAnimation("walk", builder =>
-            {
-                builder.IsLooping(true)
-                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
-            });
-            //Light Pirate
-            texture = content.Load<Texture2D>("Art/Pirate/Light");
-            atlas = Texture2DAtlas.Create("Atlas/LightPirate", texture, 32, 32);
-            LightPirate = new SpriteSheet("SpriteSheet/LightPirate", atlas);
-            LightPirate.DefineAnimation("idle", builder =>
-            {
-                builder.IsLooping(true)
-                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
-            });
-            LightPirate.DefineAnimation("walk", builder =>
-            {
-                builder.IsLooping(true)
-                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
-            });
+            DarkPirate = LoadPirateAnimation(content, "Dark");
+            LightPirate = LoadPirateAnimation(content, "Light");
+            DarkRunner = LoadPirateAnimation(content, "DarkRunner");
+            LightRunner = LoadPirateAnimation(content, "LightRunner");
+
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
@@ -164,6 +136,28 @@ namespace GameLab
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
+        }
+
+        private static SpriteSheet LoadPirateAnimation(ContentManager content, string pirateName){
+            Texture2D texture = content.Load<Texture2D>($"Art/Pirate/{pirateName}");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, 32, 32);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/{pirateName}", atlas);
+            result.DefineAnimation("idle", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
+            });
+            result.DefineAnimation("walk", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+            });
+
+            return result;
         }
     }
 }
