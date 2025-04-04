@@ -227,10 +227,17 @@ namespace GameLab
             WorkshopConfigManager.Update(gameTime);
             var config = ConfigurationManager.GetConfig();
 
-            if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
+            if (
+                GamePad.GetState(PlayerIndex.One).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Two).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Three).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Four).Buttons.Start == ButtonState.Pressed ||
+                Keyboard.GetState().IsKeyDown(Keys.Escape)
+            )
             {
                 GameState = GameState.MainMenu;
             }
+
 
             if (CurrentMapManager != null)
             {
