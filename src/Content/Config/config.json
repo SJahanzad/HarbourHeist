@@ -11,7 +11,7 @@
       "maxForceMultiplier": 2
     },
 
-    "playerHitboxRadius": 10,
+    "hitboxRadius": 10,
     "dashDuration": 0.2,
     "dashCooldown": 1,
     "playerRange": 1,

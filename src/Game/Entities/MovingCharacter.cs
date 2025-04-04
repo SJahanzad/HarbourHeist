@@ -60,8 +60,6 @@ namespace GameLab
         public void Update(GameTime gameTime, Vector2 steer)
         {
             Physics.Vector2 steeringForce = new Physics.Vector2(steer.X, steer.Y) * MaxForce;
-            System.Console.WriteLine($"Steering force: {steeringForce}");
-            System.Console.WriteLine($"Velocity: {_body.LinearVelocity}");
 
             // Apply steering force to the character
             _body.ApplyForce(steeringForce);

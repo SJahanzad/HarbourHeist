@@ -67,7 +67,7 @@ namespace GameLab
                 public float StoppingTime { get; set; } 
                 public float Mass { get; set; } 
 
-                public float PlayerHitboxRadius { get; set; }
+                public float HitboxRadius { get; set; }
 
                 // Player dash configurations
                 public class DashConfiguration
