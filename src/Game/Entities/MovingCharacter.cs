@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Xna.Framework;
 using nkast.Aether.Physics2D.Dynamics;
 using Physics = nkast.Aether.Physics2D.Common;
@@ -8,7 +7,7 @@ namespace GameLab
     public abstract class MovingCharacter
     {
         protected GameLabGame _game;
-        
+
         // Movement parameters
         protected abstract float MaxSpeed { get; }
         protected abstract float MaxForce { get; }
@@ -18,32 +17,38 @@ namespace GameLab
 
         // Hitbox radius
         protected abstract float HitboxRadius { get; }
-        
-        public Vector2 Position 
-        { 
-            get {
+
+        public Vector2 Position
+        {
+            get
+            {
                 Physics.Vector2 position = _body.Position;
                 return new Vector2(position.X, position.Y);
             }
-            set {
+            set
+            {
                 Physics.Vector2 position = new Physics.Vector2(value.X, value.Y);
                 _body.Position = position;
             }
         }
 
         // Player body
-        private Body _body; 
+        private Body _body;
 
         /**
          * Constructor for the MovingCharacter class.
          */
-        public MovingCharacter(GameLabGame game, Vector2 position)
+        public MovingCharacter(GameLabGame game)
         {
             _game = game;
-            
+
+        }
+
+        public void AddToWorld(Vector2 position)
+        {
             _body = _game.World.CreateBody(
                 new Physics.Vector2(position.X, position.Y),
-                0, 
+                0,
                 BodyType.Dynamic
             );
             _body.Mass = Mass;
@@ -63,7 +68,7 @@ namespace GameLab
 
             // Apply steering force to the character
             _body.ApplyForce(steeringForce);
-            
+
             // Cap the velocity
             if (_body.LinearVelocity.LengthSquared() > MaxSpeed * MaxSpeed)
             {

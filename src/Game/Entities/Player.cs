@@ -175,10 +175,9 @@ namespace GameLab
          * Create a new player
          */
         public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics)
-            : base(game, new Vector2(0, 0))
+            : base(game)
         {
             AnimationState = AnimationState.Idle;
-            Position = new Vector2(HitboxRadius, HitboxRadius);
             _playerIndex = playerIndex;
             Team = team;
             Inventory = new Item[InventorySize];

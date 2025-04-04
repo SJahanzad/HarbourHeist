@@ -1,4 +1,6 @@
 using Microsoft.Xna.Framework;
+using nkast.Aether.Physics2D.Dynamics;
+using AetherPhysics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {

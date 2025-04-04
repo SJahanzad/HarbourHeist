@@ -37,7 +37,7 @@ namespace GameLab
             get { return ConfigurationManager.GetConfig().NPC.Mass; }
         }
 
-        public NPC(GameLabGame game, Vector2 location) : base(game, location)
+        public NPC(GameLabGame game) : base(game)
         { }
 
         private Deque<Vector2> _path = new Deque<Vector2>();

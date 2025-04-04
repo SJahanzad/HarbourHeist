@@ -317,14 +317,28 @@ namespace GameLab
          */
         public void ActivateMap()
         {
+            _game.World.Clear();
+
             for (int i = 0; i < _game.Players.Length; i++)
             {
-                _game.Players[i].Position = SpawnLocations[i];
+                _game.Players[i].AddToWorld(SpawnLocations[i]);
+            }
+
+            for (int i = 0; i < Map.GetLength(0); i++)
+            {
+                for (int j = 0; j < Map.GetLength(1); j++)
+                {
+                    if (Map[i, j] != null)
+                    {
+                        Map[i, j].AddToWorld();
+                    }
+                }
             }
         }
 
         public void DeactivateMap()
         {
+            _game.World.Clear();
         }
     }
 }

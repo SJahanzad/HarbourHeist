@@ -2,8 +2,8 @@
   "player": {
     "maxSpeed": 500,
     "maxForce": 500000,
-    "coefficientOfRestitution": 0.5,
-    "stoppingTime": 0.1,
+    "coefficientOfRestitution": 0.2,
+    "stoppingTime": 0.01,
     "mass": 1,
     
     "dash": {

@@ -1,4 +1,6 @@
 using Microsoft.Xna.Framework;
+using nkast.Aether.Physics2D.Dynamics;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
@@ -20,6 +22,27 @@ namespace GameLab
 
         abstract public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch);
         abstract public void Update(GameTime gameTime);
+
+        // Add the building to the world (for physics)
+        public void AddToWorld()
+        {
+            if (Solid)
+            {
+                var tileSize = Constants.TileSize;
+
+                var body = _game.World.CreateRectangle(
+                    Width * tileSize,
+                    Height * tileSize,
+                    1f,
+                    new Physics.Vector2(
+                        SquareX * tileSize + Width * tileSize / 2,
+                        SquareY * tileSize + Height * tileSize / 2
+                    ),
+                    0f,
+                    BodyType.Static
+                );
+            }
+        }
 
         public Building(GameLabGame game, int squareX, int squareY, int width, int height)
         {
