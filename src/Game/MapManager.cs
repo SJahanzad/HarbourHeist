@@ -319,7 +319,7 @@ namespace GameLab
         {
             for (int i = 0; i < _game.Players.Length; i++)
             {
-                _game.Players[i].Location = SpawnLocations[i];
+                _game.Players[i].Position = SpawnLocations[i];
             }
         }
 

@@ -1,233 +1,90 @@
 using System;
 using Microsoft.Xna.Framework;
+using nkast.Aether.Physics2D.Dynamics;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
     public abstract class MovingCharacter
     {
         protected GameLabGame _game;
-
-        // Character's current velocity
-        protected Vector2 _velocity;
-        // Character max velocity (in pixels per second)
-        protected abstract float MaxVelocity { get; }
-        // Character acceleration
-        protected abstract float Acceleration { get; }
-        // Character deceleration
-        protected abstract float Deceleration { get; }
+        
+        // Movement parameters
+        protected abstract float MaxSpeed { get; }
+        protected abstract float MaxForce { get; }
+        protected abstract float CoefficientOfRestitution { get; }
+        protected abstract float StoppingTime { get; }
+        protected abstract float Mass { get; }
 
         // Hitbox radius
         protected abstract float HitboxRadius { get; }
         
-        // Current location of the player
-        public Vector2 Location { get; set; }
+        public Vector2 Position 
+        { 
+            get {
+                Physics.Vector2 position = _body.Position;
+                return new Vector2(position.X, position.Y);
+            }
+            set {
+                Physics.Vector2 position = new Physics.Vector2(value.X, value.Y);
+                _body.Position = position;
+            }
+        }
+
+        // Player body
+        private Body _body; 
 
         /**
          * Constructor for the MovingCharacter class.
          */
-        public MovingCharacter(GameLabGame game, Vector2 location)
+        public MovingCharacter(GameLabGame game, Vector2 position)
         {
             _game = game;
-            Location = location;
-            _velocity = Vector2.Zero;
+            
+            _body = _game.World.CreateBody(
+                new Physics.Vector2(position.X, position.Y),
+                0, 
+                BodyType.Dynamic
+            );
+            _body.Mass = Mass;
+
+            Fixture fixture = _body.CreateRectangle(
+                HitboxRadius * 2,
+                HitboxRadius * 2,
+                1f,
+                new Physics.Vector2(0, 0)
+            );
+            fixture.Restitution = CoefficientOfRestitution;
         }
 
-        /**
-         * Update the character's location based on the current velocity
-         * and the direction the character is moving in.
-         */
-        public void UpdateLocation(GameTime gameTime, Vector2 direction)
+        public void Update(GameTime gameTime, Vector2 steer)
         {
-            // Only normalise if the direction is greater than 1
-            // Allows players to move slowly by only slightly tilting the stick
-            if (direction.LengthSquared() > 1)
-            {
-                direction.Normalize();
-            }
+            Physics.Vector2 steeringForce = new Physics.Vector2(steer.X, steer.Y) * MaxForce;
+            System.Console.WriteLine($"Steering force: {steeringForce}");
+            System.Console.WriteLine($"Velocity: {_body.LinearVelocity}");
 
-            if (direction.LengthSquared() > 0)
-            {
-                // Apply acceleration
-                _velocity += Acceleration * direction * (float) gameTime.ElapsedGameTime.TotalSeconds;
-
-                if (_velocity.LengthSquared() > MaxVelocity * MaxVelocity)
-                {
-                    _velocity.Normalize();
-                    _velocity *= MaxVelocity;
-                }
-            } 
-
-            // Compute deceleration
-            float deltaVelocity = Deceleration * (float) gameTime.ElapsedGameTime.TotalSeconds;
-
-                
-            if (direction.X == 0)
-            {
-                // Decelerate X
-                if (_velocity.X > deltaVelocity)
-                {
-                    _velocity.X -= deltaVelocity;
-                }
-                else if (_velocity.X < -deltaVelocity)
-                {
-                    // Negative velocity
-                    _velocity.X += deltaVelocity;
-                }
-                else
-                {
-                    // Applying deceleration would overshoot 0
-                    _velocity.X = 0;
-                }
-            }
-
-            if (direction.Y == 0)
-            {
-                // Decelerate Y
-                if (_velocity.Y > deltaVelocity)
-                {
-                    // Positive velocity
-                    _velocity.Y -= deltaVelocity;
-                }
-                else if (_velocity.Y < -deltaVelocity)
-                {
-                    // Negative velocity
-                    _velocity.Y += deltaVelocity;
-                }
-                else
-                {
-                    // Applying deceleration would overshoot 0
-                    _velocity.Y = 0;
-                }
-            }
+            // Apply steering force to the character
+            _body.ApplyForce(steeringForce);
             
-            // Scale delta by velocity
-            Vector2 delta = _velocity * (float) gameTime.ElapsedGameTime.TotalSeconds;
-
-            // Calculate where to move to
-            delta = ClipDelta(Location, delta);
-
-            if (gameTime.ElapsedGameTime.TotalSeconds > 0)
-                _velocity = delta / (float) gameTime.ElapsedGameTime.TotalSeconds;
-            // Update location
-            Location += delta;
-        }
-
-        /**
-         * Clip player movement to prevent the player from moving through walls.
-         */
-        private Vector2 ClipDelta(Vector2 location, Vector2 delta)
-        {
-            int squareX = (int)(location.X / Constants.TileSize);
-            int squareY = (int)(location.Y / Constants.TileSize);
-
-            // Check collisions with edges
-            if (squareX + 1 >= _game.Map.GetLength(1) || _game.Map[squareY, squareX + 1].Solid)
+            // Cap the velocity
+            if (_body.LinearVelocity.LengthSquared() > MaxSpeed * MaxSpeed)
             {
-                delta.X = Math.Min(delta.X, Constants.TileSize - (location.X % Constants.TileSize) - HitboxRadius);
-            }
-            if (squareX - 1 < 0 || _game.Map[squareY, squareX - 1].Solid)
-            {
-                delta.X = Math.Max(delta.X, -(location.X % Constants.TileSize) + HitboxRadius);
+                _body.LinearVelocity.Normalize();
+                _body.LinearVelocity *= MaxSpeed;
             }
 
-            if (squareY + 1 >= _game.Map.GetLength(0) || _game.Map[squareY + 1, squareX].Solid)
+            var velocity = _body.LinearVelocity;
+            // Deceleration
+            if (steer.X == 0)
             {
-                delta.Y = Math.Min(delta.Y, Constants.TileSize - (location.Y % Constants.TileSize) - HitboxRadius);
+                var stoppingForce = new Physics.Vector2(-velocity.X, 0) * _body.Mass / StoppingTime;
+                _body.ApplyForce(stoppingForce);
             }
-            if (squareY - 1 < 0 || _game.Map[squareY - 1, squareX].Solid)
+            if (steer.Y == 0)
             {
-                delta.Y = Math.Max(delta.Y, -(location.Y % Constants.TileSize) + HitboxRadius);
+                var stoppingForce = new Physics.Vector2(0, -velocity.Y) * _body.Mass / StoppingTime;
+                _body.ApplyForce(stoppingForce);
             }
-
-            // Check collisions with corners
-            for (int deltaX = -1; deltaX <= 1; deltaX += 2)
-            {
-                for (int deltaY = -1; deltaY <= 1; deltaY += 2)
-                {
-                    // Check whether neighbour in direction deltaX, deltaY is solid
-                    if (
-                            squareX + deltaX >= _game.Map.GetLength(1) ||
-                            squareX + deltaX < 0 ||
-                            squareY + deltaY >= _game.Map.GetLength(0) ||
-                            squareY + deltaY < 0 ||
-                            _game.Map[squareY + deltaY, squareX + deltaX].Solid
-                       )
-                    {
-                        Vector2 corner = new Vector2(
-                            (squareX + Math.Max(0, deltaX)) * Constants.TileSize,
-                            (squareY + Math.Max(0, deltaY)) * Constants.TileSize
-                        );
-
-
-                        // Check whether there is a collision with the corner
-                        if (Vector2.Distance(location + delta, corner) < HitboxRadius)
-                        {
-                            Vector2 locationToCorner = corner - location;
-                            locationToCorner.Normalize();
-
-                            // Tangent to circle around corner with which we are colliding
-                            Vector2 tangent = new Vector2(-locationToCorner.Y, locationToCorner.X);
-                            tangent.Normalize();
-
-                            float distanceToCollision = Vector2.Distance(location, corner) - HitboxRadius;
-
-                            delta = locationToCorner * distanceToCollision + tangent * Vector2.Dot(delta, tangent);
-                        }
-                    }
-                }
-            }
-
-            if (delta.LengthSquared() == 0)
-            {
-                return delta;
-            }
-            
-            // Check collisions with other moving characters
-            foreach (MovingCharacter player in _game.CollidingCharacters)
-            {
-                if (delta.LengthSquared() == 0) {
-                    return delta;
-                } else if (player != this)
-                {
-                    Vector2 deltaLoc = player.Location - Location;
-
-                    float a = delta.LengthSquared();
-                    float b = -2 * Vector2.Dot(delta, deltaLoc);
-                    float radiusSum = HitboxRadius + player.HitboxRadius;
-                    float c = deltaLoc.LengthSquared() - radiusSum * radiusSum;
-                    
-                    float discriminant = b * b - 4 * a * c;
-
-                    if (discriminant < 0)
-                    {
-                        continue;
-                    }
-
-                    float t = (-b - (float) Math.Sqrt(discriminant)) / (2 * a);
-
-                    float margin = 0.01f;
-                    if (t < 0 - margin || t > 1 + margin)
-                    {
-                        continue;
-                    }
-
-                    // Compute collisions point
-                    var collisionPoint = Location + delta * t;
-
-                    // Compute tangent to circle around collision point
-                    var centerToCollision = collisionPoint - player.Location;
-                    var tangent = new Vector2(-centerToCollision.Y, centerToCollision.X);
-
-                    tangent.Normalize();
-
-                    // Project delta onto tangent
-                    var projection = Vector2.Dot(delta, tangent) * tangent;
-
-                    // Compute new delta
-                    delta = (collisionPoint - Location) + projection;              
-                }
-            }
-            return delta;
         }
     }
 }

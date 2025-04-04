@@ -7,24 +7,34 @@ namespace GameLab
 {
     public class NPC : MovingCharacter
     {
-        protected override float MaxVelocity 
+        protected override float MaxSpeed 
         {
-            get { return ConfigurationManager.GetConfig().NPC.MaxVelocity; }
+            get { return ConfigurationManager.GetConfig().NPC.MaxSpeed; }
         }
 
-        protected override float Acceleration
+        protected override float MaxForce
         {
-            get { return ConfigurationManager.GetConfig().NPC.Acceleration; }
-        }
-
-        protected override float Deceleration
-        {
-            get { return ConfigurationManager.GetConfig().NPC.Deceleration; }
+            get { return ConfigurationManager.GetConfig().NPC.MaxForce; }
         }
 
         protected override float HitboxRadius
         {
             get { return ConfigurationManager.GetConfig().NPC.HitboxRadius; }
+        }
+
+        protected override float CoefficientOfRestitution 
+        {
+            get { return ConfigurationManager.GetConfig().NPC.CoefficientOfRestitution; }
+        }
+
+        protected override float StoppingTime
+        {
+            get { return ConfigurationManager.GetConfig().NPC.StoppingTime; }
+        }
+
+        protected override float Mass 
+        {
+            get { return ConfigurationManager.GetConfig().NPC.Mass; }
         }
 
         public NPC(GameLabGame game, Vector2 location) : base(game, location)
@@ -43,14 +53,14 @@ namespace GameLab
             _path.GetFront(out nextStop);
             
             // Vector2 direction = (nextStop - Location) / _maxVelocity;
-            Vector2 direction = (nextStop - Location) - (_velocity * (float) gameTime.ElapsedGameTime.TotalSeconds);
+            // Vector2 direction = (nextStop - Position) - (_velocity * (float) gameTime.ElapsedGameTime.TotalSeconds);
 
 
             // TODO: Make sure the NPC doesn't overshoot the target
             // and start moving back and forth
-            base.UpdateLocation(gameTime, direction);
+            // base.Update(gameTime, direction);
 
-            if ((Location - nextStop).LengthSquared() < HitboxRadius * HitboxRadius)
+            if ((Position - nextStop).LengthSquared() < HitboxRadius * HitboxRadius)
             {
                 _path.RemoveFromFront();
             }
@@ -61,8 +71,8 @@ namespace GameLab
             spriteBatch.Draw(
                 Art.NPC, 
                 new Vector2(
-                    Location.X - Art.NPC.Width / 2, 
-                    Location.Y - Art.NPC.Height / 2
+                    Position.X - Art.NPC.Width / 2, 
+                    Position.Y - Art.NPC.Height / 2
                 ),
                 Color.White);
 
@@ -102,8 +112,8 @@ namespace GameLab
         private void ComputePath()
         {
             // Compute current location
-            int startX = (int) Location.X / Constants.TileSize;
-            int startY = (int) Location.Y / Constants.TileSize;
+            int startX = (int) Position.X / Constants.TileSize;
+            int startY = (int) Position.Y / Constants.TileSize;
 
             Tuple<int, int> start = new Tuple<int, int>(startX, startY);
 
@@ -229,6 +239,21 @@ namespace GameLab
                 x * Constants.TileSize + Constants.TileSize / 2,
                 y * Constants.TileSize + Constants.TileSize / 2
             );
+        }
+
+        public override bool Equals(object obj)
+        {
+            return base.Equals(obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+
+        public override string ToString()
+        {
+            return base.ToString();
         }
     }
 }

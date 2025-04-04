@@ -28,76 +28,52 @@ namespace GameLab
             }
         }
 
-        protected override float MaxVelocity
+        protected override float MaxSpeed
         {
             get
             {
                 var config = ConfigurationManager.GetConfig();
-                var maxVelocity = config.Player.MaxPlayerVelocity;
+                var maxSpeed = config.Player.MaxSpeed;
                 var character = config.Player.Characters[Character];
-                if (character != null && character.ContainsKey("maxPlayerVelocity"))
-                {
-                    maxVelocity = (float)character["maxPlayerVelocity"];
-                }
 
+                if (character != null && character.ContainsKey("maxSpeed"))
+                {
+                    maxSpeed = (float)character["maxSpeed"];
+                }
                 if (_dashing)
                 {
-                    maxVelocity *= config.Player.DashMaxVelocityFactor;
+                    maxSpeed *= config.Player.Dash.MaxSpeedMultiplier;
                 }
                 if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
-                    maxVelocity *= config.PowerUp.Speed.Factor;
+                    maxSpeed *= config.PowerUp.Speed.Factor;
                 }
 
-                return maxVelocity;
+                return maxSpeed;
             }
         }
 
-        protected override float Acceleration
+        protected override float MaxForce
         {
             get
             {
                 var config = ConfigurationManager.GetConfig();
-                var acceleration = config.Player.PlayerAcceleration;
+                var maxForce = config.Player.MaxForce;
                 var character = config.Player.Characters[Character];
-                if (character != null && character.ContainsKey("playerAcceleration"))
-                {
-                    acceleration = (float)character["playerAcceleration"];
-                }
 
+                if (character != null && character.ContainsKey("maxForce"))
+                {
+                    maxForce = (float)character["maxForce"];
+                }
                 if (_dashing)
                 {
-                    acceleration *= config.Player.DashAccelerationFactor;
+                    maxForce *= config.Player.Dash.MaxForceMultiplier;
                 }
                 if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
                 {
-                    acceleration *= config.PowerUp.Speed.Factor;
+                    maxForce *= config.PowerUp.Speed.Factor;
                 }
-                return acceleration;
-            }
-        }
-
-        protected override float Deceleration
-        {
-            get
-            {
-                var config = ConfigurationManager.GetConfig();
-                var deceleration = config.Player.PlayerDeceleration;
-                var character = config.Player.Characters[Character];
-                if (character != null && character.ContainsKey("playerDeceleration"))
-                {
-                    deceleration = (float)character["playerDeceleration"];
-                }
-
-                if (_dashing)
-                {
-                    deceleration *= config.Player.DashDecelerationFactor;
-                }
-                if (PowerUpManager.ActivePowerUp == PowerUp.Speed)
-                {
-                    deceleration *= config.PowerUp.Speed.Factor;
-                }
-                return deceleration;
+                return maxForce;
             }
         }
 
@@ -131,6 +107,46 @@ namespace GameLab
             }
         }
 
+        protected override float CoefficientOfRestitution
+        {
+            get
+            {
+                var config = ConfigurationManager.GetConfig();
+                var coefficientOfRestitution = config.Player.CoefficientOfRestitution;
+                return coefficientOfRestitution;
+            }
+        }
+
+        protected override float StoppingTime
+        {
+            get
+            {
+                var config = ConfigurationManager.GetConfig();
+                var stoppingTime = config.Player.StoppingTime;
+                var character = config.Player.Characters[Character];
+                if (character != null && character.ContainsKey("stoppingTime"))
+                {
+                    stoppingTime = (float)character["stoppingTime"];
+                }
+                return stoppingTime;
+            }
+        }
+
+        protected override float Mass
+        {
+            get
+            {
+                var config = ConfigurationManager.GetConfig();
+                var mass = config.Player.Mass;
+                var character = config.Player.Characters[Character];
+                if (character != null && character.ContainsKey("mass"))
+                {
+                    mass = (float)character["mass"];
+                }
+                return mass;
+            }
+        }
+
         // Team the player is a member of
         public Team Team { get; set; }
 
@@ -154,6 +170,7 @@ namespace GameLab
         private AnimationState AnimationState { get; set; }
         private AnimatedSprite AnimatedSprite {get; set; }
 
+
         /**
          * Create a new player
          */
@@ -161,7 +178,7 @@ namespace GameLab
             : base(game, new Vector2(0, 0))
         {
             AnimationState = AnimationState.Idle;
-            Location = new Vector2(HitboxRadius, HitboxRadius);
+            Position = new Vector2(HitboxRadius, HitboxRadius);
             _playerIndex = playerIndex;
             Team = team;
             Inventory = new Item[InventorySize];
@@ -188,7 +205,7 @@ namespace GameLab
                 Inventory[i] = Item.None;
             }
 
-            if (GamePad.GetState(_playerIndex).IsConnected)
+            if (GamePad.GetState(_playerIndex).IsConnected || _playerIndex == PlayerIndex.Two)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
             }
@@ -207,9 +224,9 @@ namespace GameLab
         {
             _playerInput.Update(gameTime);
 
+            base.Update(gameTime, _playerInput.MovementDirection);
             this.UpdateInventoryIndex(gameTime);
             this.UpdateDash(gameTime);
-            base.UpdateLocation(gameTime, _playerInput.MovementDirection);
             this.UpdateBuildingInteraction(gameTime);
             this.UpdatePowerUpInteraction(gameTime);
             this.UpdateDroppedItemsInteraction(gameTime);
@@ -225,8 +242,8 @@ namespace GameLab
             spriteBatch._spriteBatch.Draw(
                 AnimatedSprite,
                 new Vector2(
-                    Location.X - Constants.TileSize / 2,
-                    Location.Y - Constants.TileSize
+                    Position.X - Constants.TileSize / 2,
+                    Position.Y - Constants.TileSize
                 ),
                 0,
                 Vector2.One
@@ -251,8 +268,8 @@ namespace GameLab
             Vector2 backgroundSize = textSize*1.2f;
 
             Vector2 textLoc = new(
-                Location.X - textSize.X / 2,
-                Location.Y - Constants.TileSize - textSize.Y
+                Position.X - textSize.X / 2,
+                Position.Y - Constants.TileSize - textSize.Y
             );
             spriteBatch.Draw(
                 Art.Pixel,
@@ -280,8 +297,8 @@ namespace GameLab
             float fontScale = ConfigurationManager.GetConfig().UI.PlayerFontScale;
 
             Vector2 inventoryLocation = new(
-                Location.X - itemIconSize,
-                Location.Y - Constants.TileSize - itemIconSize/2
+                Position.X - itemIconSize,
+                Position.Y - Constants.TileSize - itemIconSize/2
             );
 
             for (int i = 0; i < Inventory.Length; i++)
@@ -361,7 +378,7 @@ namespace GameLab
 
                 if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
                 {
-                    if (Vector2.DistanceSquared(Location, powerUp.Location) < HitboxRadius * HitboxRadius)
+                    if (Vector2.DistanceSquared(Position, powerUp.Location) < HitboxRadius * HitboxRadius)
                     {
                         var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp);
 
@@ -414,8 +431,8 @@ namespace GameLab
         private void UpdateBuildingInteraction(GameTime gameTime)
         {
             // Find buildings
-            int squareX = (int)(Location.X / Constants.TileSize);
-            int squareY = (int)(Location.Y / Constants.TileSize);
+            int squareX = (int)(Position.X / Constants.TileSize);
+            int squareY = (int)(Position.Y / Constants.TileSize);
 
             float minDistance = float.MaxValue;
             InteractiveBuilding closestInteractiveBuilding = null;
@@ -443,7 +460,7 @@ namespace GameLab
 
                     // Compute distance from location to center of the square
                     float distance = Vector2.DistanceSquared(
-                        Location,
+                        Position,
                         new Vector2(
                             x * Constants.TileSize + Constants.TileSize / 2,
                             y * Constants.TileSize + Constants.TileSize / 2
@@ -472,7 +489,7 @@ namespace GameLab
                 // Check if player drops off item
                 if (_playerInput.DropOffPressed() && Inventory[_inventoryIndex] != Item.None)
                 {
-                    _game.DroppedItems.Add(new DroppedItem(Location, Inventory[_inventoryIndex], gameTime));
+                    _game.DroppedItems.Add(new DroppedItem(Position, Inventory[_inventoryIndex], gameTime));
                     RemoveSelectedItem();
                     PlayerSound("mapDrop");
                 }
@@ -600,7 +617,7 @@ namespace GameLab
             {
                 if (item.CurrentState == DroppedItem.State.Present)
                 {
-                    if (Vector2.DistanceSquared(Location, item.Position) < collectionRadiusSq)
+                    if (Vector2.DistanceSquared(Position, item.Position) < collectionRadiusSq)
                     {
                         if (!InventoryFull() && item.Collect())
                         {
@@ -647,7 +664,7 @@ namespace GameLab
                     break;
             }
             // pass relevant values for sound panning
-            float squareX = (Location.X / Constants.TileSize);
+            float squareX = (Position.X / Constants.TileSize);
             float mapWidth = _game.Map.GetLength(1);
 
             SoundManager.PlaySound(name, squareX, mapWidth);
@@ -655,7 +672,7 @@ namespace GameLab
 
         public void PlayerSound(string name) {
             // pass relevant values for sound panning
-            float squareX = (Location.X / Constants.TileSize);
+            float squareX = (Position.X / Constants.TileSize);
             float mapWidth = _game.Map.GetLength(1);
             SoundManager.PlaySound(name, squareX, mapWidth);
         }
@@ -743,5 +760,9 @@ namespace GameLab
             }
         }
 
+        public override string ToString()
+        {
+            return base.ToString();
+        }
     }
 }

@@ -61,17 +61,24 @@ namespace GameLab
 
             public class PlayerConfig
             {
-                public float MaxPlayerVelocity { get; set; }
-                public float PlayerAcceleration { get; set; }
-                public float PlayerDeceleration { get; set; }
+                public float MaxSpeed { get; set; }
+                public float MaxForce { get; set; }
+                public float CoefficientOfRestitution { get; set; }
+                public float StoppingTime { get; set; } 
+                public float Mass { get; set; } 
+
                 public float PlayerHitboxRadius { get; set; }
 
                 // Player dash configurations
-                public float DashMaxVelocityFactor { get; set; }
+                public class DashConfiguration
+                {
+                    public float MaxSpeedMultiplier { get; set; }
+                    public float MaxForceMultiplier { get; set; }
+                }
+                public DashConfiguration Dash { get; set; }
+
                 public float DashDuration { get; set; }
                 public float DashCooldown { get; set; }
-                public float DashAccelerationFactor { get; set; }
-                public float DashDecelerationFactor { get; set; }
 
                 // Player-building interaction 
                 public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
@@ -89,10 +96,12 @@ namespace GameLab
 
             public class NPCConfig {
                 public int NumNPCs { get; set; }
-                public float MaxVelocity { get; set; }
-                public float Acceleration { get; set; }
-                public float Deceleration { get; set; }
-                public int HitboxRadius { get; set; }
+                public float MaxSpeed { get; set; }
+                public float MaxForce { get; set; }
+                public float CoefficientOfRestitution { get; set; }
+                public float HitboxRadius { get; set; }
+                public float StoppingTime { get; set; } 
+                public float Mass { get; set; } 
             }
 
             public class PowerUpConfig {
