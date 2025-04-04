@@ -7,13 +7,13 @@
     "mass": 1,
     
     "dash": {
-      "maxSpeedMultiplier": 2,
-      "maxForceMultiplier": 2
+      "maxSpeedMultiplier": 20,
+      "maxForceMultiplier": 20,
+      "duration": 5,
+      "cooldown": 1
     },
 
     "hitboxRadius": 10,
-    "dashDuration": 0.2,
-    "dashCooldown": 1,
     "playerRange": 1,
     "inventorySize": 3,
     "characters": {

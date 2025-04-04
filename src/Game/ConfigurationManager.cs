@@ -74,11 +74,10 @@ namespace GameLab
                 {
                     public float MaxSpeedMultiplier { get; set; }
                     public float MaxForceMultiplier { get; set; }
+                    public float Duration { get; set; }
+                    public float Cooldown { get; set; }
                 }
                 public DashConfiguration Dash { get; set; }
-
-                public float DashDuration { get; set; }
-                public float DashCooldown { get; set; }
 
                 // Player-building interaction 
                 public int PlayerRange { get; set; } // Measured in number of squares (for now at least)

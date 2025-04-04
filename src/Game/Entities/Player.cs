@@ -328,14 +328,14 @@ namespace GameLab
             // Start dashing
             if (
                 _playerInput.DashPressed() &&
-                totalSeconds - _dashStartTime > config.Player.DashCooldown
+                totalSeconds - _dashStartTime > config.Player.Dash.Cooldown
             )
             {
                 _dashing = true;
                 _dashStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
             }
             // Stop dashing
-            if (totalSeconds - _dashStartTime > config.Player.DashDuration)
+            if (totalSeconds - _dashStartTime > config.Player.Dash.Duration)
             {
                 _dashing = false;
             }

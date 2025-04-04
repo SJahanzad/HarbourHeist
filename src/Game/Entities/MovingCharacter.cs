@@ -72,6 +72,7 @@ namespace GameLab
             }
 
             var velocity = _body.LinearVelocity;
+
             // Deceleration
             if (steer.X == 0)
             {
