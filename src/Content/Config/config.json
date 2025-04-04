@@ -28,6 +28,7 @@
   },
   "OrderList": {
     "FilledBarrel": 2,
+    "EmptyBarrel": 2,
     "Weapon": 2,
     "Compass": 2,
     "PegLeg": 2
