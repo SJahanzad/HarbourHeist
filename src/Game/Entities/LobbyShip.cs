@@ -23,7 +23,36 @@ namespace GameLab
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
-            base.Draw(spriteBatch, texture);
+            Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
+
+            // Highlight the building when focused
+            // Keep the original color when not focused
+            Color normalTint = Color.White;
+            Color focusedTint = new Color(255, 255, 255, 128);
+
+            // Draw the building
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(
+                    (int) position.X - Constants.TileSize,
+                    (int) position.Y  - Constants.TileSize,
+                    Constants.TileSize * Width * 2,
+                    Constants.TileSize * Height * 2
+                ),
+                normalTint
+            );
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(
+                    (int) position.X  - Constants.TileSize,
+                    (int) position.Y  - Constants.TileSize,
+                    Constants.TileSize * Width * 2,
+                    Constants.TileSize * Height * 2
+                ),
+                Focused ? focusedTint : normalTint
+            );
+
+            Focused = false;
         }
     }
 }
