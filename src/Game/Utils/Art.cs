@@ -44,6 +44,8 @@ namespace GameLab
         public static Texture2D Smith { get; private set; }
         public static Texture2D Carpenter { get; private set; }
         public static Texture2D Market { get; private set; }
+        public static Texture2D Tutorial { get; private set; }
+        public static Texture2D ChangingRoom { get; private set; }
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
@@ -109,6 +111,8 @@ namespace GameLab
             Smith = content.Load<Texture2D>("Art/Buildings/Smith");
             Carpenter = content.Load<Texture2D>("Art/Buildings/Carpenter");
             Market = content.Load<Texture2D>("Art/Buildings/Market");
+            Tutorial = content.Load<Texture2D>("Art/Buildings/Tutorial");
+            ChangingRoom = content.Load<Texture2D>("Art/Buildings/ChangingRoom");
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);

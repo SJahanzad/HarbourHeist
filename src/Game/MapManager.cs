@@ -261,6 +261,12 @@ namespace GameLab
                         Map[y, x] = shipLight;
                         _game.Ship1 = shipLight;
                         break;
+                    case "tutorial":
+                        Map[y, x] = new TutorialBuilding(_game, x, y);
+                        break;
+                    case "changing_room":
+                        Map[y, x] = new ChangingRoom(_game, x, y);
+                        break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);
                         break;

@@ -6,6 +6,7 @@ namespace GameLab
         Lobby,
         Options,
         InGame,
-        GameOver
+        GameOver,
+        Tutorial
     }
 }

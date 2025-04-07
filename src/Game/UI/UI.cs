@@ -13,7 +13,7 @@ namespace GameLab
         private MainMenu MainMenu { get; set; }
         private Lobby Lobby { get; set; }
         private GameOver GameOver { get; set; }
-
+        private Tutorial Tutorial { get; set; }
         public UI(GameLabGame game)
         {
             Game = game;
@@ -43,6 +43,8 @@ namespace GameLab
                 //Inventory.Draw();
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Draw();
+            else if (Game.GameState == GameState.Tutorial)
+                Tutorial.Draw();
             else if (Game.GameState == GameState.GameOver && GameOver != null)
                 GameOver.Draw();
 

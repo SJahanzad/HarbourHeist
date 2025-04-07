@@ -13,18 +13,24 @@ namespace GameLab
         private IPlayerInputWrapper _playerInput;
         private int _playerNumber;
 
+        private string _character;
+
         protected string Character {
             get
             {
+                if (_character != null) {
+                    return _character;
+                }
                 var config = GetConfig();
                 if (_playerIndex == PlayerIndex.One || _playerIndex == PlayerIndex.Three)
                 {
-                    return config.Player.PlayerCharacters[0];
+                    _character = config.Player.PlayerCharacters[0];
                 }
                 else
                 {
-                    return config.Player.PlayerCharacters[1];
+                    _character = config.Player.PlayerCharacters[1];
                 }
+                return _character;
             }
         }
 
@@ -203,15 +209,15 @@ namespace GameLab
         private AnimatedSprite GetPlayerSprite()
         {
             AnimatedSprite result;
-            if(Team.TeamNumber == 0 && _playerIndex == PlayerIndex.One)
+            if(Team.TeamNumber == 0 && _character == "runner")
             {
                 result = new AnimatedSprite(Art.DarkRunner, "idle");
             }
-            else if(Team.TeamNumber == 0 && _playerIndex == PlayerIndex.Two)
+            else if(Team.TeamNumber == 0 && _character == "carrier")
             {
                 result = new AnimatedSprite(Art.DarkPirate, "idle");
             }
-            else if(Team.TeamNumber == 1 && _playerIndex == PlayerIndex.Three)
+            else if(Team.TeamNumber == 1 && _character == "runner")
             {
                 result = new AnimatedSprite(Art.LightRunner, "idle");
             }
@@ -585,13 +591,26 @@ namespace GameLab
                         Team.RemovePlayer(this);
                         lobbyShip.Team.AddPlayer(this);
                         Team = lobbyShip.Team;
-                        AnimatedSprite = new AnimatedSprite(Team.TeamNumber == 0 ? Art.DarkPirate : Art.LightPirate, "idle");
+                        AnimatedSprite = GetPlayerSprite();
                     }
                     else
                     {
                         // TODO: Handle case where player is already in the team
                         _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
+                }
+            }
+
+            if (closestInteractiveBuilding is ChangingRoom changingRoom) {
+                if (_playerInput.ToggleJoinShipPressed()) {
+                    if (Character == "carrier") {
+                        _character = "runner";
+                    } else {
+                        _character = "carrier";
+                    }
+                    AnimatedSprite = GetPlayerSprite();
+                    Inventory = new Item[InventorySize];
+                    _inventoryIndex = 0;
                 }
             }
 
