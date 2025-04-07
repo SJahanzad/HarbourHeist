@@ -25,8 +25,8 @@ namespace GameLab
                 game, 
                 squareX, 
                 squareY, 
-                1,
-                1
+                2,
+                2
             )
         {
 
