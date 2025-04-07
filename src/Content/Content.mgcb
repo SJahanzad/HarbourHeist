@@ -26,6 +26,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Buildings/Carpenter.png
 
+#begin Art/Buildings/ChangingRoom.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/ChangingRoom.png
+
 #begin Art/Buildings/Cooper.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -97,6 +109,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Buildings/Smith.png
+
+#begin Art/Buildings/Tutorial.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/Tutorial.png
 
 #begin Art/Buildings/Well.png
 /importer:TextureImporter
@@ -530,6 +554,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/LightRunner.png
 
+#begin Art/PowerUps/Brawler.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/PowerUps/Brawler.png
+
 #begin Art/PowerUps/Powerup.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -565,18 +601,6 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/PowerUps/Union.png
-
-#begin Art/PowerUps/Brawler.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/PowerUps/Brawler.png
 
 #begin Art/Ship/LobbyShipDark.png
 /importer:TextureImporter
