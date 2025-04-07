@@ -17,8 +17,7 @@ namespace GameLab
         // Maps (derived from tiled map)
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
-        private MapManager TutorialMapManager { get; set; }
-        public MapManager? CurrentMapManager
+        private MapManager TutorialMapManager { get; set; }        public MapManager? CurrentMapManager
         {
             get
             {
@@ -84,6 +83,7 @@ namespace GameLab
 
         // Power-ups
         public List<PowerUpToCollect> PowerUpsToCollect { get; set; } = new List<PowerUpToCollect>();
+        public PowerUpToCollect[] FixedPowerUpsToCollect { get; set; } = new PowerUpToCollect[2];
 
         private Dictionary<Item, int> SharedOrderList;
 
@@ -209,6 +209,14 @@ namespace GameLab
                         PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
                     }
                 }
+                if (GameState == GameState.Tutorial && CurrentMapManager != null && CurrentMapManager.FixedPowerupLocations != null) {
+                    for (int i = 0; i < CurrentMapManager.FixedPowerupLocations.Length; i++) {
+                        if (FixedPowerUpsToCollect[i] == null || FixedPowerUpsToCollect[i].CurrentState != PowerUpToCollect.State.OnFloor) {
+                            FixedPowerUpsToCollect[i] = new PowerUpToCollect(this, gameTime, CurrentMapManager.FixedPowerupLocations[i]);
+                            PowerUpsToCollect.Add(FixedPowerUpsToCollect[i]);
+                        }
+                    }
+                }
 
                 // Update power-ups
                 foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
@@ -309,6 +317,24 @@ namespace GameLab
 
                 UpdateDropped(gameTime);
                 UpdatePowerups(gameTime);
+            } else if (GameState == GameState.Tutorial) {
+                if (_inGamePlaying)
+                {
+                    SoundManager.StopMusic();
+                    _menuMusicPlaying = false;
+                }
+                else if (!_menuMusicPlaying)
+                {
+                    SoundManager.PlayMusic("menu_theme");
+                    _menuMusicPlaying = true;
+                }
+                foreach (Player player in Players)
+                {
+                    player.Update(gameTime);
+                }
+
+                UpdateDropped(gameTime);
+                UpdatePowerups(gameTime);
             }
 
             UI.Update();
@@ -387,6 +413,18 @@ namespace GameLab
 
                 spriteBatch.End();
 
+            } else if (GameState == GameState.Tutorial) {
+                var spriteBatch = CurrentMapManager.SpriteBatch;
+                spriteBatch.Begin();
+
+                DrawPowerups(spriteBatch, gameTime);
+                DrawDropped(spriteBatch, gameTime);
+
+                foreach (Player player in Players) {
+                    player.Draw(spriteBatch, gameTime);
+                }
+
+                spriteBatch.End();
             }
 
             UI.Draw();
@@ -400,18 +438,29 @@ namespace GameLab
         }
 
         private void CheckWin() {
-            if(GameState != GameState.InGame || Ship0 == null || Ship1 == null) return;
+            if((GameState != GameState.InGame && GameState != GameState.Tutorial) || Ship0 == null || Ship1 == null) return;
             
             if (Ship0.IsReady)
             {
-                GameState = GameState.GameOver;
-                WinnerIndex = 0;
+                if (GameState == GameState.Tutorial) {
+                    GameState = GameState.Lobby;
+                    CurrentMapManager.ActivateMap();
+                } else {
+                    GameState = GameState.GameOver;
+                    WinnerIndex = 0;
+                    lobbyDone = false;
+                }
             }
             else if(Ship1.IsReady)
             {
-                GameState = GameState.GameOver;
-                WinnerIndex = 1;
-                lobbyDone = false;
+                if (GameState == GameState.Tutorial) {
+                    GameState = GameState.Lobby;
+                    CurrentMapManager.ActivateMap();
+                } else {
+                    GameState = GameState.GameOver;
+                    WinnerIndex = 1;
+                    lobbyDone = false;
+                }
             }
         }
 

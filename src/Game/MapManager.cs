@@ -24,6 +24,8 @@ namespace GameLab
 
         public Vector2[] OrderListLocations { get; private set; }
 
+        public Vector2[] FixedPowerupLocations { get; private set; }
+
         public Building[,] Map { get; private set; }
 
         private string _mapName;
@@ -110,6 +112,7 @@ namespace GameLab
 
             SpawnLocations = new Vector2[4];
             OrderListLocations = new Vector2[2];
+            FixedPowerupLocations = new Vector2[2];
 
             foreach (var obj in objectLayer.Objects)
             {
@@ -139,11 +142,17 @@ namespace GameLab
                         case "orderlist1":
                             OrderListLocations[1] = location;
                             break;
+                        case "powerup1":
+                            FixedPowerupLocations[0] = location;
+                            break;
+                        case "powerup2":
+                            FixedPowerupLocations[1] = location;
+                            break;
                     }
                 }
             }
 
-            ComputeMap();
+            ComputeMap(_mapName);
         }
 
         /**
@@ -187,7 +196,7 @@ namespace GameLab
         }
 
 
-        public void ComputeMap()
+        public void ComputeMap(string mapName)
         {
             // Get dimensions in number of tiles
             var prototypeLayer = _tiledMap.GetLayer<TiledMapTileLayer>("prototype");
@@ -249,7 +258,7 @@ namespace GameLab
                         Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
                         break;
                     case "ship_dark":
-                        Ship shipDark = new Ship(_game, x, y, 0);
+                        Ship shipDark = new Ship(_game, x, y, 0, mapName);
                         Map[y, x] = shipDark;
                         _game.Ship0 = shipDark;
                         break;
@@ -257,7 +266,7 @@ namespace GameLab
                         Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
                         break;
                     case "ship_light":
-                        Ship shipLight = new Ship(_game, x, y, 1);
+                        Ship shipLight = new Ship(_game, x, y, 1, mapName);
                         Map[y, x] = shipLight;
                         _game.Ship1 = shipLight;
                         break;

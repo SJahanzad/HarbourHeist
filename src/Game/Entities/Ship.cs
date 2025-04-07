@@ -20,7 +20,8 @@ namespace GameLab
             GameLabGame game,
             int squareX,
             int squareY,
-            int teamIndex
+            int teamIndex,
+            string? mapName
         ) : base(
                 game, 
                 squareX, 
@@ -33,6 +34,11 @@ namespace GameLab
             _orderList = ConvertToEnumDictionary(
                 ConfigurationManager.GetConfig().OrderList
             );
+            
+            if (mapName == "tutorial") {
+                _orderList = new Dictionary<Item, int>();
+                _orderList[Item.EmptyBarrel] = 2;
+            }
             
             storage = new Dictionary<Item, int>();
 

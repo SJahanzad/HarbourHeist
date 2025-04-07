@@ -138,7 +138,7 @@ namespace GameLab
             PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/Powerup");
             PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/Speed");
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
-            PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
+            // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
