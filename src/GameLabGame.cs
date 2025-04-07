@@ -17,8 +17,7 @@ namespace GameLab
         // Maps (derived from tiled map)
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
-        private MapManager TutorialMapManager { get; set; }
-        public MapManager? CurrentMapManager
+        private MapManager TutorialMapManager { get; set; }        public MapManager? CurrentMapManager
         {
             get
             {
@@ -84,6 +83,7 @@ namespace GameLab
 
         // Power-ups
         public List<PowerUpToCollect> PowerUpsToCollect { get; set; } = new List<PowerUpToCollect>();
+        public PowerUpToCollect[] FixedPowerUpsToCollect { get; set; } = new PowerUpToCollect[2];
 
         private Dictionary<Item, int> SharedOrderList;
 
@@ -209,6 +209,14 @@ namespace GameLab
                         PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
                     }
                 }
+                if (GameState == GameState.Tutorial && CurrentMapManager != null && CurrentMapManager.FixedPowerupLocations != null) {
+                    for (int i = 0; i < CurrentMapManager.FixedPowerupLocations.Length; i++) {
+                        if (FixedPowerUpsToCollect[i] == null || FixedPowerUpsToCollect[i].CurrentState != PowerUpToCollect.State.OnFloor) {
+                            FixedPowerUpsToCollect[i] = new PowerUpToCollect(this, gameTime, CurrentMapManager.FixedPowerupLocations[i]);
+                            PowerUpsToCollect.Add(FixedPowerUpsToCollect[i]);
+                        }
+                    }
+                }
 
                 // Update power-ups
                 foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
@@ -290,8 +298,26 @@ namespace GameLab
                 UpdatePowerups(gameTime);
                 
             }
-            else if (GameState == GameState.Lobby || GameState == GameState.Tutorial)
+            else if (GameState == GameState.Lobby)
             {
+                if (_inGamePlaying)
+                {
+                    SoundManager.StopMusic();
+                    _menuMusicPlaying = false;
+                }
+                else if (!_menuMusicPlaying)
+                {
+                    SoundManager.PlayMusic("menu_theme");
+                    _menuMusicPlaying = true;
+                }
+                foreach (Player player in Players)
+                {
+                    player.Update(gameTime);
+                }
+
+                UpdateDropped(gameTime);
+                UpdatePowerups(gameTime);
+            } else if (GameState == GameState.Tutorial) {
                 if (_inGamePlaying)
                 {
                     SoundManager.StopMusic();

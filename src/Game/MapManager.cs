@@ -24,6 +24,8 @@ namespace GameLab
 
         public Vector2[] OrderListLocations { get; private set; }
 
+        public Vector2[] FixedPowerupLocations { get; private set; }
+
         public Building[,] Map { get; private set; }
 
         private string _mapName;
@@ -110,6 +112,7 @@ namespace GameLab
 
             SpawnLocations = new Vector2[4];
             OrderListLocations = new Vector2[2];
+            FixedPowerupLocations = new Vector2[2];
 
             foreach (var obj in objectLayer.Objects)
             {
@@ -138,6 +141,12 @@ namespace GameLab
                             break;
                         case "orderlist1":
                             OrderListLocations[1] = location;
+                            break;
+                        case "powerup1":
+                            FixedPowerupLocations[0] = location;
+                            break;
+                        case "powerup2":
+                            FixedPowerupLocations[1] = location;
                             break;
                     }
                 }

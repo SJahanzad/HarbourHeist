@@ -25,25 +25,29 @@ namespace GameLab
         public PowerUp PowerUp { get; private set; }
 
         // Constructor
-        public PowerUpToCollect(GameLabGame game, GameTime gameTime)
+        public PowerUpToCollect(GameLabGame game, GameTime gameTime, Vector2? location=null)
         {
             CurrentState = State.OnFloor;
             _spawnTime = (float) gameTime.TotalGameTime.TotalSeconds;
+
             Random random = new Random();
+            if (location == null) {
+                // Generate random location
+                var squareY = random.Next(game.Map.GetLength(0));
+                var squareX = random.Next(game.Map.GetLength(1));
 
-            // Generate random location
-            var squareY = random.Next(game.Map.GetLength(0));
-            var squareX = random.Next(game.Map.GetLength(1));
-
-            while (!(game.Map[squareY, squareX] is Path))
-            {
-                squareY = random.Next(game.Map.GetLength(0));
-                squareX = random.Next(game.Map.GetLength(1));
+                while (!(game.Map[squareY, squareX] is Path))
+                {
+                    squareY = random.Next(game.Map.GetLength(0));
+                    squareX = random.Next(game.Map.GetLength(1));
+                }
+                Location = new Vector2(
+                    squareX * Constants.TileSize + Constants.TileSize / 2,
+                    squareY * Constants.TileSize + Constants.TileSize / 2
+                );
+            } else {
+                Location = location.Value;
             }
-            Location = new Vector2(
-                squareX * Constants.TileSize + Constants.TileSize / 2,
-                squareY * Constants.TileSize + Constants.TileSize / 2
-            );
             
             // Pick random powerup
             var numPowerUps = System.Enum.GetValues(typeof(PowerUp)).Length;
