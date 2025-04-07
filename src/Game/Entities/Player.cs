@@ -263,7 +263,7 @@ namespace GameLab
         // Draw Nametag
         private void DrawNametag(SpriteBatchWrapper spriteBatch)
         {
-            //Nametag should only be visible if inventory is not open
+            // Nametag should only be visible if inventory is not open
             bool closeToBuilding = _focusedBuilding != null && !(_focusedBuilding is LobbyShip);
             if (_playerInput.ShowInventory() || closeToBuilding) return;
 
@@ -272,24 +272,44 @@ namespace GameLab
 
             string playerName = "P" + _playerNumber;
             Vector2 textSize = Art.Font.MeasureString(playerName) * fontScale;
-            Vector2 backgroundSize = textSize*1.2f;
+            Vector2 backgroundSize = textSize * 1.2f;
 
             Vector2 textLoc = new(
                 Location.X - textSize.X / 2,
                 Location.Y - Constants.TileSize - textSize.Y
             );
+
+            // Draw background behind name
             spriteBatch.Draw(
                 Art.Pixel,
                 new Rectangle(
-                    (int) (textLoc.X - (backgroundSize.X - textSize.X) / 2),
-                    (int) (textLoc.Y - (backgroundSize.Y - textSize.Y) / 2),
-                    (int) backgroundSize.X,
-                    (int) backgroundSize.Y
+                    (int)(textLoc.X - (backgroundSize.X - textSize.X) / 2),
+                    (int)(textLoc.Y - (backgroundSize.Y - textSize.Y) / 2),
+                    (int)backgroundSize.X,
+                    (int)backgroundSize.Y
                 ),
-                new Color(0, 0, 0, 150)
+                new Color(0, 0, 0, 180)
             );
-            spriteBatch.DrawString(Art.Font, playerName,textLoc, Color.White, fontScale);
+
+            // Set color depending on controller connection and player number
+            Color nameColor = Color.Gray;
+
+            if (GamePad.GetState(_playerIndex).IsConnected)
+            {
+                switch (_playerNumber)
+                {
+                    case 1: nameColor = Color.Red; break;
+                    case 2: nameColor = new Color(0, 120, 255); break;
+                    case 3: nameColor = Color.LimeGreen; break;
+                    case 4: nameColor = Color.Purple; break;
+                }
+            }
+
+            // Draw name
+            spriteBatch.DrawString(Art.Font, playerName, textLoc, nameColor, fontScale);
         }
+
+
 
         // Draw Inventory
         private void DrawInventory(SpriteBatchWrapper spriteBatch)
