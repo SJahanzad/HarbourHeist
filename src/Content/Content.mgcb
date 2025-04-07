@@ -829,6 +829,11 @@
 /processor:TiledMapProcessor
 /build:map/map.tmx
 
+#begin map/tutorial.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/tutorial.tmx
+
 #begin Shader/Shader.fx
 /importer:EffectImporter
 /processor:EffectProcessor

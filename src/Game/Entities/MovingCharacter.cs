@@ -119,22 +119,23 @@ namespace GameLab
         {
             int squareX = (int)(location.X / Constants.TileSize);
             int squareY = (int)(location.Y / Constants.TileSize);
+            var map = _game.CurrentMapManager.Map;
 
             // Check collisions with edges
-            if (squareX + 1 >= _game.Map.GetLength(1) || _game.Map[squareY, squareX + 1].Solid)
+            if (squareX + 1 >= map.GetLength(1) || map[squareY, squareX + 1].Solid)
             {
                 delta.X = Math.Min(delta.X, Constants.TileSize - (location.X % Constants.TileSize) - HitboxRadius);
             }
-            if (squareX - 1 < 0 || _game.Map[squareY, squareX - 1].Solid)
+            if (squareX - 1 < 0 || map[squareY, squareX - 1].Solid)
             {
                 delta.X = Math.Max(delta.X, -(location.X % Constants.TileSize) + HitboxRadius);
             }
 
-            if (squareY + 1 >= _game.Map.GetLength(0) || _game.Map[squareY + 1, squareX].Solid)
+            if (squareY + 1 >= map.GetLength(0) || map[squareY + 1, squareX].Solid)
             {
                 delta.Y = Math.Min(delta.Y, Constants.TileSize - (location.Y % Constants.TileSize) - HitboxRadius);
             }
-            if (squareY - 1 < 0 || _game.Map[squareY - 1, squareX].Solid)
+            if (squareY - 1 < 0 || map[squareY - 1, squareX].Solid)
             {
                 delta.Y = Math.Max(delta.Y, -(location.Y % Constants.TileSize) + HitboxRadius);
             }
@@ -146,11 +147,11 @@ namespace GameLab
                 {
                     // Check whether neighbour in direction deltaX, deltaY is solid
                     if (
-                            squareX + deltaX >= _game.Map.GetLength(1) ||
+                            squareX + deltaX >= map.GetLength(1) ||
                             squareX + deltaX < 0 ||
-                            squareY + deltaY >= _game.Map.GetLength(0) ||
+                            squareY + deltaY >= map.GetLength(0) ||
                             squareY + deltaY < 0 ||
-                            _game.Map[squareY + deltaY, squareX + deltaX].Solid
+                            map[squareY + deltaY, squareX + deltaX].Solid
                        )
                     {
                         Vector2 corner = new Vector2(

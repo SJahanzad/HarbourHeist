@@ -17,6 +17,7 @@ namespace GameLab
         // Maps (derived from tiled map)
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
+        private MapManager TutorialMapManager { get; set; }
         public MapManager? CurrentMapManager
         {
             get
@@ -24,6 +25,10 @@ namespace GameLab
                 if (GameState == GameState.Lobby)
                 {
                     return LobbyMapManager;
+                }
+                else if (GameState == GameState.Tutorial)
+                {
+                    return TutorialMapManager;
                 }
                 else if (GameState == GameState.InGame || GameState == GameState.GameOver)
                 {
@@ -156,8 +161,10 @@ namespace GameLab
             // Create and load maps
             MainMapManager = new MapManager(this, "map");
             LobbyMapManager = new MapManager(this, "lobby");
+            TutorialMapManager = new MapManager(this, "tutorial");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
+            TutorialMapManager.LoadContent(Content, GraphicsDevice, Window);
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];

@@ -614,6 +614,13 @@ namespace GameLab
                 }
             }
 
+            if (closestInteractiveBuilding is TutorialBuilding tutorialBuilding) {
+                if (_playerInput.ToggleJoinShipPressed()) {
+                    _game.GameState = GameState.Tutorial;
+                    _game.CurrentMapManager.ActivateMap();
+                }
+            }
+
             // Handle interactions with workshops
             if (closestInteractiveBuilding is Workshop workshop)
             {

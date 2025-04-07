@@ -29,9 +29,11 @@ namespace GameLab
 
             MainMenu = new MainMenu(Game, this);
             Lobby = new Lobby(Game, this);
+            Tutorial = new Tutorial(Game, this);
 
             MainMenu.Initialize();
             Lobby.Initialize();
+            Tutorial.Initialize();
             //Inventory.Initialize();
         }
 
