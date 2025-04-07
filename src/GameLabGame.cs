@@ -290,7 +290,7 @@ namespace GameLab
                 UpdatePowerups(gameTime);
                 
             }
-            else if (GameState == GameState.Lobby)
+            else if (GameState == GameState.Lobby || GameState == GameState.Tutorial)
             {
                 if (_inGamePlaying)
                 {
@@ -387,6 +387,18 @@ namespace GameLab
 
                 spriteBatch.End();
 
+            } else if (GameState == GameState.Tutorial) {
+                var spriteBatch = CurrentMapManager.SpriteBatch;
+                spriteBatch.Begin();
+
+                DrawPowerups(spriteBatch, gameTime);
+                DrawDropped(spriteBatch, gameTime);
+
+                foreach (Player player in Players) {
+                    player.Draw(spriteBatch, gameTime);
+                }
+
+                spriteBatch.End();
             }
 
             UI.Draw();
