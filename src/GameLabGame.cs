@@ -438,18 +438,29 @@ namespace GameLab
         }
 
         private void CheckWin() {
-            if(GameState != GameState.InGame || Ship0 == null || Ship1 == null) return;
+            if((GameState != GameState.InGame && GameState != GameState.Tutorial) || Ship0 == null || Ship1 == null) return;
             
             if (Ship0.IsReady)
             {
-                GameState = GameState.GameOver;
-                WinnerIndex = 0;
+                if (GameState == GameState.Tutorial) {
+                    GameState = GameState.Lobby;
+                    CurrentMapManager.ActivateMap();
+                } else {
+                    GameState = GameState.GameOver;
+                    WinnerIndex = 0;
+                    lobbyDone = false;
+                }
             }
             else if(Ship1.IsReady)
             {
-                GameState = GameState.GameOver;
-                WinnerIndex = 1;
-                lobbyDone = false;
+                if (GameState == GameState.Tutorial) {
+                    GameState = GameState.Lobby;
+                    CurrentMapManager.ActivateMap();
+                } else {
+                    GameState = GameState.GameOver;
+                    WinnerIndex = 1;
+                    lobbyDone = false;
+                }
             }
         }
 
