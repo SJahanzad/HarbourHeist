@@ -61,6 +61,8 @@ namespace GameLab
                 Desktop.Root = null;
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Update();
+            else if (Game.GameState == GameState.Tutorial)
+                Tutorial.Update();
             else if (Game.GameState == GameState.GameOver)
             {
                 if (GameOver == null)
