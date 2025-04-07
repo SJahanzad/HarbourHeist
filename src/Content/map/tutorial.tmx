@@ -167,12 +167,12 @@
    </properties>
    <point/>
   </object>
-  <object id="7" x="170.218" y="562.01" width="34.3758" height="36.7507">
+  <object id="7" x="172.5" y="562.01" width="34.3758" height="36.7507">
    <properties>
     <property name="Name" value="orderlist0"/>
    </properties>
   </object>
-  <object id="8" x="171.369" y="622.874" width="34.3736" height="49.4139">
+  <object id="8" x="172.5" y="622.874" width="34.3736" height="49.4139">
    <properties>
     <property name="Name" value="orderlist1"/>
    </properties>
