@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended.Graphics;
 
 namespace GameLab
 {
@@ -52,6 +53,45 @@ namespace GameLab
                 new Rectangle(
                     (int) position.X,
                     (int) position.Y,
+                    Constants.TileSize * Width,
+                    Constants.TileSize * Height
+                ),
+                Focused ? focusedTint : normalTint
+            );
+
+            Focused = false;
+        }
+
+        protected void DrawAnimated(SpriteBatchWrapper spriteBatch, AnimatedSprite texture)
+        {
+            Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
+
+            // Highlight the building when focused
+            // Keep the original color when not focused
+            Color normalTint = Color.White;
+            Color focusedTint = new Color(255, 255, 255, 128);
+
+            // Draw the building
+            spriteBatch.DrawAnimated(
+                texture,
+                new Vector2(
+                    position.X,
+                    position.Y - Constants.TileSize * (Height - 1) //Fix for weird y-offset. Why is this needed?
+                ),
+                new Vector2(
+                    Constants.TileSize * Width,
+                    Constants.TileSize * Height
+                ),
+                normalTint
+            );
+            spriteBatch.DrawAnimated(
+                texture,
+                new Vector2(
+                    position.X,
+                    position.Y - Constants.TileSize * (Height - 1) //Fix for weird y-offset. Why is this needed?
+                    
+                ),
+                new Vector2(
                     Constants.TileSize * Width,
                     Constants.TileSize * Height
                 ),

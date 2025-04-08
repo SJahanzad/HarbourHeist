@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.Graphics;
 
 namespace GameLab
 {
@@ -15,6 +16,7 @@ namespace GameLab
         private Dictionary<Item, int> _orderList;
         public int TeamIndex { get; private set;}
         public bool IsReady { get; set; }
+        private AnimatedSprite AnimatedSprite { get; set; }
 
         public Ship(
             GameLabGame game,
@@ -49,6 +51,8 @@ namespace GameLab
 
             TeamIndex = teamIndex;
 
+            AnimatedSprite = new AnimatedSprite(TeamIndex == 0 ? Art.ShipDark : Art.ShipLight, "idle");
+
         }
 
         public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
@@ -69,6 +73,7 @@ namespace GameLab
             
             //Check if all orders are satisfied
             IsReady = _orderList.All(kvp => storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
+            AnimatedSprite.Update(gameTime);
         }
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
@@ -79,8 +84,7 @@ namespace GameLab
             float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
 
             //Draw ship
-            var texture = TeamIndex == 0 ? Art.ShipDark : Art.ShipLight;
-            base.Draw(spriteBatch, texture);
+            base.DrawAnimated(spriteBatch, AnimatedSprite);
 
             // Draw items in ship storage
             int i = 0;
