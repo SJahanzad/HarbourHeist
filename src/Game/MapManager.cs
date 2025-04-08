@@ -27,6 +27,8 @@ namespace GameLab
         public Vector2[] FixedPowerupLocations { get; private set; }
 
         public Building[,] Map { get; private set; }
+        public int Width { get; private set; }
+        public int Height { get; private set; }    
 
         public Ship Ship0 { get; private set; }
         public Ship Ship1 { get; private set; }
@@ -90,6 +92,9 @@ namespace GameLab
 
             var mapWidth = (mapLayer.Width - 1) * mapLayer.TileWidth;
             var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
+            Width = mapWidth;// * Constants.TileSize;
+            Height = mapHeight;// * Constants.TileSize;
+            Console.WriteLine($"{Width}, {Height}");
 
             var numSquaresX = prototypeLayer.Width;
             var numSquaresY = prototypeLayer.Height;

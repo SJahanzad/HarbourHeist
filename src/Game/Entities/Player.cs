@@ -11,7 +11,7 @@ namespace GameLab
         // Player's index (used for gamepad input)
         public PlayerIndex _playerIndex { get; private set; }
         private IPlayerInputWrapper _playerInput;
-        private int _playerNumber;
+        public int _playerNumber;
 
         private string _character;
 
@@ -263,7 +263,6 @@ namespace GameLab
 
             DrawNametag(spriteBatch);
             DrawInventory(spriteBatch);
-            DrawPowerUp(spriteBatch, gameTime);
         }
 
         // Draw Nametag
@@ -347,40 +346,6 @@ namespace GameLab
             }
         }
 
-        // Draw Powerup Menu
-        private void DrawPowerUp(SpriteBatchWrapper spriteBatch, GameTime gameTime)
-        {
-            float curTime = (float) gameTime.TotalGameTime.TotalSeconds;
-            bool hasPowerUp = PowerUpManager.CollectedPowerUp != null;
-            bool hasRecentPowerUp = hasPowerUp && (curTime - PowerUpManager.PickUpTime < 2.0);
-            if(!_playerInput.ShowPowerUp() && !hasRecentPowerUp ) return;
-
-            int itemIconSize = GetConfig().UI.ItemIconSize;
-            
-            Vector2 powerUpLocation = new(
-                Location.X + Constants.TileSize,
-                Location.Y - itemIconSize/2
-            );
-
-            Vector2 progressLocation = new(
-                powerUpLocation.X,
-                powerUpLocation.Y
-            );
-
-            ItemDrawer.DrawForPowerUp(
-                spriteBatch,
-                PowerUpManager.CollectedPowerUp,
-                powerUpLocation
-            );
-
-            /*int index = (int)(MathHelper.Clamp(_playerInput.PowerUpPercent(), 0f, 1f) * 10);
-            spriteBatch.Draw(
-                Art.PieTextures[index, Team.TeamNumber],
-                progressLocation,
-                Color.White
-            );*/
-        }
-
         /**
          * Handle player's dashing.
          */
@@ -445,8 +410,14 @@ namespace GameLab
                 {
                     if (Vector2.DistanceSquared(Location, powerUp.Location) < HitboxRadius * HitboxRadius)
                     {
-                        var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
+                        SpeedAnimation anim = new SpeedAnimation(this);
+                        PowerUpManager.Animation = anim;
 
+                        // Add Animation to World so its rendered/updated
+                        _game.SpeedAnimations.Add(anim);
+
+                        var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
+                        
                         if (collected)
                         {
                             powerUp.Collect();
@@ -458,34 +429,32 @@ namespace GameLab
 
 
             // Check if player wants to use power-up 
-            if (_playerInput.ShowPowerUp() && _playerInput.PickUpPressed())
+            if (_playerInput.UsePowerUpPressed())
             {
-                var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
-
-                if (powerUpUsed == PowerUp.InventoryUnion)
+                if (PowerUpManager.CollectedPowerUp == PowerUp.InventoryUnion)
                 {
                     // Inventory union was used
                     var itemSelected = Inventory[_inventoryIndex];
 
                     if (itemSelected != Item.None)
                     {
+                        PowerUpManager.UsePowerUp(gameTime);
                         Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
                         RemoveSelectedItem();
+                        PlayPowerUpSound(PowerUp.InventoryUnion);
                     }
                     else
                     {
-                        PowerUpManager.PowerUpUsesLeft++;
-
                         // Vibrate
                         _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                 }
-                PlayPowerUpSound(powerUpUsed);
-            }
-            else if (_playerInput.ShowPowerUp() && _playerInput.DropOffPressed())
-            {
-                PowerUpManager.RemovePowerUp();
-                PlayerSound("itemDrop");
+                else
+                {
+                    var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
+                    PlayPowerUpSound(powerUpUsed);
+                }
+                
             }
         }
 

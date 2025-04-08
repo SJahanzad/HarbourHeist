@@ -47,6 +47,8 @@ namespace GameLab
         public static Texture2D Tutorial { get; private set; }
         public static Texture2D ChangingRoom { get; private set; }
 
+        public static Texture2D UI { get; private set; }
+
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
         public static Texture2D[,] PieTextures; // Progress Pie Chart
@@ -63,6 +65,9 @@ namespace GameLab
         public static Texture2D PowerUpSpeed { get; private set; }
         public static Texture2D PowerUpInventoryUnion { get; private set; }
         public static Texture2D PowerUpBrawler { get; private set; }
+
+        // Effect Animation
+        public static SpriteSheet SpeedAnimation { get; private set; }
 
         // Fonts
         public static SpriteFont Font { get; private set; }
@@ -114,6 +119,9 @@ namespace GameLab
             Tutorial = content.Load<Texture2D>("Art/Buildings/Tutorial");
             ChangingRoom = content.Load<Texture2D>("Art/Buildings/ChangingRoom");
 
+            // UI
+            UI = content.Load<Texture2D>("Art/UI/UI");
+
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
             Pixel.SetData(new[] { Color.White });
@@ -139,6 +147,9 @@ namespace GameLab
             PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/Speed");
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
             // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
+
+            // Effect Animations
+            SpeedAnimation = LoadEffectAnimation(content, "SpeedAnimation");
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
@@ -176,7 +187,31 @@ namespace GameLab
                     .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
                     .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4))
                     .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4));
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 7, duration: TimeSpan.FromSeconds(0.4));
+            });
+
+            return result;
+        }
+
+        private static SpriteSheet LoadEffectAnimation(ContentManager content, string name)
+        {
+            Texture2D texture = content.Load<Texture2D>($"Art/PowerUps/{name}");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/PowerUps/{name}", texture, 32, 32);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/PowerUps/{name}", atlas);
+            result.DefineAnimation("default", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+                    
             });
 
             return result;
