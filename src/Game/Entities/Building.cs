@@ -31,12 +31,12 @@ namespace GameLab
                 var tileSize = Constants.TileSize;
 
                 var body = _game.World.CreateRectangle(
-                    Width * tileSize,
-                    Height * tileSize,
+                    Width ,
+                    Height,
                     1f,
                     new Physics.Vector2(
-                        SquareX * tileSize + Width * tileSize / 2,
-                        SquareY * tileSize + Height * tileSize / 2
+                        SquareX + Width * 0.5f,
+                        SquareY + Height * 0.5f
                     ),
                     0f,
                     BodyType.Static

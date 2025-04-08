@@ -321,7 +321,7 @@ namespace GameLab
 
             for (int i = 0; i < _game.Players.Length; i++)
             {
-                _game.Players[i].AddToWorld(SpawnLocations[i]);
+                _game.Players[i].AddToWorld(SpawnLocations[i] / Constants.TileSize);
             }
 
             for (int i = 0; i < Map.GetLength(0); i++)

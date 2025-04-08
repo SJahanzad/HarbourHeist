@@ -1,26 +1,23 @@
 {
   "player": {
-    "maxSpeed": 500,
-    "maxForce": 500000,
+    "maxSpeed": 5,
+    "maxForce": 8,
     "coefficientOfRestitution": 0.2,
     "stoppingTime": 0.01,
     "mass": 1,
     
     "dash": {
-      "maxSpeedMultiplier": 20,
-      "maxForceMultiplier": 20,
-      "duration": 5,
+      "maxSpeedMultiplier": 2,
+      "maxForceMultiplier": 10,
+      "duration": 0.25,
       "cooldown": 1
     },
 
-    "hitboxRadius": 10,
+    "hitboxRadius": 0.25,
     "playerRange": 1,
     "inventorySize": 3,
     "characters": {
       "runner": {
-        "maxPlayerVelocity": 300,
-        "playerAcceleration": 2000,
-        "playerDeceleration": 4000
       },
       "carrier": {
         "inventorySize": 4
