@@ -1,21 +1,23 @@
 {
   "player": {
-    "maxPlayerVelocity": 200,
-    "playerAcceleration": 1000,
-    "playerDeceleration": 3000,
-    "playerHitboxRadius": 10,
-    "dashMaxVelocityFactor": 4,
-    "dashDuration": 0.2,
-    "dashCooldown": 1,
-    "dashAccelerationFactor": 8,
-    "dashDecelerationFactor": 4,
+    "maxSpeed": 5,
+    "maxForce": 8,
+    "coefficientOfRestitution": 0.2,
+    "stoppingTime": 0.01,
+    "mass": 1,
+    
+    "dash": {
+      "maxSpeedMultiplier": 2,
+      "maxForceMultiplier": 10,
+      "duration": 0.25,
+      "cooldown": 1
+    },
+
+    "hitboxRadius": 0.25,
     "playerRange": 1,
     "inventorySize": 3,
     "characters": {
       "runner": {
-        "maxPlayerVelocity": 300,
-        "playerAcceleration": 750,
-        "playerDeceleration": 4000
       },
       "carrier": {
         "inventorySize": 4
@@ -35,10 +37,12 @@
   },
   "npc": {
     "numNPCs": 0,
-    "maxVelocity": 200,
-    "acceleration": 10000,
-    "deceleration": 100,
-    "hitboxRadius": 20
+    "maxSpeed": 500,
+    "maxForce": 500000,
+    "coefficientOfRestitution": 0.5,
+    "stoppingTime": 0.5,
+    "hitboxRadius": 10,
+    "mass": 1
   },
   "powerUp": {
     "despawnTime": 10,

@@ -1,6 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using nkast.Aether.Physics2D.Dynamics;
+using AetherPhysics = nkast.Aether.Physics2D.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -79,6 +81,8 @@ namespace GameLab
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
 
+        public World World { get; private set; }
+
         // Dropped items
         public List<DroppedItem> DroppedItems { get; set; } = new List<DroppedItem>();
 
@@ -115,6 +119,10 @@ namespace GameLab
 
         protected override void Initialize()
         {
+            // Initialize the physics world
+            World = new World();
+            World.Gravity = AetherPhysics.Vector2.Zero;
+
             Console.WriteLine("Game.Initialize");
             
             // Load configuration files
@@ -128,10 +136,10 @@ namespace GameLab
             );
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = GraphicsDevice.DisplayMode.Width;
-            _graphics.PreferredBackBufferHeight = GraphicsDevice.DisplayMode.Height;
+            _graphics.PreferredBackBufferWidth = 1920;
+            _graphics.PreferredBackBufferHeight = 1080;
             _graphics.HardwareModeSwitch = false;
-            _graphics.IsFullScreen = true;
+            // _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
@@ -288,7 +296,9 @@ namespace GameLab
 
                 UpdateDropped(gameTime);
                 UpdatePowerups(gameTime);
-                
+
+                // Update physics world
+                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
             }
             else if (GameState == GameState.Lobby)
             {
@@ -309,6 +319,9 @@ namespace GameLab
 
                 UpdateDropped(gameTime);
                 UpdatePowerups(gameTime);
+                
+                // Update physics world
+                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
             }
 
             UI.Update();

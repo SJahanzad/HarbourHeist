@@ -69,6 +69,8 @@ namespace GameLab
         // Queue of orders
         private Queue<Order> orders;
 
+        public override bool Solid => base.Solid;
+
         public Workshop(
             GameLabGame game,
             int squareX,

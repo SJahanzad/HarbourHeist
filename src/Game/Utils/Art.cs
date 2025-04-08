@@ -86,7 +86,7 @@ namespace GameLab
             // NPC textures
             NPC = Utils.CreateCircleTexture(
                 game.GraphicsDevice,
-                ConfigurationManager.GetConfig().NPC.HitboxRadius,
+                (int) ConfigurationManager.GetConfig().NPC.HitboxRadius,
                 Color.LightCoral
             );
 
