@@ -28,6 +28,9 @@ namespace GameLab
 
         public Building[,] Map { get; private set; }
 
+        public Ship Ship0 { get; private set; }
+        public Ship Ship1 { get; private set; }
+
         private string _mapName;
 
         private GameLabGame _game;
@@ -260,7 +263,7 @@ namespace GameLab
                     case "ship_dark":
                         Ship shipDark = new Ship(_game, x, y, 0, mapName);
                         Map[y, x] = shipDark;
-                        _game.Ship0 = shipDark;
+                        Ship0 = shipDark;
                         break;
                     case "lobby_light":
                         Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
@@ -268,7 +271,7 @@ namespace GameLab
                     case "ship_light":
                         Ship shipLight = new Ship(_game, x, y, 1, mapName);
                         Map[y, x] = shipLight;
-                        _game.Ship1 = shipLight;
+                        Ship1 = shipLight;
                         break;
                     case "tutorial":
                         Map[y, x] = new TutorialBuilding(_game, x, y);

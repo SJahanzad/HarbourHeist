@@ -67,9 +67,6 @@ namespace GameLab
         public Team Team1 { get; set; }
         // Players
         public Player[] Players { get; private set; }
-        //Ships
-        public Ship Ship0 { get; set; }
-        public Ship Ship1 { get; set; }
         // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
@@ -281,13 +278,6 @@ namespace GameLab
                     player.Update(gameTime);
                 }
 
-                // Update ships
-                if (Ship0 != null && Ship1 != null)
-                {
-                    Ship0.Update(gameTime);
-                    Ship1.Update(gameTime);
-                }
-
                 // Update NPCs
                 for (int i = 0; i < NPCs.Length; i++)
                 {
@@ -438,9 +428,12 @@ namespace GameLab
         }
 
         private void CheckWin() {
-            if((GameState != GameState.InGame && GameState != GameState.Tutorial) || Ship0 == null || Ship1 == null) return;
+            if (CurrentMapManager == null) return;
+            var ship0 = CurrentMapManager.Ship0;
+            var ship1 = CurrentMapManager.Ship1;
+            if((GameState != GameState.InGame && GameState != GameState.Tutorial) || ship0 == null || ship1 == null) return;
             
-            if (Ship0.IsReady)
+            if (ship0.IsReady)
             {
                 if (GameState == GameState.Tutorial) {
                     GameState = GameState.Lobby;
@@ -451,7 +444,7 @@ namespace GameLab
                     lobbyDone = false;
                 }
             }
-            else if(Ship1.IsReady)
+            else if(ship1.IsReady)
             {
                 if (GameState == GameState.Tutorial) {
                     GameState = GameState.Lobby;
