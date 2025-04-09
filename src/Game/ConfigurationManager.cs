@@ -132,12 +132,18 @@ namespace GameLab
                 public float HitboxRadius { get; set; }
             }
 
+            public class AnimationConfig
+            {
+                public float bubblesSpawnRate { get; set; }
+            }
+
             public UIConfig UI { get; set; }
             public AudioConfig Audio { get; set; }
             public PlayerConfig Player { get; set; }
             public NPCConfig NPC { get; set; }
             public PowerUpConfig PowerUp { get; set; }
             public DroppedItemConfig DroppedItem { get; set; }
+            public AnimationConfig Animation { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();

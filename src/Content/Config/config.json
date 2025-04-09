@@ -82,5 +82,8 @@
     "despawnTime": 30,
     "textureScale": 0.5,
     "hitboxRadius": 10
+  },
+  "animation": {
+    "bubblesSpawnRate": 0.02
   }
 }

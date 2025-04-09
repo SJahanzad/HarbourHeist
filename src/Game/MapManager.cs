@@ -206,7 +206,6 @@ namespace GameLab
 
         private void UpdateAnimations(GameTime gameTime)
         {
-            Console.WriteLine(Animations.Count);
             foreach (Animation anim in Animations)
             {
                 anim.Update(gameTime);
@@ -225,7 +224,7 @@ namespace GameLab
                 {
                     if (Map[y, x] is Water) // Check if the tile is of type "water"
                     {
-                        if (randomBubbles.NextDouble() < 0.005 * gameTime.ElapsedGameTime.TotalSeconds)
+                        if (randomBubbles.NextDouble() < config.Animation.bubblesSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
                         {
                             // Spawn the Bubbles animation
                             Animations.Add(new Bubbles(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
