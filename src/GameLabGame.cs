@@ -12,14 +12,15 @@ namespace GameLab
 {
     public class GameLabGame : Game
     {
-        private GraphicsDeviceManager _graphics;
+        public GraphicsDeviceManager _graphics { get; private set; }
         private bool _menuMusicPlaying = false;
         private bool _inGamePlaying = false;
         
         // Maps (derived from tiled map)
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
-        private MapManager TutorialMapManager { get; set; }        public MapManager? CurrentMapManager
+        private MapManager TutorialMapManager { get; set; }
+        public MapManager? CurrentMapManager
         {
             get
             {
@@ -41,7 +42,6 @@ namespace GameLab
                 }
             }
         }
-
         public SpriteBatchWrapper? SpriteBatchWrapper { 
             get
             {
@@ -52,7 +52,6 @@ namespace GameLab
                 return CurrentMapManager.SpriteBatch;
             }
         }
-
         public Building[,] Map { 
             get
             {
@@ -88,6 +87,8 @@ namespace GameLab
 
         private Dictionary<Item, int> SharedOrderList;
 
+        //Animations
+        public List<SpeedAnimation> SpeedAnimations { get; set; } = new List<SpeedAnimation>();
 
         // All characters that collide
         public IEnumerable<MovingCharacter> CollidingCharacters
@@ -106,12 +107,15 @@ namespace GameLab
             }
         }
 
+        PlayerInfo PlayerInfo { get; set; }
+
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
             UI = new UI(this);
+            PlayerInfo = new PlayerInfo(this);
         }
 
         protected override void Initialize()
@@ -343,6 +347,12 @@ namespace GameLab
 
             UI.Update();
 
+            //Update Animations
+            foreach (SpeedAnimation anim in SpeedAnimations)
+            {
+                anim.Update(gameTime);
+            }
+
             base.Update(gameTime);
 
             CheckWin();
@@ -368,69 +378,41 @@ namespace GameLab
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.Black);
+            
 
-            if (CurrentMapManager != null)
+            if(CurrentMapManager == null)
             {
-                CurrentMapManager.Draw(gameTime);
+                UI.Draw();
+                return;
+            }
+            
+            CurrentMapManager.Draw(gameTime);
+
+            var spriteBatch = CurrentMapManager.SpriteBatch;
+            spriteBatch.Begin();
+            
+            for (int i = 0; i < NPCs.Length; i++)
+            {
+                NPCs[i].Draw(spriteBatch);
             }
 
+            DrawPowerups(spriteBatch, gameTime);
+            DrawDropped(spriteBatch, gameTime);
 
-            if (GameState == GameState.InGame || GameState == GameState.GameOver)
+            foreach (Player player in Players)
             {
-                var spriteBatch = CurrentMapManager.SpriteBatch;
-                spriteBatch.Begin();
-                
-                
-
-                // Draw NPCs
-                for (int i = 0; i < NPCs.Length; i++)
-                {
-                    NPCs[i].Draw(spriteBatch);
-                }
-
-                DrawPowerups(spriteBatch, gameTime);
-                DrawDropped(spriteBatch, gameTime);
-
-                // Draw player
-                foreach (Player player in Players)
-                {
-                    player.Draw(spriteBatch, gameTime);
-                }
-
-                spriteBatch.End();
-
-                base.Draw(gameTime);
-            }
-            else if (GameState == GameState.Lobby)
-            {
-                var spriteBatch = CurrentMapManager.SpriteBatch;
-                spriteBatch.Begin();
-
-                DrawPowerups(spriteBatch, gameTime);
-                DrawDropped(spriteBatch, gameTime);
-
-                // Draw player
-                foreach (Player player in Players)
-                {
-                    player.Draw(spriteBatch, gameTime);
-                }
-
-                spriteBatch.End();
-
-            } else if (GameState == GameState.Tutorial) {
-                var spriteBatch = CurrentMapManager.SpriteBatch;
-                spriteBatch.Begin();
-
-                DrawPowerups(spriteBatch, gameTime);
-                DrawDropped(spriteBatch, gameTime);
-
-                foreach (Player player in Players) {
-                    player.Draw(spriteBatch, gameTime);
-                }
-
-                spriteBatch.End();
+                player.Draw(spriteBatch, gameTime);
             }
 
+            foreach(SpeedAnimation anim in SpeedAnimations)
+            {
+                anim.Draw(SpriteBatchWrapper, gameTime);
+            }
+
+            PlayerInfo.Draw(spriteBatch, gameTime);
+
+            base.Draw(gameTime);
+            spriteBatch.End();
             UI.Draw();
         }
 

@@ -734,6 +734,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/PowerUps/Speed.png
 
+#begin Art/PowerUps/SpeedAnimation.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/PowerUps/SpeedAnimation.png
+
 #begin Art/PowerUps/Union.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -793,6 +805,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Ship/ShipLight.png
+
+#begin Art/UI/UI.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/UI/UI.png
 
 #begin Audio/Crafted/barrelCrafted.wav
 /importer:WavImporter

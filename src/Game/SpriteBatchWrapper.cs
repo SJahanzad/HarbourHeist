@@ -65,10 +65,27 @@ namespace GameLab
             );
         }
 
-        /*public void DrawString(SpriteFont font, string text, Vector2 position, Color color)
+        public void DrawPartial(Texture2D texture, Rectangle destRect, Color color, float percent)
         {
-            _spriteBatch.DrawString(font, text, position, color);
-        }*/
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            int sourceYStart = (int) ((1-percent)*texture.Height);
+            int sourceYRemain = texture.Height - sourceYStart;
+            int destYStartOffset = (int) ((1-percent)*itemIconSize);
+            int destYRemain = itemIconSize - destYStartOffset;
+            destRect.Height = destYRemain;
+            destRect.Y = destRect.Y + destYStartOffset;
+            Rectangle sourceRect = new Rectangle(0, sourceYStart, texture.Width, sourceYRemain);
+            _spriteBatch.Draw(
+                texture,
+                destRect,
+                sourceRect,
+                color,
+                0,
+                Vector2.Zero,
+                SpriteEffects.None,
+                0
+            );
+        }
 
         public void DrawString(SpriteFont font, string text, Vector2 position, Color color, float scale = 1f)
         {

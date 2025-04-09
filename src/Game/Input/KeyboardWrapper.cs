@@ -102,19 +102,6 @@ namespace GameLab
                     _showInventory = false;
                 }
             }
-
-            // Manage PowerUps
-            if(UsePowerUpPressed())
-            {
-                _powerUpStart = curTime;
-            }
-            if(_powerUpStart != 0)
-            {
-                if(curTime - _powerUpStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
-                {
-                    _powerUpStart = 0;
-                }
-            }
         }
 
         public bool DashPressed()
@@ -141,12 +128,6 @@ namespace GameLab
             return IsButtonPressed(Keys.Enter);
         }
 
-        // PowerUp
-        private float _powerUpStart = 0;
-        public bool ShowPowerUp()
-        {
-            return _powerUpStart != 0;
-        }
         public bool UsePowerUpPressed()
         {
             return IsButtonPressed(Keys.LeftShift);

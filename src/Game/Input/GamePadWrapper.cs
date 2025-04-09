@@ -62,19 +62,6 @@ namespace GameLab
                     _showInventory = false;
                 }
             }
-
-            // Manage PowerUps
-            if(UsePowerUpPressed())
-            {
-                _powerUpStart = curTime;
-            }
-            if(_powerUpStart != 0)
-            {
-                if(curTime - _powerUpStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
-                {
-                    _powerUpStart = 0;
-                }
-            }
         }
 
         public bool Connected
@@ -153,12 +140,7 @@ namespace GameLab
         {
             return IsButtonPressed(TOGGLE_JOIN_SHIP_KEY);
         }
-
-        private float _powerUpStart = 0;
-        public bool ShowPowerUp()
-        {
-            return _powerUpStart != 0;
-        }
+        
         public bool UsePowerUpPressed()
         {
             return IsButtonPressed(USE_POWER_UP_KEY);
