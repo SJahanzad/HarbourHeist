@@ -75,7 +75,7 @@
     }
   },
   "audio": {
-    "musicVolume": 0.5,
+    "musicVolume": 0.1,
     "soundEffectVolume": 0.8
   },
   "droppedItem": {

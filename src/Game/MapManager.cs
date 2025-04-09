@@ -212,21 +212,16 @@ namespace GameLab
             }
 
             var config = ConfigurationManager.GetConfig();
-            
-            //TODO: implement for anims, check for active=false and not yet started
             Animations.RemoveAll(a => a.Finished);
-
-            // Randomly spawn bubbles animation on "water" tiles
-            Random randomBubbles = new Random();
+            Random rand = new Random();
             for (int y = 0; y < Map.GetLength(0); y++)
             {
                 for (int x = 0; x < Map.GetLength(1); x++)
                 {
                     if (Map[y, x] is Water) // Check if the tile is of type "water"
                     {
-                        if (randomBubbles.NextDouble() < config.Animation.bubblesSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
+                        if (rand.NextDouble() < config.Animation.bubblesSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
                         {
-                            // Spawn the Bubbles animation
                             Animations.Add(new Bubbles(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
                         }
                     }
