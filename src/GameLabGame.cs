@@ -12,9 +12,7 @@ namespace GameLab
 {
     public class GameLabGame : Game
     {
-        public GraphicsDeviceManager _graphics { get; private set; }
-        
-        // Maps (derived from tiled map)
+        private GraphicsDeviceManager _graphics { get; set; }
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
         private MapManager TutorialMapManager { get; set; }
@@ -60,30 +58,18 @@ namespace GameLab
                 return CurrentMapManager.Map;
             }
         }
-
-        // Teams
         public Team Team0 { get; set; }
         public Team Team1 { get; set; }
-        // Players
         public Player[] Players { get; private set; }
-        // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
         public int WinnerIndex { get; set; }
-        // NPCs
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
-
         public World World { get; private set; }
-
         private Dictionary<Item, int> SharedOrderList;
-
         private GameState _previousGameState;
-
-        //Animations
         public List<Animation> Animations { get; set; }
-
-        // All characters that collide
         public IEnumerable<MovingCharacter> CollidingCharacters
         {
             get
@@ -99,7 +85,6 @@ namespace GameLab
                 }
             }
         }
-
         PlayerInfo PlayerInfo { get; set; }
 
         public GameLabGame()
@@ -133,7 +118,7 @@ namespace GameLab
             _graphics.PreferredBackBufferWidth = 1920;
             _graphics.PreferredBackBufferHeight = 1080;
             _graphics.HardwareModeSwitch = false;
-            // _graphics.IsFullScreen = true;
+            _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
@@ -196,6 +181,65 @@ namespace GameLab
             UI.Initialize();
         }
 
+        protected override void Update(GameTime gameTime)
+        {
+            if (GameState != _previousGameState)
+            {
+                if (CurrentMapManager != null)
+                {
+                    CurrentMapManager.ActivateMap(gameTime);
+                }
+                _previousGameState = GameState;
+            }
+
+            var config = ConfigurationManager.GetConfig();
+            ConfigurationManager.Update(gameTime);
+            WorkshopConfigManager.Update(gameTime);
+
+            if (
+                GamePad.GetState(PlayerIndex.One).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Two).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Three).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Four).Buttons.Start == ButtonState.Pressed ||
+                Keyboard.GetState().IsKeyDown(Keys.Escape)
+            )
+            {
+                GameState = GameState.MainMenu;
+            }
+
+            UI.Update();
+            UpdateMusic(gameTime);
+
+            if (CurrentMapManager == null) return;
+            CurrentMapManager.Update(gameTime);;
+            WorkshopConfigManager.Update(gameTime);              
+            UpdatePlayers(gameTime);
+            UpdateNPCs(gameTime);
+            World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
+            UpdateWin();
+        }
+        protected override void Draw(GameTime gameTime)
+        {
+            GraphicsDevice.Clear(Color.Black);
+            
+            if(CurrentMapManager == null)
+            {
+                UI.Draw();
+                return;
+            }
+            
+            CurrentMapManager.Draw(gameTime);
+            var spriteBatch = CurrentMapManager.SpriteBatch;
+            spriteBatch.Begin();
+            
+            DrawNPCs(spriteBatch, gameTime);
+            DrawPlayers(spriteBatch, gameTime);
+            DrawAnimations(spriteBatch, gameTime);
+            PlayerInfo.Draw(spriteBatch, gameTime);
+            UI.Draw();
+            spriteBatch.End();
+        }
+
         private void UpdateAnimations(GameTime gameTime)
         {
             foreach (Animation anim in Animations)
@@ -234,14 +278,14 @@ namespace GameLab
             {
                 SoundManager.StopMusic();
                 SoundManager.PlayMusic("menu_theme");
-                SoundManager.MenuMusicPlaying = true;
+                SoundManager.GameMusicPlaying = true;
             }
             
             if (shouldPlayMenuMusic && !SoundManager.MenuMusicPlaying)
             {
                 SoundManager.StopMusic();
                 SoundManager.PlayMusic("inGame_theme");
-                SoundManager.GameMusicPlaying = true;
+                SoundManager.MenuMusicPlaying = true;
             }
         }
         private void UpdateWin() {
@@ -271,46 +315,6 @@ namespace GameLab
                 }
             }
         }
-        protected override void Update(GameTime gameTime)
-        {
-            if (GameState != _previousGameState)
-            {
-                if (CurrentMapManager != null)
-                {
-                    CurrentMapManager.ActivateMap(gameTime);
-                }
-                _previousGameState = GameState;
-            }
-
-            var config = ConfigurationManager.GetConfig();
-            ConfigurationManager.Update(gameTime);
-            WorkshopConfigManager.Update(gameTime);
-
-            if (
-                GamePad.GetState(PlayerIndex.One).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Two).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Three).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Four).Buttons.Start == ButtonState.Pressed ||
-                Keyboard.GetState().IsKeyDown(Keys.Escape)
-            )
-            {
-                GameState = GameState.MainMenu;
-            }
-
-            UI.Update();
-            UpdateMusic(gameTime);
-
-            if (CurrentMapManager == null) return;
-
-            CurrentMapManager.Update(gameTime);;
-            WorkshopConfigManager.Update(gameTime);              
-            UpdatePlayers(gameTime);
-            UpdateNPCs(gameTime);
-            World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-            base.Update(gameTime);
-            UpdateWin();
-        }
-
         private void DrawAnimations(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             foreach(Animation anim in Animations)
@@ -331,30 +335,6 @@ namespace GameLab
             {
                 NPCs[i].Draw(spriteBatch);
             }
-        }
-
-        protected override void Draw(GameTime gameTime)
-        {
-            GraphicsDevice.Clear(Color.Black);
-            
-            if(CurrentMapManager == null)
-            {
-                UI.Draw();
-                return;
-            }
-            
-            CurrentMapManager.Draw(gameTime);
-            var spriteBatch = CurrentMapManager.SpriteBatch;
-            spriteBatch.Begin();
-            
-            DrawNPCs(spriteBatch, gameTime);
-            DrawPlayers(spriteBatch, gameTime);
-            DrawAnimations(spriteBatch, gameTime);
-            PlayerInfo.Draw(spriteBatch, gameTime);
-
-            base.Draw(gameTime);
-            spriteBatch.End();
-            UI.Draw();
         }
 
         // To ensure players don't take items from the lobby to the game:

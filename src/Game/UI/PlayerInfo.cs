@@ -17,7 +17,7 @@ namespace GameLab
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             Vector2 position1 = new Vector2(20, 20);
-            Vector2 position2 = new Vector2(Game.CurrentMapManager.Width + Constants.TileSize - 80 - 20, 20);
+            Vector2 position2 = new Vector2(Game.CurrentMapManager.PixelWidth + Constants.TileSize - 80 - 20, 20);
             DrawUI(spriteBatch, 0, position1);
             DrawUI(spriteBatch, 1, position2);
         }
