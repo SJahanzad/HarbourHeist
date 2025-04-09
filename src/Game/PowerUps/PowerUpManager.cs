@@ -14,7 +14,7 @@ namespace GameLab
     public class PowerUpManager
     {
         public PowerUp? CollectedPowerUp { get; private set; }
-        public SpeedAnimation Animation { get; set; }
+        public Speed Animation { get; set; }
 
         // Used to track time-based power-ups (e.g. speed)
         private float _powerUpActivationTime;
@@ -88,30 +88,20 @@ namespace GameLab
          */
         public PowerUp? UsePowerUp(GameTime gameTime)
         {
-            if (CollectedPowerUp == null)
-            {
-                return null;
-            }
+            if (CollectedPowerUp == null) return null;
 
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
 
             if (PowerUpInfos.IsTimeBased(CollectedPowerUp.Value))
             {
-                if (!HaveActivePowerUp)
-                {
-                    // Activate the power-up
-                    _powerUpActivationTime = currentTime;
-                    HaveActivePowerUp = true;
+                if (HaveActivePowerUp) return null;
 
-                    Animation.Start();
-
-                    return CollectedPowerUp;
-                }
-                else
-                {
-                    // Power-up is already active
-                    return null;
-                }
+                // Activate the power-up
+                Animation.Start();
+                _powerUpActivationTime = currentTime;
+                HaveActivePowerUp = true;
+                
+                return CollectedPowerUp;
             }
 
             if (PowerUpInfos.IsUsesBased(CollectedPowerUp.Value))
@@ -119,14 +109,12 @@ namespace GameLab
                 // Assumption: _powerUpUsesLeft > 0 
                 PowerUpUsesLeft--;
                 var result = CollectedPowerUp;
-
                 PercentRemaining = PowerUpUsesLeft / PowerUpInfos.GetNumberOfUses(CollectedPowerUp.Value);
+                Animation.Start();
 
                 if (PowerUpUsesLeft <= 0)
                 {
                     Debug.Assert(PowerUpUsesLeft == 0);
-
-                    // Power-up has been used up
                     RemovePowerUp();
                 }
                 

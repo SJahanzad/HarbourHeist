@@ -152,7 +152,7 @@ namespace GameLab
 
             // Generic Animations
             SpeedAnimation = LoadGenericAnimation(content, "SpeedAnimation", 5, 0.2f);
-            BubblesAnimation = LoadGenericAnimation(content, "Bubbles", 5, 0.2f);
+            BubblesAnimation = LoadGenericAnimation(content, "Bubbles", 6, 0.2f);
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
@@ -211,17 +211,8 @@ namespace GameLab
                 for(int i = 0; i < steps; i++)
                 {
                     builder.AddFrame(regionIndex: i, duration: TimeSpan.FromSeconds(frameTime));
-                }
-                /*builder.IsLooping(true)
-                    
-                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));*/
-                    
+                }                    
             });
-
             return result;
         }
     }

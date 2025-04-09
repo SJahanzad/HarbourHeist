@@ -69,7 +69,6 @@ namespace GameLab
         public World World { get; private set; }
         private Dictionary<Item, int> SharedOrderList;
         private GameState _previousGameState;
-        public List<Animation> Animations { get; set; }
         public IEnumerable<MovingCharacter> CollidingCharacters
         {
             get
@@ -94,7 +93,6 @@ namespace GameLab
             IsMouseVisible = true;
             UI = new UI(this);
             PlayerInfo = new PlayerInfo(this);
-            Animations = new();
         }
         protected override void Initialize()
         {
@@ -234,18 +232,9 @@ namespace GameLab
             
             DrawNPCs(spriteBatch, gameTime);
             DrawPlayers(spriteBatch, gameTime);
-            DrawAnimations(spriteBatch, gameTime);
             PlayerInfo.Draw(spriteBatch, gameTime);
             UI.Draw();
             spriteBatch.End();
-        }
-
-        private void UpdateAnimations(GameTime gameTime)
-        {
-            foreach (Animation anim in Animations)
-            {
-                anim.Update(gameTime);
-            }
         }
         private void UpdatePlayers(GameTime gameTime)
         {
@@ -315,13 +304,6 @@ namespace GameLab
                 }
             }
         }
-        private void DrawAnimations(SpriteBatchWrapper spriteBatch, GameTime gameTime)
-        {
-            foreach(Animation anim in Animations)
-            {
-                anim.Draw(SpriteBatchWrapper, gameTime);
-            }
-        }
         private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             foreach (Player player in Players)
@@ -342,16 +324,6 @@ namespace GameLab
             foreach (Player player in Players){
                 player.ClearInventory();
             }
-        }
-
-        public void AddAnimation(Animation animation)
-        {
-            Animations.Add(animation);
-        }
-
-        public void RemoveAnimation(Animation animation)
-        {
-            Animations.Remove(animation);
         }
     }
 }

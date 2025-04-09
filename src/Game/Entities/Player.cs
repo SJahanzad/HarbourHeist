@@ -411,11 +411,11 @@ namespace GameLab
                     var collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
                     if (Vector2.DistanceSquared(Position, powerUp.Location) < collectionRadiusSq)
                     {
-                        SpeedAnimation anim = new SpeedAnimation(this);
+                        Speed anim = new Speed(this);
                         PowerUpManager.Animation = anim;
 
                         // Add Animation to World so its rendered/updated
-                        _game.Animations.Add(anim);
+                        _game.CurrentMapManager.Animations.Add(anim);
 
                         var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
                         

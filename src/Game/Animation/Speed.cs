@@ -3,27 +3,18 @@ using MonoGame.Extended.Graphics;
 
 namespace GameLab
 {
-    public class SpeedAnimation : Animation
+    public class Speed : Animation
     {
         AnimatedSprite AnimatedSprite { get; set; }
         private Player AttachedPlayer { get; set; }
+        private bool Active { get; set; }
 
-        public SpeedAnimation(
+        public Speed(
             Player attachedPlayer
         )
         {
             AttachedPlayer = attachedPlayer;
             AnimatedSprite = new AnimatedSprite(Art.SpeedAnimation, "default");
-            Active = false;
-        }
-
-        public override void Start()
-        {
-            Active = true;
-        }
-
-        public override void Stop()
-        {
             Active = false;
         }
 
@@ -34,7 +25,7 @@ namespace GameLab
 
         public override void Draw(SpriteBatchWrapper spriteBatchWrapper, GameTime gameTime)
         {
-            if(!Active) return;
+            if(!Active || Finished) return;
 
             spriteBatchWrapper.DrawAnimated(
                 AnimatedSprite,
@@ -42,6 +33,16 @@ namespace GameLab
                 Vector2.One,
                 Color.White
             );
+        }
+
+        public void Start()
+        {
+            Active = true;
+        }
+
+        public void Stop()
+        {
+            Finished = true;
         }
     }
 }

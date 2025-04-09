@@ -40,6 +40,7 @@ namespace GameLab
         // Power-ups
         public List<PowerUpToCollect> PowerUpsToCollect { get; set; }
         public HashSet<PowerUpToCollect> FixedPowerUps;
+        public List<Animation> Animations { get; set; }
 
         private string _mapName;
 
@@ -53,6 +54,7 @@ namespace GameLab
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
             FixedPowerUps = new HashSet<PowerUpToCollect>();
             PowerUpsToCollect = new List<PowerUpToCollect>();
+            Animations = new List<Animation>();
 
             _mapName = mapName;
             _game = game;
@@ -197,13 +199,41 @@ namespace GameLab
                 }
             }
 
-            this.UpdatePowerups(gameTime);
-            this.UpdateDropped(gameTime);
+            UpdatePowerups(gameTime);
+            UpdateDropped(gameTime);
+            UpdateAnimations(gameTime);
         }
 
-        /**
-         * Update powerups on the map.
-         */
+        private void UpdateAnimations(GameTime gameTime)
+        {
+            Console.WriteLine(Animations.Count);
+            foreach (Animation anim in Animations)
+            {
+                anim.Update(gameTime);
+            }
+
+            var config = ConfigurationManager.GetConfig();
+            
+            //TODO: implement for anims, check for active=false and not yet started
+            Animations.RemoveAll(a => a.Finished);
+
+            // Randomly spawn bubbles animation on "water" tiles
+            Random randomBubbles = new Random();
+            for (int y = 0; y < Map.GetLength(0); y++)
+            {
+                for (int x = 0; x < Map.GetLength(1); x++)
+                {
+                    if (Map[y, x] is Water) // Check if the tile is of type "water"
+                    {
+                        if (randomBubbles.NextDouble() < 0.005 * gameTime.ElapsedGameTime.TotalSeconds)
+                        {
+                            // Spawn the Bubbles animation
+                            Animations.Add(new Bubbles(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
+                        }
+                    }
+                }
+            }
+        }
         private void UpdatePowerups(GameTime gameTime)
         {
             var config = ConfigurationManager.GetConfig();
@@ -240,10 +270,6 @@ namespace GameLab
             // Remove collected or despawned fixed power-ups
             FixedPowerUps.RemoveWhere(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
         }
-
-        /**
-         * Update dropped items.
-         */
         private void UpdateDropped(GameTime gameTime)
         {
             var config = ConfigurationManager.GetConfig();
@@ -275,10 +301,19 @@ namespace GameLab
                 }
             }
 
-            this.DrawPowerups(gameTime);
-            this.DrawDropped(gameTime);
+            DrawPowerups(gameTime);
+            DrawDropped(gameTime);
+            DrawAnimations(gameTime);
 
             SpriteBatch.End();
+        }
+
+        private void DrawAnimations(GameTime gameTime)
+        {
+            foreach(Animation anim in Animations)
+            {
+                anim.Draw(SpriteBatch, gameTime);
+            }
         }
 
         private void DrawPowerups(GameTime gameTime)
@@ -289,6 +324,7 @@ namespace GameLab
                 powerUp.Draw(gameTime, SpriteBatch);
             }
         }
+
         private void DrawDropped(GameTime gameTime)
         {
             // Draw dropped items
@@ -297,7 +333,6 @@ namespace GameLab
                 droppedItem.Draw(SpriteBatch);
             }
         }
-
 
         public void ComputeMap(string mapName)
         {
@@ -325,7 +360,7 @@ namespace GameLab
                     continue;
                 }
 
-                var properties = this.PropertyMap[gid];
+                var properties = PropertyMap[gid];
 
                 if (!properties.ContainsKey("Name"))
                 {
@@ -404,14 +439,14 @@ namespace GameLab
                     continue;
                 }
 
-                var properties = this.PropertyMap[gid];
+                var properties = PropertyMap[gid];
                 if (!properties.ContainsKey("Name"))
                 {
                     System.Console.WriteLine("WARNING: No name property for tile at " + x + ", " + y);
                     continue;
                 }
 
-                var tileName = this.PropertyMap[gid]["Name"].value;
+                var tileName = PropertyMap[gid]["Name"].value;
                 switch (tileName)
                 {
                     case "path":
