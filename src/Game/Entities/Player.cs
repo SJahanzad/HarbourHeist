@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -424,7 +425,8 @@ namespace GameLab
 
                 if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
                 {
-                    if (Vector2.DistanceSquared(Position, powerUp.Location) < 3)
+                    var collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
+                    if (Vector2.DistanceSquared(Position, powerUp.Location) < collectionRadiusSq)
                     {
                         SpeedAnimation anim = new SpeedAnimation(this);
                         PowerUpManager.Animation = anim;
