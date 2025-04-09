@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.Collections;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
@@ -42,18 +43,21 @@ namespace GameLab
             _map = map;
         }
 
-        private Deque<Vector2> _path = new Deque<Vector2>();
+        private NPCPath _path;
         private Building[,] _map;
+
+        private Dictionary<Tuple<int, int>, double> _distances = new Dictionary<Tuple<int, int>, double>();
 
         public void Update(GameTime gameTime)
         {
-            if (_path.Count == 0)
+            if (_path == null)
             {
                 ComputePath();
+                System.Console.WriteLine("Path computed");
             }
 
-            Vector2 nextStop;
-            _path.GetFront(out nextStop);
+            // Vector2 nextStop;
+            // _path.GetFront(out nextStop);
             
             // Vector2 direction = (nextStop - Location) / _maxVelocity;
             // Vector2 direction = (nextStop - Position) - (_velocity * (float) gameTime.ElapsedGameTime.TotalSeconds);
@@ -63,10 +67,69 @@ namespace GameLab
             // and start moving back and forth
             // base.Update(gameTime, direction);
 
-            if ((Position - nextStop).LengthSquared() < HitboxRadius * HitboxRadius)
+            // if ((Position - nextStop).LengthSquared() < HitboxRadius * HitboxRadius)
+            // {
+            //     _path.RemoveFromFront();
+            // }
+
+            var arriveForce = Arrive(_path.Start);
+            _body.ApplyForce(Utils.ToPhysicsVector(arriveForce));
+        }
+
+        public void Follow(NPCPath path)
+        {
+            float arrivalDistance = 0.25f;
+            if (Vector2.DistanceSquared(Position, path.End) < arrivalDistance * arrivalDistance)
             {
-                _path.RemoveFromFront();
             }
+        }
+
+        /* 
+         * Seek the target position
+         * @param target The target position to seek
+         * @return The steering force to apply to the character
+         */
+        public Vector2 Seek(Vector2 target)
+        {
+            Vector2 desired = target - PhysicsPosition;
+            desired = Utils.SetMagnitude(desired, MaxSpeed);
+
+            Vector2 steer = desired - Velocity;
+            steer = Utils.Limit(steer, MaxForce);
+
+            // Apply steering force to the character
+            return steer;
+        }
+
+        /* 
+         * Arrive at the target position
+         * @param target The target position to arrive at
+         * @return The steering force to apply to the character
+         */
+        public Vector2 Arrive(Vector2 target)
+        {
+            Vector2 desired = target - PhysicsPosition;
+            float distance = desired.Length();
+
+            var slowDownDistance = HitboxRadius;
+            if (distance < slowDownDistance)
+            {
+                var desiredSpeed = Utils.Map(
+                    distance,
+                    0,
+                    slowDownDistance,
+                    0,
+                    MaxSpeed
+                );
+                desired = Utils.SetMagnitude(desired, desiredSpeed);
+            }
+            else
+            {
+                desired = Utils.SetMagnitude(desired, MaxSpeed);
+            }
+
+            var steer = Utils.Limit(desired - Velocity, MaxForce);
+            return steer;
         }
 
         public void Draw(SpriteBatchWrapper spriteBatch)
@@ -80,37 +143,27 @@ namespace GameLab
                 Color.White
             );
 
-            // if (
-            //     _path.Count > 0
-            // )
-            // {
-            //     Vector2 nextStop;
-            //     _path.GetFront(out nextStop);
-            //
-            //     for (int i = 0; i < _path.Count - 1; i++)
-            //     {
-            //         spriteBatch.DrawString(
-            //             Art.Arial,
-            //             i.ToString(),
-            //             _path[i],
-            //             Color.White
-            //         );
-            //     }
-            //
-            //     spriteBatch.Draw(
-            //         Utils.CreateCircleTexture(
-            //             _game.GraphicsDevice,
-            //             10,
-            //             Color.Red
-            //         ),
-            //         new Vector2(
-            //             nextStop.X - 5,
-            //             nextStop.Y - 5
-            //         ),
-            //         Color.White,
-            //         1.0f
-            //     );
-            // }
+            // Draw distances
+            foreach (var kvp in _distances)
+            {
+                var coords = kvp.Key;
+                var distance = kvp.Value;
+
+                Vector2 position = SquareCoordsToLocation(coords.Item1, coords.Item2);
+                var distanceRounded = Math.Round(distance, 1);
+                spriteBatch.DrawString(
+                    Art.Font,
+                    distanceRounded.ToString(),
+                    position,
+                    Color.Black,
+                    0.8f
+                );
+            }
+            
+            if (_path != null)
+            {
+                _path.Draw(spriteBatch);
+            }
         }
 
         private void ComputePath()
@@ -136,31 +189,18 @@ namespace GameLab
                 _map[targetY, targetX].Solid
             );
 
-            Tuple<int, int> target = new Tuple<int, int>(targetX, targetY);
+            var target = new Tuple<int, int>(targetX, targetY);
+            System.Console.WriteLine($"Target: {targetX}, {targetY}");
+            System.Console.WriteLine($"Start: {startX}, {startY}");
 
             // Compute path using Dijkstra's algorithm
             var queue = new PriorityQueue<Tuple<int, int>, double>();
 
-            // Indexed by tile y, then tile x
-            var previous = new Tuple<int, int>[_map.GetLength(0), _map.GetLength(1)];
-            var distance = new double[_map.GetLength(0), _map.GetLength(1)];
+            var previous = new Dictionary<Tuple<int, int>, Tuple<int, int>>();
+            var distance = new Dictionary<Tuple<int, int>, double>();
 
             // Initialize distances and previous nodes
-            for (int i = 0; i < _map.GetLength(0); i++)
-            {
-                for (int j = 0; j < _map.GetLength(1); j++)
-                {
-                    if (i == startY && j == startX)
-                    {
-                        distance[i, j] = 0;
-                    }
-                    else
-                    {
-                        distance[i, j] = double.PositiveInfinity;
-                        previous[i, j] = null;
-                    }
-                }
-            }
+            distance[start] = 0;
             queue.Enqueue(start, 0);
 
             // Dijkstra's algorithm
@@ -207,34 +247,50 @@ namespace GameLab
                             }
                         }
 
-                        Tuple<int, int> neighbour = new Tuple<int, int>(neighbourX, neighbourY);
+                        var neighbour = new Tuple<int, int>(neighbourX, neighbourY);
                         double additionalCost = Math.Sqrt(deltaX * deltaX + deltaY * deltaY);
 
-                        double alt = distance[currY, currX] + additionalCost;
+                        double alt = distance[current] + additionalCost;
 
-                        if (alt < distance[neighbourY, neighbourX])
+                        if (!distance.ContainsKey(neighbour) || alt < distance[neighbour])
                         {
                             queue.Enqueue(neighbour, alt);
-                            previous[neighbourY, neighbourX] = current;
-                            distance[neighbourY, neighbourX] = alt;
+                            previous[neighbour] = current;
+                            distance[neighbour] = alt;
                         }
-
                     }
 
                 }
             }
 
-            // Reconstruct path
-            _path.Clear();
+            _distances = distance;
 
-            Tuple<int, int> curr = target;
+            // Reconstruct path
+            var points = new Deque<Vector2>();
+
+            var curr = target;
             while (curr != start)
             {
-                Tuple<int, int> prev = previous[curr.Item2, curr.Item1];
+                if (!previous.ContainsKey(curr))
+                {
+                    System.Console.WriteLine("No path found");
+                    return;
+                }
 
-                _path.AddToFront(SquareCoordsToLocation(curr.Item1, curr.Item2));
+                var prev = previous[curr];
+                points.AddToFront(new Vector2(curr.Item1 + 0.5f, curr.Item2 + 0.5f));
                 curr = prev;
             }
+
+            var pointsList = new List<Vector2>();
+            foreach (var point in points)
+            {
+                pointsList.Add(point);
+            }
+
+            // TODO: Get radius from config
+            _path = new NPCPath(pointsList, 0.3f);
+
         }
 
         private Vector2 SquareCoordsToLocation(int x, int y)

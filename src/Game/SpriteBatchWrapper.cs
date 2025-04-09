@@ -38,6 +38,28 @@ namespace GameLab
             );
         }
 
+        public void Draw(
+            Texture2D texture,
+            Vector2 position,
+            Color color,
+            float rotation,
+            Vector2 origin,
+            float scale
+        )
+        {
+            _spriteBatch.Draw(
+                texture,
+                position,
+                null,
+                color,
+                rotation,
+                Vector2.Zero,
+                scale,
+                SpriteEffects.None,
+                0
+            );
+        }
+
         public void DrawAnimated(AnimatedSprite sprite, Vector2 position, Vector2 size, Color color)
         {
             Texture2D texture = sprite.TextureRegion.Texture;

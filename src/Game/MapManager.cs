@@ -401,7 +401,7 @@ namespace GameLab
                 }
 
                 NPCs[i] = new NPC(_game, Map);
-                NPCs[i].AddToWorld(new Vector2(x, y) / Constants.TileSize);
+                NPCs[i].AddToWorld(new Vector2(x, y));
             }
         }
 

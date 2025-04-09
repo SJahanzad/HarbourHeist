@@ -36,12 +36,12 @@
     "PegLeg": 2
   },
   "npc": {
-    "numNPCs": 4,
-    "maxSpeed": 500,
-    "maxForce": 500000,
+    "numNPCs": 1,
+    "maxSpeed": 1,
+    "maxForce": 8,
     "coefficientOfRestitution": 0.5,
     "stoppingTime": 0.5,
-    "hitboxRadius": 10,
+    "hitboxRadius": 0.2,
     "mass": 1
   },
   "powerUp": {
