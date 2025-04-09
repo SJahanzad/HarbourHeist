@@ -44,6 +44,11 @@ namespace GameLab
 
         }
 
+        /**
+         * Adds the character to the world at the specified position.
+         * @param position The position to add the character to 
+         * (in physics world units).
+         */
         public void AddToWorld(Vector2 position)
         {
             _body = _game.World.CreateBody(

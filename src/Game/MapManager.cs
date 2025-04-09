@@ -30,8 +30,14 @@ namespace GameLab
         public int Width { get; private set; }
         public int Height { get; private set; }    
 
+        public int NumSquaresX { get; private set; }
+        public int NumSquaresY { get; private set; }
+
         public Ship Ship0 { get; private set; }
         public Ship Ship1 { get; private set; }
+
+        public NPC[] NPCs { get; private set; } 
+        public int NumNPCs { get; private set; }
 
         private string _mapName;
 
@@ -40,10 +46,11 @@ namespace GameLab
         // Map from GID to tile properties
         public Dictionary<int, Dictionary<string, TiledProperty>> PropertyMap { get; private set; }
 
-        public MapManager(GameLabGame game, string mapName)
+        public MapManager(GameLabGame game, string mapName, int numNPCs = 0)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
 
+            NumNPCs = numNPCs;
             _mapName = mapName;
             _game = game;
 
@@ -68,7 +75,6 @@ namespace GameLab
                         PropertyMap[gid][property.name] = property;
                     }
                 }
-
             }
         }
 
@@ -94,10 +100,11 @@ namespace GameLab
             var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
             Width = mapWidth;// * Constants.TileSize;
             Height = mapHeight;// * Constants.TileSize;
-            Console.WriteLine($"{Width}, {Height}");
 
-            var numSquaresX = prototypeLayer.Width;
-            var numSquaresY = prototypeLayer.Height;
+            NumSquaresX = prototypeLayer.Width;
+            NumSquaresY = prototypeLayer.Height;
+            Console.WriteLine($"{NumSquaresX}, {NumSquaresY}");
+
 
             // Set camera zoom and position
             var viewportAdapter = new BoxingViewportAdapter(
@@ -179,6 +186,15 @@ namespace GameLab
                     Map[i, j].Update(gameTime);
                 }
             }
+
+            // Update NPCs
+            for (int i = 0; i < NumNPCs; i++)
+            {
+                if (NPCs[i] != null)
+                {
+                    NPCs[i].Update(gameTime);
+                }
+            }
         }
 
         /**
@@ -197,6 +213,15 @@ namespace GameLab
                 for (int j = 0; j < Map.GetLength(1); j++)
                 {
                     Map[i, j].Draw(gameTime, SpriteBatch);
+                }
+            }
+
+            // Draw NPCs
+            for (int i = 0; i < NumNPCs; i++)
+            {
+                if (NPCs[i] != null)
+                {
+                    NPCs[i].Draw(SpriteBatch);
                 }
             }
 
@@ -342,11 +367,13 @@ namespace GameLab
         {
             _game.World.Clear();
 
+            // Add the players to the world
             for (int i = 0; i < _game.Players.Length; i++)
             {
                 _game.Players[i].AddToWorld(SpawnLocations[i] / Constants.TileSize);
             }
 
+            // Add the buildings to the world
             for (int i = 0; i < Map.GetLength(0); i++)
             {
                 for (int j = 0; j < Map.GetLength(1); j++)
@@ -356,6 +383,25 @@ namespace GameLab
                         Map[i, j].AddToWorld();
                     }
                 }
+            }
+
+            // NPCs
+            NPCs = new NPC[NumNPCs];
+            Random random = new Random();
+
+            for (int i = 0; i < NumNPCs; i++)
+            {
+                int x = random.Next(NumSquaresX);
+                int y = random.Next(NumSquaresY);
+
+                while (Map[y, x].Solid)
+                {
+                    x = random.Next(NumSquaresX);
+                    y = random.Next(NumSquaresY);
+                }
+
+                NPCs[i] = new NPC(_game, Map);
+                NPCs[i].AddToWorld(new Vector2(x, y) / Constants.TileSize);
             }
         }
 

@@ -37,10 +37,13 @@ namespace GameLab
             get { return ConfigurationManager.GetConfig().NPC.Mass; }
         }
 
-        public NPC(GameLabGame game) : base(game)
-        { }
+        public NPC(GameLabGame game, Building[,] map) : base(game)
+        { 
+            _map = map;
+        }
 
         private Deque<Vector2> _path = new Deque<Vector2>();
+        private Building[,] _map;
 
         public void Update(GameTime gameTime)
         {
@@ -74,7 +77,8 @@ namespace GameLab
                     Position.X - Art.NPC.Width / 2, 
                     Position.Y - Art.NPC.Height / 2
                 ),
-                Color.White);
+                Color.White
+            );
 
             // if (
             //     _path.Count > 0
@@ -124,12 +128,12 @@ namespace GameLab
 
             do 
             {
-                targetX = random.Next(_game.Map.GetLength(1));
-                targetY = random.Next(_game.Map.GetLength(0));
+                targetX = random.Next(_map.GetLength(1));
+                targetY = random.Next(_map.GetLength(0));
             }
             while (
                 (targetX == startX && targetY == startY) ||
-                _game.Map[targetY, targetX].Solid
+                _map[targetY, targetX].Solid
             );
 
             Tuple<int, int> target = new Tuple<int, int>(targetX, targetY);
@@ -138,13 +142,13 @@ namespace GameLab
             var queue = new PriorityQueue<Tuple<int, int>, double>();
 
             // Indexed by tile y, then tile x
-            var previous = new Tuple<int, int>[_game.Map.GetLength(0), _game.Map.GetLength(1)];
-            var distance = new double[_game.Map.GetLength(0), _game.Map.GetLength(1)];
+            var previous = new Tuple<int, int>[_map.GetLength(0), _map.GetLength(1)];
+            var distance = new double[_map.GetLength(0), _map.GetLength(1)];
 
             // Initialize distances and previous nodes
-            for (int i = 0; i < _game.Map.GetLength(0); i++)
+            for (int i = 0; i < _map.GetLength(0); i++)
             {
-                for (int j = 0; j < _game.Map.GetLength(1); j++)
+                for (int j = 0; j < _map.GetLength(1); j++)
                 {
                     if (i == startY && j == startX)
                     {
@@ -180,11 +184,11 @@ namespace GameLab
 
                         // Check whether neighbour in direction deltaX, deltaY is solid
                         if (
-                            neighbourX >= _game.Map.GetLength(1) ||
+                            neighbourX >= _map.GetLength(1) ||
                             neighbourX < 0 ||
-                            neighbourY >= _game.Map.GetLength(0) ||
+                            neighbourY >= _map.GetLength(0) ||
                             neighbourY < 0 ||
-                            _game.Map[neighbourY, neighbourX].Solid || 
+                            _map[neighbourY, neighbourX].Solid || 
                             (deltaX == 0 && deltaY == 0)
                         )
                         {
@@ -195,8 +199,8 @@ namespace GameLab
                         if (Math.Abs(deltaX) + Math.Abs(deltaY) == 2)
                         {
                             if (
-                                _game.Map[currY, neighbourX].Solid ||
-                                _game.Map[neighbourY, currX].Solid
+                                _map[currY, neighbourX].Solid ||
+                                _map[neighbourY, currX].Solid
                             )
                             {
                                 continue;

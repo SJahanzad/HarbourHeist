@@ -36,7 +36,7 @@
     "PegLeg": 2
   },
   "npc": {
-    "numNPCs": 0,
+    "numNPCs": 4,
     "maxSpeed": 500,
     "maxForce": 500000,
     "coefficientOfRestitution": 0.5,

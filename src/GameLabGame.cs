@@ -66,14 +66,15 @@ namespace GameLab
         // Teams
         public Team Team0 { get; set; }
         public Team Team1 { get; set; }
+        
         // Players
         public Player[] Players { get; private set; }
+        
         // UI
         public UI UI { get; set; }
         public GameState GameState { get; set; }
         public int WinnerIndex { get; set; }
-        // NPCs
-        public NPC[] NPCs { get; private set; }
+
         public bool lobbyDone;
 
         public World World { get; private set; }
@@ -89,23 +90,6 @@ namespace GameLab
 
         //Animations
         public List<SpeedAnimation> SpeedAnimations { get; set; } = new List<SpeedAnimation>();
-
-        // All characters that collide
-        public IEnumerable<MovingCharacter> CollidingCharacters
-        {
-            get
-            {
-                foreach (Player player in Players)
-                {
-                    yield return player;
-                }
-
-                foreach (NPC npc in NPCs)
-                {
-                    yield return npc;
-                }
-            }
-        }
 
         PlayerInfo PlayerInfo { get; set; }
 
@@ -154,6 +138,7 @@ namespace GameLab
         protected override void LoadContent()
         {
             Console.WriteLine("Game.LoadContent");
+            var config = ConfigurationManager.GetConfig();
             
             // Load all art
             Art.LoadContent(this, Content);
@@ -168,35 +153,12 @@ namespace GameLab
             Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
 
             // Create and load maps
-            MainMapManager = new MapManager(this, "map");
+            MainMapManager = new MapManager(this, "map", config.NPC.NumNPCs);
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialMapManager.LoadContent(Content, GraphicsDevice, Window);
-
-            // Create NPCs
-            NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
-
-            /* Find a random location for the NPC that is not solid
-            Random random = new Random();
-            for (int i = 0; i < NPCs.Length; i++)
-            {
-                int x = random.Next(numSquaresX);
-                int y = random.Next(numSquaresY);
-                            while (MainMap[y, x].Solid)
-                {
-                    x = random.Next(numSquaresX);
-                    y = random.Next(numSquaresY);
-                }
-                            NPCs[i] = new NPC(
-                    this,
-                    new Vector2(
-                        x * SquareSize + SquareSize / 2,
-                        y * SquareSize + SquareSize / 2
-                     )
-                 );
-            }*/
 
             SoundManager.LoadContent(Content);
 
@@ -288,12 +250,6 @@ namespace GameLab
                 foreach (Player player in Players)
                 {
                     player.Update(gameTime);
-                }
-
-                // Update NPCs
-                for (int i = 0; i < NPCs.Length; i++)
-                {
-                    NPCs[i].Update(gameTime);
                 }
 
                 UpdateDropped(gameTime);
@@ -390,11 +346,6 @@ namespace GameLab
 
             var spriteBatch = CurrentMapManager.SpriteBatch;
             spriteBatch.Begin();
-            
-            for (int i = 0; i < NPCs.Length; i++)
-            {
-                NPCs[i].Draw(spriteBatch);
-            }
 
             DrawPowerups(spriteBatch, gameTime);
             DrawDropped(spriteBatch, gameTime);
