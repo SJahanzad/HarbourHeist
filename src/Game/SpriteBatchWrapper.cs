@@ -1,3 +1,5 @@
+using System;
+using System.Linq.Expressions;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
@@ -91,6 +93,42 @@ namespace GameLab
         public void DrawString(SpriteFont font, string text, Vector2 position, Color color, float scale = 1f)
         {
             _spriteBatch.DrawString(font, text, position, color, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+        }
+
+        /*
+         * Draw a piece of text with correct font and background for legibility.
+         * @param centerLocation: The location of the text as a function of the size of the text
+         * when drawn.
+         * @param text: The text to draw.
+         * @param scale: The scale of the text.
+         * @param textColour: The colour of the text.
+         */
+        public void DrawText(
+            Func<Vector2, Vector2> centerLocation,
+            string text,
+            float scale,
+            Color textColour
+        )
+        {
+            Vector2 textSize = Art.Font.MeasureString(text) * scale;
+            Vector2 backgroundSize = textSize * 1.2f;
+
+            Vector2 topLeftCorner = centerLocation(textSize) - textSize * 0.5f;
+
+            // Draw background behind name
+            this.Draw(
+                Art.Pixel,
+                new Rectangle(
+                    (int)(topLeftCorner.X - (backgroundSize.X - textSize.X) / 2),
+                    (int)(topLeftCorner.Y - (backgroundSize.Y - textSize.Y) / 2),
+                    (int)backgroundSize.X,
+                    (int)backgroundSize.Y
+                ),
+                new Color(0, 0, 0, 180)
+            );
+
+            // Draw name
+            this.DrawString(Art.Font, text, topLeftCorner, textColour, scale);
         }
 
         public Vector2 ToIsometric(Vector2 position)

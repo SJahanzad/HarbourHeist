@@ -293,27 +293,8 @@ namespace GameLab
             float fontScale = GetConfig().UI.PlayerFontScale;
 
             string playerName = "P" + _playerNumber;
-            Vector2 textSize = Art.Font.MeasureString(playerName) * fontScale;
-            Vector2 backgroundSize = textSize * 1.2f;
 
-            Vector2 textLoc = new(
-                Position.X - textSize.X / 2,
-                Position.Y - Constants.TileSize - textSize.Y
-            );
-
-            // Draw background behind name
-            spriteBatch.Draw(
-                Art.Pixel,
-                new Rectangle(
-                    (int)(textLoc.X - (backgroundSize.X - textSize.X) / 2),
-                    (int)(textLoc.Y - (backgroundSize.Y - textSize.Y) / 2),
-                    (int)backgroundSize.X,
-                    (int)backgroundSize.Y
-                ),
-                new Color(0, 0, 0, 180)
-            );
-
-            // Set color depending on controller connection and player number
+            // Pick colour
             Color nameColor = Color.Gray;
 
             if (GamePad.GetState(_playerIndex).IsConnected)
@@ -327,11 +308,13 @@ namespace GameLab
                 }
             }
 
-            // Draw name
-            spriteBatch.DrawString(Art.Font, playerName, textLoc, nameColor, fontScale);
+            spriteBatch.DrawText(
+                textSize => Position - Vector2.UnitY * (Constants.TileSize + textSize.Y),
+                playerName,
+                fontScale,
+                nameColor
+            );
         }
-
-
 
         // Draw Inventory
         private void DrawInventory(SpriteBatchWrapper spriteBatch)
