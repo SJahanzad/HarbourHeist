@@ -5,20 +5,17 @@
     "coefficientOfRestitution": 0.2,
     "stoppingTime": 0.01,
     "mass": 1,
-    
     "dash": {
       "maxSpeedMultiplier": 2,
       "maxForceMultiplier": 10,
       "duration": 0.25,
       "cooldown": 1
     },
-
     "hitboxRadius": 0.25,
     "playerRange": 1,
     "inventorySize": 3,
     "characters": {
-      "runner": {
-      },
+      "runner": {},
       "carrier": {
         "inventorySize": 4
       }

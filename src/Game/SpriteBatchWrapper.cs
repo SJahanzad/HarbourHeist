@@ -71,9 +71,10 @@ namespace GameLab
             int sourceYStart = (int) ((1-percent)*texture.Height);
             int sourceYRemain = texture.Height - sourceYStart;
             int destYStartOffset = (int) ((1-percent)*itemIconSize);
-            int destYRemain = itemIconSize - destYStartOffset;
-            destRect.Height = destYRemain;
+            int targetY = destRect.Y + itemIconSize;
             destRect.Y = destRect.Y + destYStartOffset;
+            destRect.Height = targetY - destRect.Y;
+            
             Rectangle sourceRect = new Rectangle(0, sourceYStart, texture.Width, sourceYRemain);
             _spriteBatch.Draw(
                 texture,

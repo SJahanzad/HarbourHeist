@@ -13,8 +13,6 @@ namespace GameLab
     public class GameLabGame : Game
     {
         public GraphicsDeviceManager _graphics { get; private set; }
-        private bool _menuMusicPlaying = false;
-        private bool _inGamePlaying = false;
         
         // Maps (derived from tiled map)
         private MapManager LobbyMapManager { get; set; }
@@ -88,7 +86,7 @@ namespace GameLab
         private Dictionary<Item, int> SharedOrderList;
 
         //Animations
-        public List<SpeedAnimation> SpeedAnimations { get; set; } = new List<SpeedAnimation>();
+        public List<Animation> Animations { get; set; }
 
         // All characters that collide
         public IEnumerable<MovingCharacter> CollidingCharacters
@@ -116,8 +114,8 @@ namespace GameLab
             IsMouseVisible = true;
             UI = new UI(this);
             PlayerInfo = new PlayerInfo(this);
+            Animations = new();
         }
-
         protected override void Initialize()
         {
             // Initialize the physics world
@@ -130,7 +128,7 @@ namespace GameLab
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
 
-            SharedOrderList = GenerateRandomOrderList();
+            SharedOrderList = Utils.GenerateRandomOrderList();
             ConfigurationManager.GetConfig().OrderList = SharedOrderList.ToDictionary(
                 kvp => kvp.Key.ToString(),
                 kvp => kvp.Value
@@ -150,7 +148,6 @@ namespace GameLab
 
             base.Initialize();
         }
-
         protected override void LoadContent()
         {
             Console.WriteLine("Game.LoadContent");
@@ -202,7 +199,6 @@ namespace GameLab
 
             UI.Initialize();
         }
-
         private void UpdatePowerups(GameTime gameTime)
         {
             var config = ConfigurationManager.GetConfig();
@@ -244,186 +240,55 @@ namespace GameLab
             // Manage dropped items: remove despawned and picked up items
             DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
         }
-
-        protected override void Update(GameTime gameTime)
+        private void UpdateAnimations(GameTime gameTime)
         {
-            ConfigurationManager.Update(gameTime);
-            WorkshopConfigManager.Update(gameTime);
-            var config = ConfigurationManager.GetConfig();
-
-            if (
-                GamePad.GetState(PlayerIndex.One).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Two).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Three).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Four).Buttons.Start == ButtonState.Pressed ||
-                Keyboard.GetState().IsKeyDown(Keys.Escape)
-            )
-            {
-                GameState = GameState.MainMenu;
-            }
-
-
-            if (CurrentMapManager != null)
-            {
-                CurrentMapManager.Update(gameTime);
-            }
-
-            if (GameState == GameState.InGame)
-            {
-                if (_menuMusicPlaying)
-                {
-                    SoundManager.StopMusic();
-                    _menuMusicPlaying = false;
-                }
-                else if (!_inGamePlaying)
-                {
-                    SoundManager.PlayMusic("inGame_theme");
-                    _inGamePlaying = true;
-                }
-                WorkshopConfigManager.Update(gameTime);
-
-                CurrentMapManager.Update(gameTime);
-
-                // Update players
-                foreach (Player player in Players)
-                {
-                    player.Update(gameTime);
-                }
-
-                // Update NPCs
-                for (int i = 0; i < NPCs.Length; i++)
-                {
-                    NPCs[i].Update(gameTime);
-                }
-
-                UpdateDropped(gameTime);
-                UpdatePowerups(gameTime);
-
-                // Update physics world
-                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-            }
-            else if (GameState == GameState.Lobby)
-            {
-                if (_inGamePlaying)
-                {
-                    SoundManager.StopMusic();
-                    _menuMusicPlaying = false;
-                }
-                else if (!_menuMusicPlaying)
-                {
-                    SoundManager.PlayMusic("menu_theme");
-                    _menuMusicPlaying = true;
-                }
-                foreach (Player player in Players)
-                {
-                    player.Update(gameTime);
-                }
-
-                UpdateDropped(gameTime);
-                UpdatePowerups(gameTime);
-                
-                // Update physics world
-                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-            } else if (GameState == GameState.Tutorial) {
-                if (_inGamePlaying)
-                {
-                    SoundManager.StopMusic();
-                    _menuMusicPlaying = false;
-                }
-                else if (!_menuMusicPlaying)
-                {
-                    SoundManager.PlayMusic("menu_theme");
-                    _menuMusicPlaying = true;
-                }
-                foreach (Player player in Players)
-                {
-                    player.Update(gameTime);
-                }
-
-                UpdateDropped(gameTime);
-                UpdatePowerups(gameTime);
-                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-            }
-
-            UI.Update();
-
-            //Update Animations
-            foreach (SpeedAnimation anim in SpeedAnimations)
+            foreach (Animation anim in Animations)
             {
                 anim.Update(gameTime);
             }
-
-            base.Update(gameTime);
-
-            CheckWin();
         }
-
-        private void DrawPowerups(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        private void UpdatePlayers(GameTime gameTime)
         {
-            // Draw power-ups
-            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
-            {
-                powerUp.Draw(gameTime, spriteBatch);
-            }
-        }
-
-        private void DrawDropped(SpriteBatchWrapper spriteBatch, GameTime gameTime)
-        {
-            // Draw dropped items
-            foreach (DroppedItem droppedItem in DroppedItems)
-            {
-                droppedItem.Draw(spriteBatch);
-            }
-        }
-        protected override void Draw(GameTime gameTime)
-        {
-            GraphicsDevice.Clear(Color.Black);
-            
-
-            if(CurrentMapManager == null)
-            {
-                UI.Draw();
-                return;
-            }
-            
-            CurrentMapManager.Draw(gameTime);
-
-            var spriteBatch = CurrentMapManager.SpriteBatch;
-            spriteBatch.Begin();
-            
-            for (int i = 0; i < NPCs.Length; i++)
-            {
-                NPCs[i].Draw(spriteBatch);
-            }
-
-            DrawPowerups(spriteBatch, gameTime);
-            DrawDropped(spriteBatch, gameTime);
-
             foreach (Player player in Players)
             {
-                player.Draw(spriteBatch, gameTime);
+                player.Update(gameTime);
             }
-
-            foreach(SpeedAnimation anim in SpeedAnimations)
+        }
+        private void UpdateNPCs(GameTime gameTime)
+        {
+            for (int i = 0; i < NPCs.Length; i++)
             {
-                anim.Draw(SpriteBatchWrapper, gameTime);
-            }
-
-            PlayerInfo.Draw(spriteBatch, gameTime);
-
-            base.Draw(gameTime);
-            spriteBatch.End();
-            UI.Draw();
-        }
-
-        // To ensure players don't take items from the lobby to the game:
-        public void ClearPlayerInventory() {
-            foreach (Player player in Players){
-                player.ClearInventory();
+                NPCs[i].Update(gameTime);
             }
         }
+        private void UpdateMusic(GameTime gameTime)
+        {
+            bool shouldPlayMenuMusic = (
+                GameState == GameState.MainMenu ||
+                GameState == GameState.Lobby ||
+                GameState == GameState.Tutorial
+            );
 
-        private void CheckWin() {
+            bool shouldPlayGameMusic = (
+                GameState == GameState.InGame ||
+                GameState == GameState.GameOver
+            );
+
+            if (shouldPlayGameMusic && !SoundManager.GameMusicPlaying)
+            {
+                SoundManager.StopMusic();
+                SoundManager.PlayMusic("menu_theme");
+                SoundManager.MenuMusicPlaying = true;
+            }
+            
+            if (shouldPlayMenuMusic && !SoundManager.MenuMusicPlaying)
+            {
+                SoundManager.StopMusic();
+                SoundManager.PlayMusic("inGame_theme");
+                SoundManager.GameMusicPlaying = true;
+            }
+        }
+        private void UpdateWin() {
             if (CurrentMapManager == null) return;
             var ship0 = CurrentMapManager.Ship0;
             var ship1 = CurrentMapManager.Ship1;
@@ -452,50 +317,118 @@ namespace GameLab
                 }
             }
         }
-
-        private Dictionary<Item, int> GenerateRandomOrderList()
+        protected override void Update(GameTime gameTime)
         {
-            var itemNames = ConfigurationManager.GetConfig().OrderList.Keys.ToList(); // Get keys from config to define available items
-            var result = new Dictionary<Item, int>();
+            var config = ConfigurationManager.GetConfig();
+            ConfigurationManager.Update(gameTime);
+            WorkshopConfigManager.Update(gameTime);
 
-            int minTotal = 6;
-            int maxTotal = 10;
-            int minPerItem = 1;
-            int maxPerItem = 3;
-
-            Random random = new Random();
-
-            // Start with 1 of each item
-            foreach (var name in itemNames)
+            if (
+                GamePad.GetState(PlayerIndex.One).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Two).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Three).Buttons.Start == ButtonState.Pressed ||
+                GamePad.GetState(PlayerIndex.Four).Buttons.Start == ButtonState.Pressed ||
+                Keyboard.GetState().IsKeyDown(Keys.Escape)
+            )
             {
-                if (Enum.TryParse(name, out Item item))
-                {
-                    result[item] = 1;
-                }
+                GameState = GameState.MainMenu;
             }
 
-            int total = result.Values.Sum();
+            UI.Update();
+            UpdateMusic(gameTime);
 
-            // Add more items until total is within range
-            while (total < maxTotal)
+            if (CurrentMapManager == null) return;
+
+            CurrentMapManager.Update(gameTime);;
+            WorkshopConfigManager.Update(gameTime);              
+            UpdatePlayers(gameTime);
+            UpdateNPCs(gameTime);
+            UpdateDropped(gameTime);
+            UpdatePowerups(gameTime);
+            World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
+            base.Update(gameTime);
+            UpdateWin();
+        }
+
+        private void DrawPowerups(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            // Draw power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
             {
-                string name = itemNames[random.Next(itemNames.Count)];
-
-                if (Enum.TryParse(name, out Item item))
-                {
-                    if (result[item] < maxPerItem)
-                    {
-                        result[item]++;
-                        total++;
-                    }
-                }
-
-                // If we already hit min total, randomly stop early
-                if (total >= minTotal && random.NextDouble() < 0.2) break;
+                powerUp.Draw(gameTime, spriteBatch);
             }
+        }
+        private void DrawDropped(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            // Draw dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Draw(spriteBatch);
+            }
+        }
+        private void DrawAnimations(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            foreach(Animation anim in Animations)
+            {
+                anim.Draw(SpriteBatchWrapper, gameTime);
+            }
+        }
+        private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            foreach (Player player in Players)
+            {
+                player.Draw(spriteBatch, gameTime);
+            }
+        }
+        private void DrawNPCs(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            for (int i = 0; i < NPCs.Length; i++)
+            {
+                NPCs[i].Draw(spriteBatch);
+            }
+        }
 
-            return result;
+        protected override void Draw(GameTime gameTime)
+        {
+            GraphicsDevice.Clear(Color.Black);
+            
+            if(CurrentMapManager == null)
+            {
+                UI.Draw();
+                return;
+            }
+            
+            CurrentMapManager.Draw(gameTime);
+            var spriteBatch = CurrentMapManager.SpriteBatch;
+            spriteBatch.Begin();
+            
+            DrawNPCs(spriteBatch, gameTime);
+            DrawPowerups(spriteBatch, gameTime);
+            DrawDropped(spriteBatch, gameTime);
+            DrawPlayers(spriteBatch, gameTime);
+            DrawAnimations(spriteBatch, gameTime);
+            PlayerInfo.Draw(spriteBatch, gameTime);
+
+            base.Draw(gameTime);
+            spriteBatch.End();
+            UI.Draw();
+        }
+
+        // To ensure players don't take items from the lobby to the game:
+        public void ClearPlayerInventory() {
+            foreach (Player player in Players){
+                player.ClearInventory();
+            }
+        }
+
+        public void AddAnimation(Animation animation)
+        {
+            Animations.Add(animation);
+        }
+
+        public void RemoveAnimation(Animation animation)
+        {
+            Animations.Remove(animation);
         }
     }
 }
-

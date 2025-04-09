@@ -80,8 +80,6 @@ namespace GameLab
                 {
                     RemovePowerUp();
                 }
-                
-                Console.WriteLine(PercentRemaining);
             }
         }
 

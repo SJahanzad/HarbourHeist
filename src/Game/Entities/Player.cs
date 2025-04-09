@@ -424,13 +424,13 @@ namespace GameLab
 
                 if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
                 {
-                    if (Vector2.DistanceSquared(Position, powerUp.Location) < HitboxRadius * HitboxRadius)
+                    if (Vector2.DistanceSquared(Position, powerUp.Location) < 3)
                     {
                         SpeedAnimation anim = new SpeedAnimation(this);
                         PowerUpManager.Animation = anim;
 
                         // Add Animation to World so its rendered/updated
-                        _game.SpeedAnimations.Add(anim);
+                        _game.Animations.Add(anim);
 
                         var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
                         

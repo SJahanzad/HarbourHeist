@@ -123,7 +123,6 @@ namespace GameLab
             }
         }
 
-        // PowerUp inv drawing
         public static void DrawForPowerUp(SpriteBatchWrapper spriteBatch, PowerUp? powerUp, Vector2 position, float percent)
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;

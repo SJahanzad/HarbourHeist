@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Newtonsoft.Json.Linq;
@@ -152,6 +153,50 @@ namespace GameLab
             }
 
             return dict_out;
+        }
+
+        public static Dictionary<Item, int> GenerateRandomOrderList()
+        {
+            var itemNames = ConfigurationManager.GetConfig().OrderList.Keys.ToList(); // Get keys from config to define available items
+            var result = new Dictionary<Item, int>();
+
+            int minTotal = 6;
+            int maxTotal = 10;
+            int minPerItem = 1;
+            int maxPerItem = 3;
+
+            Random random = new Random();
+
+            // Start with 1 of each item
+            foreach (var name in itemNames)
+            {
+                if (Enum.TryParse(name, out Item item))
+                {
+                    result[item] = 1;
+                }
+            }
+
+            int total = result.Values.Sum();
+
+            // Add more items until total is within range
+            while (total < maxTotal)
+            {
+                string name = itemNames[random.Next(itemNames.Count)];
+
+                if (Enum.TryParse(name, out Item item))
+                {
+                    if (result[item] < maxPerItem)
+                    {
+                        result[item]++;
+                        total++;
+                    }
+                }
+
+                // If we already hit min total, randomly stop early
+                if (total >= minTotal && random.NextDouble() < 0.2) break;
+            }
+
+            return result;
         }
     }
 }
