@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.Graphics;
 
 namespace GameLab
 {
@@ -15,24 +16,31 @@ namespace GameLab
         private Dictionary<Item, int> _orderList;
         public int TeamIndex { get; private set;}
         public bool IsReady { get; set; }
+        private AnimatedSprite AnimatedSprite { get; set; }
 
         public Ship(
             GameLabGame game,
             int squareX,
             int squareY,
-            int teamIndex
+            int teamIndex,
+            string? mapName
         ) : base(
                 game, 
                 squareX, 
                 squareY, 
-                1,
-                1
+                2,
+                2
             )
         {
 
             _orderList = ConvertToEnumDictionary(
                 ConfigurationManager.GetConfig().OrderList
             );
+            
+            if (mapName == "tutorial") {
+                _orderList = new Dictionary<Item, int>();
+                _orderList[Item.EmptyBarrel] = 2;
+            }
             
             storage = new Dictionary<Item, int>();
 
@@ -42,6 +50,8 @@ namespace GameLab
             }
 
             TeamIndex = teamIndex;
+
+            AnimatedSprite = new AnimatedSprite(TeamIndex == 0 ? Art.ShipDark : Art.ShipLight, "idle");
 
         }
 
@@ -63,6 +73,7 @@ namespace GameLab
             
             //Check if all orders are satisfied
             IsReady = _orderList.All(kvp => storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
+            AnimatedSprite.Update(gameTime);
         }
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
@@ -73,8 +84,7 @@ namespace GameLab
             float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
 
             //Draw ship
-            var texture = TeamIndex == 0 ? Art.ShipDark : Art.ShipLight;
-            base.Draw(spriteBatch, texture);
+            base.DrawAnimated(spriteBatch, AnimatedSprite);
 
             // Draw items in ship storage
             int i = 0;

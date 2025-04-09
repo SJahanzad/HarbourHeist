@@ -53,10 +53,10 @@ namespace GameLab
         public static Texture2D RequiredIngredientIndicator { get; private set; }
 
         //Ship texture
-        public static Texture2D ShipDark { get; private set; }
-        public static Texture2D ShipLight { get; private set; }
-        public static Texture2D LobbyShipDark { get; private set; }
-        public static Texture2D LobbyShipLight { get; private set; }
+        public static SpriteSheet ShipDark { get; private set; }
+        public static SpriteSheet ShipLight { get; private set; }
+        public static SpriteSheet LobbyShipDark { get; private set; }
+        public static SpriteSheet LobbyShipLight { get; private set; }
 
         // Power-up textures
         public static Texture2D PowerUpToCollect { get; private set; }
@@ -129,16 +129,16 @@ namespace GameLab
             RequiredIngredientIndicator = content.Load<Texture2D>("Art/Buildings/RequiredIngredientIndicator");
 
             // Ships
-            ShipDark = content.Load<Texture2D>("Art/Ship/ShipDark");
-            ShipLight = content.Load<Texture2D>("Art/Ship/ShipLight");
-            LobbyShipDark = content.Load<Texture2D>("Art/Ship/LobbyShipDark");
-            LobbyShipLight = content.Load<Texture2D>("Art/Ship/LobbyShipLight");
+            ShipDark = LoadShipAnimation(content, "ShipDark");
+            ShipLight = LoadShipAnimation(content, "ShipLight");
+            LobbyShipDark = LoadShipAnimation(content, "LobbyShipDark");
+            LobbyShipLight = LoadShipAnimation(content, "LobbyShipLight");
 
             // Power-up textures
             PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/Powerup");
             PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/Speed");
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
-            PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
+            // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
@@ -161,6 +161,22 @@ namespace GameLab
                     .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
                     .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
                     .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+            });
+
+            return result;
+        }
+
+        private static SpriteSheet LoadShipAnimation(ContentManager content, string name){
+            Texture2D texture = content.Load<Texture2D>($"Art/Ship/{name}");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/Ship/{name}", texture, 64, 64);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/Ship/{name}", atlas);
+            result.DefineAnimation("idle", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4));
             });
 
             return result;

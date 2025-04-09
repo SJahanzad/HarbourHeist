@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
 using MonoGame.Extended.Graphics;
+using Myra.Graphics2D;
 
 namespace GameLab
 {
@@ -35,6 +36,13 @@ namespace GameLab
                 SpriteEffects.None,
                 0
             );
+        }
+
+        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, Vector2 size, Color color)
+        {
+            Texture2D texture = sprite.TextureRegion.Texture;
+            Rectangle bounds = sprite.TextureRegion.Bounds;
+            _spriteBatch.Draw(texture, position, bounds, sprite.Color * sprite.Alpha, 0, sprite.Origin, 1, sprite.Effect, sprite.Depth);
         }
 
         public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color)
