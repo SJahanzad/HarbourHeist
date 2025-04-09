@@ -76,14 +76,9 @@ namespace GameLab
 
         public World World { get; private set; }
 
-        // Dropped items
-        public List<DroppedItem> DroppedItems { get; set; } = new List<DroppedItem>();
-
-        // Power-ups
-        public List<PowerUpToCollect> PowerUpsToCollect { get; set; } = new List<PowerUpToCollect>();
-        public PowerUpToCollect[] FixedPowerUpsToCollect { get; set; } = new PowerUpToCollect[2];
-
         private Dictionary<Item, int> SharedOrderList;
+
+        private GameState _previousGameState;
 
         //Animations
         public List<Animation> Animations { get; set; }
@@ -145,6 +140,7 @@ namespace GameLab
 
             lobbyDone = false;
             GameState = GameState.MainMenu;
+            _previousGameState = GameState.NotStarted;
 
             base.Initialize();
         }
@@ -199,47 +195,7 @@ namespace GameLab
 
             UI.Initialize();
         }
-        private void UpdatePowerups(GameTime gameTime)
-        {
-            var config = ConfigurationManager.GetConfig();
-            // Manage power-ups: remove despawned power-ups, add new power-ups
-                PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
-                if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
-                {
-                    Random random = new Random();
 
-                    if (random.NextDouble() < config.PowerUp.SpawnsPerSecond * gameTime.ElapsedGameTime.TotalSeconds)
-                    {
-                        // TODO: Despawn power-ups when switching map
-                        PowerUpsToCollect.Add(new PowerUpToCollect(this, gameTime));
-                    }
-                }
-                if (GameState == GameState.Tutorial && CurrentMapManager != null && CurrentMapManager.FixedPowerupLocations != null) {
-                    for (int i = 0; i < CurrentMapManager.FixedPowerupLocations.Length; i++) {
-                        if (FixedPowerUpsToCollect[i] == null || FixedPowerUpsToCollect[i].CurrentState != PowerUpToCollect.State.OnFloor) {
-                            FixedPowerUpsToCollect[i] = new PowerUpToCollect(this, gameTime, CurrentMapManager.FixedPowerupLocations[i]);
-                            PowerUpsToCollect.Add(FixedPowerUpsToCollect[i]);
-                        }
-                    }
-                }
-
-                // Update power-ups
-                foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
-                {
-                    powerUp.Update(gameTime);
-                }
-        }
-        private void UpdateDropped(GameTime gameTime)
-        {
-            var config = ConfigurationManager.GetConfig();
-            // Update dropped items
-            foreach (DroppedItem droppedItem in DroppedItems)
-            {
-                droppedItem.Update(gameTime);
-            }
-            // Manage dropped items: remove despawned and picked up items
-            DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
-        }
         private void UpdateAnimations(GameTime gameTime)
         {
             foreach (Animation anim in Animations)
@@ -298,7 +254,6 @@ namespace GameLab
             {
                 if (GameState == GameState.Tutorial) {
                     GameState = GameState.Lobby;
-                    CurrentMapManager.ActivateMap();
                 } else {
                     GameState = GameState.GameOver;
                     WinnerIndex = 0;
@@ -309,7 +264,6 @@ namespace GameLab
             {
                 if (GameState == GameState.Tutorial) {
                     GameState = GameState.Lobby;
-                    CurrentMapManager.ActivateMap();
                 } else {
                     GameState = GameState.GameOver;
                     WinnerIndex = 1;
@@ -319,6 +273,15 @@ namespace GameLab
         }
         protected override void Update(GameTime gameTime)
         {
+            if (GameState != _previousGameState)
+            {
+                if (CurrentMapManager != null)
+                {
+                    CurrentMapManager.ActivateMap(gameTime);
+                }
+                _previousGameState = GameState;
+            }
+
             var config = ConfigurationManager.GetConfig();
             ConfigurationManager.Update(gameTime);
             WorkshopConfigManager.Update(gameTime);
@@ -343,29 +306,11 @@ namespace GameLab
             WorkshopConfigManager.Update(gameTime);              
             UpdatePlayers(gameTime);
             UpdateNPCs(gameTime);
-            UpdateDropped(gameTime);
-            UpdatePowerups(gameTime);
             World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
             base.Update(gameTime);
             UpdateWin();
         }
 
-        private void DrawPowerups(SpriteBatchWrapper spriteBatch, GameTime gameTime)
-        {
-            // Draw power-ups
-            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
-            {
-                powerUp.Draw(gameTime, spriteBatch);
-            }
-        }
-        private void DrawDropped(SpriteBatchWrapper spriteBatch, GameTime gameTime)
-        {
-            // Draw dropped items
-            foreach (DroppedItem droppedItem in DroppedItems)
-            {
-                droppedItem.Draw(spriteBatch);
-            }
-        }
         private void DrawAnimations(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             foreach(Animation anim in Animations)
@@ -403,8 +348,6 @@ namespace GameLab
             spriteBatch.Begin();
             
             DrawNPCs(spriteBatch, gameTime);
-            DrawPowerups(spriteBatch, gameTime);
-            DrawDropped(spriteBatch, gameTime);
             DrawPlayers(spriteBatch, gameTime);
             DrawAnimations(spriteBatch, gameTime);
             PlayerInfo.Draw(spriteBatch, gameTime);

@@ -99,7 +99,6 @@ namespace GameLab
                 if (!Game.lobbyDone)
                 {
                     Game.GameState = GameState.Lobby;
-                    Game.CurrentMapManager.ActivateMap();
                 }
                 else
                 {

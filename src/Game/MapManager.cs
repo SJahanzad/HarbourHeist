@@ -25,7 +25,7 @@ namespace GameLab
 
         public Vector2[] OrderListLocations { get; private set; }
 
-        public Vector2[] FixedPowerupLocations { get; private set; }
+        public List<Vector2> FixedPowerupLocations { get; private set; }
 
         public Building[,] Map { get; private set; }
         public int Width { get; private set; }
@@ -33,6 +33,13 @@ namespace GameLab
 
         public Ship Ship0 { get; private set; }
         public Ship Ship1 { get; private set; }
+
+        // Dropped items
+        public List<DroppedItem> DroppedItems { get; set; } = new List<DroppedItem>();
+        
+        // Power-ups
+        public List<PowerUpToCollect> PowerUpsToCollect { get; set; }
+        public HashSet<PowerUpToCollect> FixedPowerUps;
 
         private string _mapName;
 
@@ -44,6 +51,8 @@ namespace GameLab
         public MapManager(GameLabGame game, string mapName)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
+            FixedPowerUps = new HashSet<PowerUpToCollect>();
+            PowerUpsToCollect = new List<PowerUpToCollect>();
 
             _mapName = mapName;
             _game = game;
@@ -124,8 +133,9 @@ namespace GameLab
             int indexLight = 0;
             int indexDark = 0;
 
+            FixedPowerupLocations = new List<Vector2>();
+
             OrderListLocations = new Vector2[2];
-            FixedPowerupLocations = new Vector2[2];
 
             foreach (var obj in objectLayer.Objects)
             {
@@ -159,11 +169,8 @@ namespace GameLab
                         case "orderlist1":
                             OrderListLocations[1] = location;
                             break;
-                        case "powerup1":
-                            FixedPowerupLocations[0] = location;
-                            break;
-                        case "powerup2":
-                            FixedPowerupLocations[1] = location;
+                        case "powerup":
+                            FixedPowerupLocations.Add(location);
                             break;
                         default:
                             throw new Exception($"Found unknown object type '{name}' in map {_mapName}");
@@ -190,6 +197,64 @@ namespace GameLab
                     Map[i, j].Update(gameTime);
                 }
             }
+
+            this.UpdatePowerups(gameTime);
+            this.UpdateDropped(gameTime);
+        }
+
+        /**
+         * Update powerups on the map.
+         */
+        private void UpdatePowerups(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            
+            // Manage power-ups: remove despawned power-ups, add new power-ups
+            PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
+            if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
+            {
+                Random random = new Random();
+
+                if (random.NextDouble() < config.PowerUp.SpawnsPerSecond * gameTime.ElapsedGameTime.TotalSeconds)
+                {
+                    PowerUpsToCollect.Add(new PowerUpToCollect(Map, gameTime));
+                }
+            }
+
+            // Update power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+            {
+                powerUp.Update(gameTime);
+            }
+
+            // Update fixed power-ups
+            foreach (PowerUpToCollect powerUp in FixedPowerUps)
+            {
+                if (powerUp.CurrentState != PowerUpToCollect.State.OnFloor)
+                {
+                    // Replace powerup
+                    var newPowerUp = new PowerUpToCollect(Map, gameTime, powerUp.Location);
+                    FixedPowerUps.Add(newPowerUp);
+                    PowerUpsToCollect.Add(newPowerUp);
+                }
+            }
+            // Remove collected or despawned fixed power-ups
+            FixedPowerUps.RemoveWhere(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
+        }
+
+        /**
+         * Update dropped items.
+         */
+        private void UpdateDropped(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            // Update dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Update(gameTime);
+            }
+            // Manage dropped items: remove despawned and picked up items
+            DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
         }
 
         /**
@@ -211,7 +276,27 @@ namespace GameLab
                 }
             }
 
+            this.DrawPowerups(gameTime);
+            this.DrawDropped(gameTime);
+
             SpriteBatch.End();
+        }
+
+        private void DrawPowerups(GameTime gameTime)
+        {
+            // Draw power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+            {
+                powerUp.Draw(gameTime, SpriteBatch);
+            }
+        }
+        private void DrawDropped(GameTime gameTime)
+        {
+            // Draw dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Draw(SpriteBatch);
+            }
         }
 
 
@@ -349,9 +434,13 @@ namespace GameLab
         /**
          * Call this function before players start to use this map.
          */
-        public void ActivateMap()
+        public void ActivateMap(GameTime gameTime)
         {
             _game.World.Clear();
+
+            DroppedItems.Clear();
+            FixedPowerUps.Clear();
+            PowerUpsToCollect.Clear();
 
             int indexLight = 0;
             int indexDark = 0;
@@ -371,6 +460,7 @@ namespace GameLab
                 _game.Players[i].AddToWorld(location / Constants.TileSize);
             }
 
+            // Place players
             for (int i = 0; i < Map.GetLength(0); i++)
             {
                 for (int j = 0; j < Map.GetLength(1); j++)
@@ -380,6 +470,14 @@ namespace GameLab
                         Map[i, j].AddToWorld();
                     }
                 }
+            }
+
+            // Add fixed powerups
+            foreach (var location in FixedPowerupLocations)
+            {
+                var powerUp = new PowerUpToCollect(Map, gameTime, location);
+                FixedPowerUps.Add(powerUp);
+                PowerUpsToCollect.Add(powerUp);
             }
         }
 

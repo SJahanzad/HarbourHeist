@@ -394,7 +394,7 @@ namespace GameLab
             PowerUpManager.Update(gameTime);
 
             // Check if player is close enough to a power-up to collect it
-            var powerUps = _game.PowerUpsToCollect;
+            var powerUps = _game.CurrentMapManager.PowerUpsToCollect;
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
             var config = GetConfig();
 
@@ -529,7 +529,9 @@ namespace GameLab
                 // Check if player drops off item
                 if (_playerInput.DropOffPressed() && Inventory[_inventoryIndex] != Item.None)
                 {
-                    _game.DroppedItems.Add(new DroppedItem(Position, Inventory[_inventoryIndex], gameTime));
+                    _game.CurrentMapManager.DroppedItems.Add(
+                        new DroppedItem(Position, Inventory[_inventoryIndex], gameTime)
+                    );
                     RemoveSelectedItem();
                     PlayerSound("mapDrop");
                 }
@@ -587,7 +589,6 @@ namespace GameLab
             if (closestInteractiveBuilding is TutorialBuilding tutorialBuilding) {
                 if (_playerInput.ToggleJoinShipPressed()) {
                     _game.GameState = GameState.Tutorial;
-                    _game.CurrentMapManager.ActivateMap();
                 }
             }
 
@@ -663,7 +664,7 @@ namespace GameLab
         private void UpdateDroppedItemsInteraction(GameTime gameTime)
         {
             // Check if player is close enough to a dropped item to pick it up
-            var droppedItems = _game.DroppedItems;
+            var droppedItems = _game.CurrentMapManager.DroppedItems;
 
             var droppedItemHitboxRadius = GetConfig().DroppedItem.HitboxRadius;
             var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);

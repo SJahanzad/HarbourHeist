@@ -13,7 +13,7 @@ namespace GameLab
         }
 
         // Current state 
-        public State CurrentState { get; private set; }
+        public State CurrentState { get; set; }
 
         // Location on map
         public Vector2 Location { get; }
@@ -25,7 +25,7 @@ namespace GameLab
         public PowerUp PowerUp { get; private set; }
 
         // Constructor
-        public PowerUpToCollect(GameLabGame game, GameTime gameTime, Vector2? location=null)
+        public PowerUpToCollect(Building[,] Map, GameTime gameTime, Vector2? location=null)
         {
             CurrentState = State.OnFloor;
             _spawnTime = (float) gameTime.TotalGameTime.TotalSeconds;
@@ -33,13 +33,13 @@ namespace GameLab
             Random random = new Random();
             if (location == null) {
                 // Generate random location
-                var squareY = random.Next(game.Map.GetLength(0));
-                var squareX = random.Next(game.Map.GetLength(1));
+                var squareY = random.Next(Map.GetLength(0));
+                var squareX = random.Next(Map.GetLength(1));
 
-                while (!(game.Map[squareY, squareX] is Path))
+                while (!(Map[squareY, squareX] is Path))
                 {
-                    squareY = random.Next(game.Map.GetLength(0));
-                    squareX = random.Next(game.Map.GetLength(1));
+                    squareY = random.Next(Map.GetLength(0));
+                    squareX = random.Next(Map.GetLength(1));
                 }
                 Location = new Vector2(
                     squareX * Constants.TileSize + Constants.TileSize / 2,

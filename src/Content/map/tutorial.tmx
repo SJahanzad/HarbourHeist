@@ -167,7 +167,7 @@
   </object>
   <object id="6" x="206.849" y="434.37">
    <properties>
-    <property name="Name" value="powerup1"/>
+    <property name="Name" value="powerup"/>
    </properties>
    <point/>
   </object>
@@ -183,7 +183,7 @@
   </object>
   <object id="9" x="431.779" y="434.082">
    <properties>
-    <property name="Name" value="powerup2"/>
+    <property name="Name" value="powerup"/>
    </properties>
    <point/>
   </object>
