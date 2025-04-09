@@ -120,6 +120,8 @@ namespace GameLab
                     return Art.ItemWeapon;
                 case Item.Compass:
                     return Art.ItemCompass;
+                case Item.PegLeg:
+                    return Art.ItemPegLeg;
                 default:
                     return Art.Unselected;
             }
