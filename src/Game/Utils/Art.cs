@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.Graphics;
+using Newtonsoft.Json;
 
 namespace GameLab
 {
@@ -68,6 +69,7 @@ namespace GameLab
 
         // Effect Animation
         public static SpriteSheet SpeedAnimation { get; private set; }
+        public static SpriteSheet BubblesAnimation { get; private set; }
 
         // Fonts
         public static SpriteFont Font { get; private set; }
@@ -148,8 +150,9 @@ namespace GameLab
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
             // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
 
-            // Effect Animations
-            SpeedAnimation = LoadEffectAnimation(content, "SpeedAnimation");
+            // Generic Animations
+            SpeedAnimation = LoadGenericAnimation(content, "SpeedAnimation", 5, 0.2f);
+            BubblesAnimation = LoadGenericAnimation(content, "Bubbles", 5, 0.2f);
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
@@ -197,20 +200,25 @@ namespace GameLab
             return result;
         }
 
-        private static SpriteSheet LoadEffectAnimation(ContentManager content, string name)
+        private static SpriteSheet LoadGenericAnimation(ContentManager content, string name, int steps, float frameTime)
         {
-            Texture2D texture = content.Load<Texture2D>($"Art/PowerUps/{name}");
-            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/PowerUps/{name}", texture, 32, 32);
-            SpriteSheet result = new SpriteSheet($"SpriteSheet/PowerUps/{name}", atlas);
+            Texture2D texture = content.Load<Texture2D>($"Art/Animations/{name}");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/Animations/{name}", texture, 32, 32);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/Animations/{name}", atlas);
             result.DefineAnimation("default", builder =>
             {
-                builder.IsLooping(true)
-                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
+                builder.IsLooping(true);
+                for(int i = 0; i < steps; i++)
+                {
+                    builder.AddFrame(regionIndex: i, duration: TimeSpan.FromSeconds(frameTime));
+                }
+                /*builder.IsLooping(true)
+                    
                     .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.2))
                     .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
                     .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
                     .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));*/
                     
             });
 

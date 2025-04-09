@@ -734,7 +734,7 @@
 /processorParam:TextureFormat=Color
 /build:Art/PowerUps/Speed.png
 
-#begin Art/PowerUps/SpeedAnimation.png
+#begin Art/Animations/SpeedAnimation.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -744,7 +744,19 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Art/PowerUps/SpeedAnimation.png
+/build:Art/Animations/SpeedAnimation.png
+
+#begin Art/Animations/Bubbles.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Animations/Bubbles.png
 
 #begin Art/PowerUps/Union.png
 /importer:TextureImporter
