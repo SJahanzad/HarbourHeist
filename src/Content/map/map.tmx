@@ -108,25 +108,29 @@
  <objectgroup id="17" name="objects">
   <object id="6" x="437.724" y="598.819">
    <properties>
-    <property name="Name" value="spawn2"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="dark"/>
    </properties>
    <point/>
   </object>
   <object id="7" x="401.738" y="600.509">
    <properties>
-    <property name="Name" value="spawn1"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="dark"/>
    </properties>
    <point/>
   </object>
   <object id="10" x="594.589" y="593.939">
    <properties>
-    <property name="Name" value="spawn3"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="light"/>
    </properties>
    <point/>
   </object>
   <object id="11" x="621.76" y="597.507">
    <properties>
-    <property name="Name" value="spawn4"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="light"/>
    </properties>
    <point/>
   </object>

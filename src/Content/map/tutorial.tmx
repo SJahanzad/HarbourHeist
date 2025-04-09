@@ -139,25 +139,29 @@
   </properties>
   <object id="1" x="127.24" y="90.2821">
    <properties>
-    <property name="Name" value="spawn1"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="light"/>
    </properties>
    <point/>
   </object>
   <object id="2" x="159.446" y="90.2821">
    <properties>
-    <property name="Name" value="spawn2"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="light"/>
    </properties>
    <point/>
   </object>
   <object id="4" x="160.502" y="127.768">
    <properties>
-    <property name="Name" value="spawn4"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="dark"/>
    </properties>
    <point/>
   </object>
   <object id="5" x="127.557" y="125.259">
    <properties>
-    <property name="Name" value="spawn3"/>
+    <property name="Name" value="spawn"/>
+    <property name="Team" value="dark"/>
    </properties>
    <point/>
   </object>

@@ -20,7 +20,8 @@ namespace GameLab
         public OrthographicCamera Camera { get; private set; }
         public SpriteBatchWrapper SpriteBatch { get; private set; }
 
-        public Vector2[] SpawnLocations { get; private set; }
+        public Vector2[] SpawnLocationsLight { get; private set; }
+        public Vector2[] SpawnLocationsDark { get; private set; }
 
         public Vector2[] OrderListLocations { get; private set; }
 
@@ -118,7 +119,11 @@ namespace GameLab
             // Read in object layer
             var objectLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("objects");
 
-            SpawnLocations = new Vector2[4];
+            SpawnLocationsLight = new Vector2[2];
+            SpawnLocationsDark = new Vector2[2];
+            int indexLight = 0;
+            int indexDark = 0;
+
             OrderListLocations = new Vector2[2];
             FixedPowerupLocations = new Vector2[2];
 
@@ -132,17 +137,21 @@ namespace GameLab
 
                     switch (name)
                     {
-                        case "spawn1":
-                            SpawnLocations[0] = location;
-                            break;
-                        case "spawn2":
-                            SpawnLocations[1] = location;
-                            break;
-                        case "spawn3":
-                            SpawnLocations[2] = location;
-                            break;
-                        case "spawn4":
-                            SpawnLocations[3] = location;
+                        case "spawn":
+                            var team = obj.Properties["Team"];
+                            
+                            if (team == "light")
+                            {
+                                SpawnLocationsLight[indexLight++] = location;
+                            }
+                            else if (team == "dark")
+                            {
+                                SpawnLocationsDark[indexDark++] = location;
+                            }
+                            else
+                            {
+                                throw new Exception($"Found spawn location with invalid team name {team}");
+                            }
                             break;
                         case "orderlist0":
                             OrderListLocations[0] = location;
@@ -156,6 +165,8 @@ namespace GameLab
                         case "powerup2":
                             FixedPowerupLocations[1] = location;
                             break;
+                        default:
+                            throw new Exception($"Found unknown object type '{name}' in map {_mapName}");
                     }
                 }
             }
@@ -342,9 +353,22 @@ namespace GameLab
         {
             _game.World.Clear();
 
+            int indexLight = 0;
+            int indexDark = 0;
             for (int i = 0; i < _game.Players.Length; i++)
             {
-                _game.Players[i].AddToWorld(SpawnLocations[i] / Constants.TileSize);
+                var player = _game.Players[i];
+                
+                Vector2 location;
+                if (player.Team.IsDarkTeam) {
+                    location = SpawnLocationsDark[indexDark++];
+                }
+                else
+                {
+                    location = SpawnLocationsLight[indexLight++];
+                }
+
+                _game.Players[i].AddToWorld(location / Constants.TileSize);
             }
 
             for (int i = 0; i < Map.GetLength(0); i++)
