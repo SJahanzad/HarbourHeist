@@ -62,7 +62,7 @@ namespace GameLab
 
             BackButton.Click += (sender, args) =>
             {
-                Game.GameState = GameState.Lobby;
+                Game.NextGameState = GameState.Lobby;
                 Game.ClearPlayerInventory(); 
             };
 
