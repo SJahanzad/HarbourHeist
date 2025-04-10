@@ -255,16 +255,19 @@ namespace GameLab
             }
 
             // Update fixed power-ups
+            var newFixedPowerUps = new List<PowerUpToCollect>();
             foreach (PowerUpToCollect powerUp in FixedPowerUps)
             {
                 if (powerUp.CurrentState != PowerUpToCollect.State.OnFloor)
                 {
                     // Replace powerup
                     var newPowerUp = new PowerUpToCollect(Map, gameTime, powerUp.Location);
-                    FixedPowerUps.Add(newPowerUp);
+                    newFixedPowerUps.Add(newPowerUp);
                     PowerUpsToCollect.Add(newPowerUp);
                 }
             }
+            FixedPowerUps.UnionWith(newFixedPowerUps); 
+
             // Remove collected or despawned fixed power-ups
             FixedPowerUps.RemoveWhere(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
         }
