@@ -98,11 +98,11 @@ namespace GameLab
             {
                 if (!Game.lobbyDone)
                 {
-                    Game.GameState = GameState.Lobby;
+                    Game.NextGameState = GameState.Lobby;
                 }
                 else
                 {
-                    Game.GameState = GameState.InGame;
+                    Game.NextGameState = GameState.InGame;
                 }
             };
 
