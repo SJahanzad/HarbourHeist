@@ -86,10 +86,10 @@ namespace GameLab
         {
             // Player textures
             // Dark Pirate
-            DarkPirate = LoadPirateAnimation(content, "Dark");
-            LightPirate = LoadPirateAnimation(content, "Light");
-            DarkRunner = LoadPirateAnimation(content, "Dark");
-            LightRunner = LoadPirateAnimation(content, "Light");
+            DarkPirate = LoadPirateAnimation(content, "Dark", 32, 32);
+            LightPirate = LoadPirateAnimation(content, "Light", 32, 32);
+            DarkRunner = LoadPirateAnimation(content, "DarkRunner", 32, 64);
+            LightRunner = LoadPirateAnimation(content, "LightRunner", 32, 64);
 
 
             // NPC textures
@@ -163,9 +163,9 @@ namespace GameLab
             Font = content.Load<SpriteFont>("Font/Font");
         }
 
-        private static SpriteSheet LoadPirateAnimation(ContentManager content, string pirateName){
+        private static SpriteSheet LoadPirateAnimation(ContentManager content, string pirateName, int width, int height){
             Texture2D texture = content.Load<Texture2D>($"Art/Pirate/{pirateName}");
-            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, 32, 32);
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, width, height);
             SpriteSheet result = new SpriteSheet($"SpriteSheet/{pirateName}", atlas);
             result.DefineAnimation("front", builder =>
             {

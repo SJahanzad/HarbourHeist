@@ -273,7 +273,7 @@ namespace GameLab
                 AnimatedSprite,
                 new Vector2(
                     Position.X - Constants.TileSize / 2,
-                    Position.Y - Constants.TileSize
+                    Position.Y - (_character == "runner" ? 2*Constants.TileSize : Constants.TileSize)
                 ),
                 Vector2.One,
                 Color.White
