@@ -229,7 +229,6 @@ namespace GameLab
             CurrentMapManager.Draw(gameTime);
             var spriteBatch = CurrentMapManager.SpriteBatch;
             spriteBatch.Begin();
-            
             DrawNPCs(spriteBatch, gameTime);
             DrawPlayers(spriteBatch, gameTime);
             PlayerInfo.Draw(spriteBatch, gameTime);

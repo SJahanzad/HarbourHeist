@@ -135,6 +135,9 @@ namespace GameLab
             public class AnimationConfig
             {
                 public float bubblesSpawnRate { get; set; }
+                public float fishSpawnRate { get; set; }
+                public float bubblesFrameDuration { get; set; }
+                public float fishFrameDuration { get; set; }
             }
 
             public UIConfig UI { get; set; }

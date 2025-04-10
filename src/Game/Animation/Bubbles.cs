@@ -6,7 +6,8 @@ namespace GameLab
 {
     public class Bubbles : Animation
     {
-        private readonly float LifeTime = 1.2f;
+        private readonly float LifeTime = 6 * ConfigurationManager.GetConfig().Animation.bubblesFrameDuration;
+
         AnimatedSprite AnimatedSprite { get; set; }
         private Vector2 Position { get; set; }
         private float StartTime { get; set; }

@@ -49,6 +49,7 @@ namespace GameLab
         public static Texture2D ChangingRoom { get; private set; }
 
         public static Texture2D UI { get; private set; }
+        public static Texture2D Overlay { get; private set; }
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
@@ -70,6 +71,7 @@ namespace GameLab
         // Effect Animation
         public static SpriteSheet SpeedAnimation { get; private set; }
         public static SpriteSheet BubblesAnimation { get; private set; }
+        public static SpriteSheet FishAnimation { get; private set; }
 
         // Fonts
         public static SpriteFont Font { get; private set; }
@@ -123,6 +125,7 @@ namespace GameLab
 
             // UI
             UI = content.Load<Texture2D>("Art/UI/UI");
+            Overlay = content.Load<Texture2D>("Art/UI/Overlay");
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
@@ -151,8 +154,10 @@ namespace GameLab
             // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
 
             // Generic Animations
+            var config = ConfigurationManager.GetConfig();
             SpeedAnimation = LoadGenericAnimation(content, "SpeedAnimation", 5, 0.2f);
-            BubblesAnimation = LoadGenericAnimation(content, "Bubbles", 6, 0.2f);
+            BubblesAnimation = LoadGenericAnimation(content, "Bubbles", 6, config.Animation.bubblesFrameDuration);
+            FishAnimation = LoadGenericAnimation(content, "Fish", 4, config.Animation.fishFrameDuration);
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");

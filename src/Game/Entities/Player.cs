@@ -268,14 +268,14 @@ namespace GameLab
          */
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            spriteBatch._spriteBatch.Draw(
+            spriteBatch.DrawAnimated(
                 AnimatedSprite,
                 new Vector2(
                     Position.X - Constants.TileSize / 2,
                     Position.Y - Constants.TileSize
                 ),
-                0,
-                Vector2.One
+                Vector2.One,
+                Color.White
             );
 
             DrawNametag(spriteBatch);

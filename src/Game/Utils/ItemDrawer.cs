@@ -156,7 +156,7 @@ namespace GameLab
 
             if (texture != null)
             {
-                spriteBatch.DrawPartial(
+                spriteBatch.DrawPartialOverlaid(
                     texture, 
                     new Rectangle(
                         (int) position.X,

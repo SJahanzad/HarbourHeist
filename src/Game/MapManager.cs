@@ -224,6 +224,10 @@ namespace GameLab
                         {
                             Animations.Add(new Bubbles(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
                         }
+                        else if(rand.NextDouble() < config.Animation.fishSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
+                        {
+                            Animations.Add(new Fish(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
+                        }
                     }
                 }
             }

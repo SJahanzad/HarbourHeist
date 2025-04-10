@@ -31,7 +31,8 @@ namespace GameLab
                 AnimatedSprite,
                 AttachedPlayer.Position - new Vector2(Constants.TileSize / 2, Constants.TileSize),
                 Vector2.One,
-                Color.White
+                Color.White,
+                0.9f //higher than player
             );
         }
 

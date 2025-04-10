@@ -25,7 +25,7 @@ namespace GameLab
             Isometric = isometric;
         }
 
-        public void Draw(Texture2D texture, Vector2 position, Color color, float scale = 1.0f)
+        public void Draw(Texture2D texture, Vector2 position, Color color, float scale = 1.0f, float layer = 0.5f)
         {
             _spriteBatch.Draw(
                 texture,
@@ -36,23 +36,23 @@ namespace GameLab
                 Vector2.Zero,
                 scale,
                 SpriteEffects.None,
-                0
+                layer
             );
         }
 
-        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, Vector2 size, Color color)
+        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, Vector2 size, Color color, float layer = 0.5f)
         {
             Texture2D texture = sprite.TextureRegion.Texture;
             Rectangle bounds = sprite.TextureRegion.Bounds;
-            _spriteBatch.Draw(texture, position, bounds, sprite.Color * sprite.Alpha, 0, sprite.Origin, 1, sprite.Effect, sprite.Depth);
+            _spriteBatch.Draw(texture, position, bounds, sprite.Color * sprite.Alpha, 0, sprite.Origin, 1, sprite.Effect, layer);
         }
 
-        public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color)
+        public void Draw(Texture2D texture, Rectangle destinationRectangle, Color color, float layer = 0.5f)
         {
-            _spriteBatch.Draw(texture, destinationRectangle, color);
+            _spriteBatch.Draw(texture, destinationRectangle, null, color, 0, Vector2.Zero, SpriteEffects.None, layer);
         }
 
-        public void DrawCenter(Texture2D texture, Vector2 position, Color color, float scale = 1.0f)
+        public void DrawCenter(Texture2D texture, Vector2 position, Color color, float scale = 1.0f, float layer = 0.5f)
         {
             _spriteBatch.Draw(
                 texture,
@@ -63,21 +63,18 @@ namespace GameLab
                 new Vector2(texture.Width / 2, texture.Height / 2),
                 scale,
                 SpriteEffects.None,
-                0
+                layer
             );
         }
 
-        public void DrawPartial(Texture2D texture, Rectangle destRect, Color color, float percent)
+        public void DrawPartial(Texture2D texture, Rectangle destRect, Color color, float percent, float layer = 0.5f)
         {
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
-            int sourceYStart = (int) ((1-percent)*texture.Height);
-            int sourceYRemain = texture.Height - sourceYStart;
-            int destYStartOffset = (int) ((1-percent)*itemIconSize);
-            int targetY = destRect.Y + itemIconSize;
-            destRect.Y = destRect.Y + destYStartOffset;
-            destRect.Height = targetY - destRect.Y;
+            int sourceYRemain = (int) (percent*texture.Height);
+            int destYStartOffset = destRect.Y;//(int) ((1-percent)*itemIconSize);
+            destRect.Height = (int) (percent*itemIconSize);
             
-            Rectangle sourceRect = new Rectangle(0, sourceYStart, texture.Width, sourceYRemain);
+            Rectangle sourceRect = new Rectangle(0, 0, texture.Width, sourceYRemain);
             _spriteBatch.Draw(
                 texture,
                 destRect,
@@ -86,13 +83,24 @@ namespace GameLab
                 0,
                 Vector2.Zero,
                 SpriteEffects.None,
-                0
+                layer
             );
         }
 
-        public void DrawString(SpriteFont font, string text, Vector2 position, Color color, float scale = 1f)
+        public void DrawPartialOverlaid(Texture2D texture, Rectangle destRect, Color color, float percent, float layer = 0.5f)
         {
-            _spriteBatch.DrawString(font, text, position, color, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            int height = (int) ((1-percent)*itemIconSize);
+            
+            Rectangle overlay = new Rectangle(destRect.X+2, destRect.Y+2, itemIconSize-4, height-4);
+
+            Draw(texture, destRect, Color.White, layer);
+            Draw(Art.Overlay, overlay, Color.White, layer);
+        }
+
+        public void DrawString(SpriteFont font, string text, Vector2 position, Color color, float scale = 1f, float layer = 0.5f)
+        {
+            _spriteBatch.DrawString(font, text, position, color, 0, Vector2.Zero, scale, SpriteEffects.None, layer);
         }
 
         /*
