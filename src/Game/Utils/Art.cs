@@ -88,8 +88,8 @@ namespace GameLab
             // Dark Pirate
             DarkPirate = LoadPirateAnimation(content, "Dark");
             LightPirate = LoadPirateAnimation(content, "Light");
-            DarkRunner = LoadPirateAnimation(content, "DarkRunner");
-            LightRunner = LoadPirateAnimation(content, "LightRunner");
+            DarkRunner = LoadPirateAnimation(content, "Dark");
+            LightRunner = LoadPirateAnimation(content, "Light");
 
 
             // NPC textures
@@ -167,21 +167,30 @@ namespace GameLab
             Texture2D texture = content.Load<Texture2D>($"Art/Pirate/{pirateName}");
             Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, 32, 32);
             SpriteSheet result = new SpriteSheet($"SpriteSheet/{pirateName}", atlas);
-            result.DefineAnimation("idle", builder =>
+            result.DefineAnimation("front", builder =>
             {
                 builder.IsLooping(true)
-                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.1));
             });
-            result.DefineAnimation("walk", builder =>
+            result.DefineAnimation("back", builder =>
             {
                 builder.IsLooping(true)
-                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.1));
             });
-
+            result.DefineAnimation("left", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.1));
+            });
+            result.DefineAnimation("right", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 7, duration: TimeSpan.FromSeconds(0.1));
+            });
             return result;
         }
 

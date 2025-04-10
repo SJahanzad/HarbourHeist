@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended.Graphics;
 using Newtonsoft.Json.Linq;
 
 namespace GameLab
@@ -199,6 +200,14 @@ namespace GameLab
             }
 
             return result;
+        }
+
+        public static void SetAnimationImmediate(AnimatedSprite animatedSprite, string animationName, GameTime gameTime)
+        {
+            animatedSprite.SetAnimation(animationName);
+            animatedSprite.Controller.Speed = 100;
+            animatedSprite.Update(gameTime);
+            animatedSprite.Controller.Speed = 1;
         }
     }
 }

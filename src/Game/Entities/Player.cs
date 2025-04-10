@@ -220,27 +220,28 @@ namespace GameLab
                 _playerInput = new KeyboardInputWrapper();
             }
 
-            AnimatedSprite = GetPlayerSprite();
+            AnimatedSprite = GetPlayerSprite("front");
+            AnimatedSprite.Controller.Speed = 0.2;
         }
 
-        private AnimatedSprite GetPlayerSprite()
+        private AnimatedSprite GetPlayerSprite(string startAnimation)
         {
             AnimatedSprite result;
             if(Team.TeamNumber == 0 && _character == "runner")
             {
-                result = new AnimatedSprite(Art.DarkRunner, "idle");
+                result = new AnimatedSprite(Art.DarkRunner, startAnimation);
             }
             else if(Team.TeamNumber == 0 && _character == "carrier")
             {
-                result = new AnimatedSprite(Art.DarkPirate, "idle");
+                result = new AnimatedSprite(Art.DarkPirate, startAnimation);
             }
             else if(Team.TeamNumber == 1 && _character == "runner")
             {
-                result = new AnimatedSprite(Art.LightRunner, "idle");
+                result = new AnimatedSprite(Art.LightRunner, startAnimation);
             }
             else
             {
-                result = new AnimatedSprite(Art.LightPirate, "idle");
+                result = new AnimatedSprite(Art.LightPirate, startAnimation);
             }
             return result;
         }
@@ -254,11 +255,11 @@ namespace GameLab
             _playerInput.Update(gameTime);
 
             base.Update(gameTime, _playerInput.MovementDirection);
-            this.UpdateInventoryIndex(gameTime);
-            this.UpdateDash(gameTime);
-            this.UpdateBuildingInteraction(gameTime);
-            this.UpdatePowerUpInteraction(gameTime);
-            this.UpdateDroppedItemsInteraction(gameTime);
+            UpdateInventoryIndex(gameTime);
+            UpdateDash(gameTime);
+            UpdateBuildingInteraction(gameTime);
+            UpdatePowerUpInteraction(gameTime);
+            UpdateDroppedItemsInteraction(gameTime);
             UpdateAnimation(gameTime);
         }
 
@@ -563,7 +564,7 @@ namespace GameLab
                         Team.RemovePlayer(this);
                         lobbyShip.Team.AddPlayer(this);
                         Team = lobbyShip.Team;
-                        AnimatedSprite = GetPlayerSprite();
+                        AnimatedSprite = GetPlayerSprite("front");
                     }
                     else
                     {
@@ -580,7 +581,7 @@ namespace GameLab
                     } else {
                         _character = "carrier";
                     }
-                    AnimatedSprite = GetPlayerSprite();
+                    AnimatedSprite = GetPlayerSprite("front");
                     Inventory = new Item[InventorySize];
                     _inventoryIndex = 0;
                 }
@@ -691,18 +692,45 @@ namespace GameLab
             }
         }
 
-        // Update animation
         private void UpdateAnimation(GameTime gameTime)
         {
-            if (!_playerInput.IsMoving() && AnimationState == AnimationState.Walk)
+            switch (_playerInput.GetMovementDirection())
             {
-                AnimationState = AnimationState.Idle;
-                AnimatedSprite.SetAnimation("idle");
-            }
-            else if (_playerInput.IsMoving() && AnimationState == AnimationState.Idle)
-            {
-                AnimationState = AnimationState.Walk;
-                AnimatedSprite.SetAnimation("walk");
+                case Direction.Up:
+                    if (AnimationState != AnimationState.WalkUp)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "back", gameTime);
+                        AnimationState = AnimationState.WalkUp;
+                    }
+                    break;
+                case Direction.Left:
+                    if (AnimationState != AnimationState.WalkLeft)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "left", gameTime);
+                        AnimationState = AnimationState.WalkLeft;
+                    }
+                    break;
+                case Direction.Right:
+                    if (AnimationState != AnimationState.WalkRight)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "right", gameTime);
+                        AnimationState = AnimationState.WalkRight;
+                    }
+                    break;
+                case Direction.Down:
+                    if (AnimationState != AnimationState.WalkDown)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "front", gameTime);
+                        AnimationState = AnimationState.WalkDown;
+                    }
+                    break;
+                case Direction.None:
+                    if (AnimationState != AnimationState.Idle)
+                    {
+                        AnimationState = AnimationState.Idle;
+                        AnimatedSprite.Controller.Speed = 0.2;
+                    }
+                    break;
             }
 
             AnimatedSprite.Update(gameTime);

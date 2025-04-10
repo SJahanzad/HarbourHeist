@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -89,10 +90,22 @@ namespace GameLab
                 );
             }
         }
-        public bool IsMoving()
+        public Direction GetMovementDirection()
         {
-            return MovementDirection.Length() > 0.1f;
+            if(MovementDirection.LengthSquared() < 0.5f) return Direction.None;
+            else if (Math.Abs(MovementDirection.X) > Math.Abs(MovementDirection.Y))
+            {
+                if (MovementDirection.X < 0) return Direction.Left;
+                else return Direction.Right;
+            }
+            else if (Math.Abs(MovementDirection.Y) > Math.Abs(MovementDirection.X))
+            {
+                if (MovementDirection.Y < 0) return Direction.Up;
+                else return Direction.Down;
+            }
+            else return Direction.None;
         }
+        
         public bool DashPressed()
         {
             return IsButtonPressed(DASH_KEY);
