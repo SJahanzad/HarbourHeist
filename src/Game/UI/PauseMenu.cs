@@ -28,7 +28,7 @@ namespace GameLab
             
             // TODO: Ask for confirmation
             buttons[2] = new MenuButton(
-                "Back to main menu", 
+                "Main menu", 
                 _ui, 
                 (sender, args) => { _game.GoToMainMenu(); }
             );

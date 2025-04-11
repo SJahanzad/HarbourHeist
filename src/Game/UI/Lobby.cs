@@ -62,7 +62,6 @@ namespace GameLab
 
             StartButton.Click += (sender, args) =>
             {
-                Game.lobbyDone = true;
                 Game.StartGame();
             };
 

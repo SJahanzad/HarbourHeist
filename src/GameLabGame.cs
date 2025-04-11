@@ -78,7 +78,6 @@ namespace GameLab
         public GameState NextGameState { get; private set; }
         private GameState _previousGameState;
 
-        public bool lobbyDone;
         private Dictionary<Item, int> SharedOrderList;
 
         // Entities
@@ -127,7 +126,6 @@ namespace GameLab
             _previousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
             NextGameState = GameState.MainMenu;
-            lobbyDone = false;
 
             AllPlayerInput.Initialize();
 
@@ -170,24 +168,34 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
+            // Static stuff
             AllPlayerInput.Update(gameTime);
-            this.UpdateGameState(gameTime);
-
-            var config = ConfigurationManager.GetConfig();
             ConfigurationManager.Update(gameTime);
             WorkshopConfigManager.Update(gameTime);
 
-
+            this.UpdateGameState(gameTime);
+            
+            // Update the UI
             UI.Update(gameTime);
+
+            // Update music
             UpdateMusic(gameTime);
 
-            if (CurrentMapManager == null) return;
-            CurrentMapManager.Update(gameTime);;
-            WorkshopConfigManager.Update(gameTime);              
-            UpdatePlayers(gameTime);
-            UpdateNPCs(gameTime);
-            World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-            UpdateWin();
+            // In game stuff
+            if (
+                GameState == GameState.InGame ||
+                GameState == GameState.Tutorial ||
+                GameState == GameState.Lobby
+            )
+            {
+                CurrentMapManager.Update(gameTime);
+
+                UpdatePlayers(gameTime);
+                UpdateNPCs(gameTime);
+
+                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
+                UpdateWin();
+            }
         }
 
         protected void UpdateGameState(GameTime gameTime)
@@ -295,21 +303,19 @@ namespace GameLab
             if (ship0.IsReady)
             {
                 if (GameState == GameState.Tutorial) {
-                    GameState = GameState.Lobby;
+                    this.EnterLobby();
                 } else {
-                    GameState = GameState.GameOver;
+                    NextGameState = GameState.GameOver;
                     WinnerIndex = 0;
-                    lobbyDone = false;
                 }
             }
             else if(ship1.IsReady)
             {
                 if (GameState == GameState.Tutorial) {
-                    GameState = GameState.Lobby;
+                    this.EnterLobby();
                 } else {
-                    GameState = GameState.GameOver;
+                    NextGameState = GameState.GameOver;
                     WinnerIndex = 1;
-                    lobbyDone = false;
                 }
             }
         }

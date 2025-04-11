@@ -11,6 +11,7 @@ namespace GameLab
     {
         public static readonly int BUTTON_HEIGHT = 100;
         public static readonly int FONT_SIZE = 50;
+        public static readonly int BUTTON_WIDTH = 300;
         public static readonly Thickness BORDER_THICKNESS = new Thickness(1);
 
         private GameLabGame Game { get; set; }

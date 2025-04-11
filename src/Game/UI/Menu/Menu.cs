@@ -28,7 +28,7 @@ namespace GameLab
             VerticalStackPanel menu = new()
             {
                 Height = UI.BUTTON_HEIGHT * buttonCount,
-                Width = UI.BUTTON_HEIGHT * buttonCount,
+                Width = UI.BUTTON_WIDTH,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 Border = new SolidBrush(Color.White),
