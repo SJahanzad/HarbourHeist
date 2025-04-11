@@ -12,7 +12,20 @@ namespace GameLab
 {
     public class GameLabGame : Game
     {
+        // Graphics
         private GraphicsDeviceManager _graphics { get; set; }
+        public SpriteBatchWrapper? SpriteBatchWrapper { 
+            get
+            {
+                if (CurrentMapManager == null)
+                {
+                    return null;
+                }
+                return CurrentMapManager.SpriteBatch;
+            }
+        }
+
+        // Maps
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
         private MapManager TutorialMapManager { get; set; }
@@ -38,16 +51,6 @@ namespace GameLab
                 }
             }
         }
-        public SpriteBatchWrapper? SpriteBatchWrapper { 
-            get
-            {
-                if (CurrentMapManager == null)
-                {
-                    return null;
-                }
-                return CurrentMapManager.SpriteBatch;
-            }
-        }
         public Building[,] Map { 
             get
             {
@@ -58,34 +61,28 @@ namespace GameLab
                 return CurrentMapManager.Map;
             }
         }
+
+        // Teams and players
         public Team Team0 { get; set; }
         public Team Team1 { get; set; }
         public Player[] Players { get; private set; }
+        public int WinnerIndex { get; set; }
+
+        // UI
         public UI UI { get; set; }
+        PlayerInfo PlayerInfo { get; set; }
+
+        // State management
         public GameState GameState { get; private set; }
         public GameState NextGameState { get; set; }
-
-        public int WinnerIndex { get; set; }
-        public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
-        public World World { get; private set; }
         private Dictionary<Item, int> SharedOrderList;
-        public IEnumerable<MovingCharacter> CollidingCharacters
-        {
-            get
-            {
-                foreach (Player player in Players)
-                {
-                    yield return player;
-                }
 
-                foreach (NPC npc in NPCs)
-                {
-                    yield return npc;
-                }
-            }
-        }
-        PlayerInfo PlayerInfo { get; set; }
+        // Entities
+        public NPC[] NPCs { get; private set; }
+
+        // Physics
+        public World World { get; private set; }
 
         public GameLabGame()
         {
@@ -95,6 +92,7 @@ namespace GameLab
             UI = new UI(this);
             PlayerInfo = new PlayerInfo(this);
         }
+
         protected override void Initialize()
         {
             // Initialize the physics world
@@ -128,6 +126,7 @@ namespace GameLab
 
             base.Initialize();
         }
+
         protected override void LoadContent()
         {
             Console.WriteLine("Game.LoadContent");
