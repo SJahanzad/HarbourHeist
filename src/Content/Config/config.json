@@ -59,10 +59,10 @@
       "uses": 1
     },
     "distribution": {
-      "speed": 0,
-      "inventoryUnion": 0,
-      "itemDestroy": 0,
-      "itemWildcard" : 1
+      "speed": 0.25,
+      "inventoryUnion": 0.25,
+      "itemDestroy": 0.25,
+      "itemWildcard" : 0.25
       }
   },
   "ui": {
