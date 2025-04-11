@@ -15,6 +15,7 @@ namespace GameLab
     public class MapManager
     {
         private TiledMap _tiledMap;
+        private TiledCS.TiledMap _tiledMapCS;
         private TiledMapRenderer _tiledMapRenderer;
 
         public OrthographicCamera Camera { get; private set; }
@@ -49,6 +50,9 @@ namespace GameLab
         // Map from GID to tile properties
         public Dictionary<int, Dictionary<string, TiledProperty>> PropertyMap { get; private set; }
 
+        public List<TiledMapPropertyValue> Texts { get; private set; }
+        public List<Vector2> TextPositions { get; private set; }
+
         public MapManager(GameLabGame game, string mapName)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
@@ -59,8 +63,11 @@ namespace GameLab
             _mapName = mapName;
             _game = game;
 
-            var Map = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
-            var tilesets = Map.GetTiledTilesets("Content/map/");
+            _tiledMapCS = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
+            var tilesets = _tiledMapCS.GetTiledTilesets("Content/map/");
+
+            Texts = new List<TiledMapPropertyValue>();
+            TextPositions = new List<Vector2>();
 
             Dictionary<string, int> firstGIDs = new Dictionary<string, int>();
             foreach (var pair in tilesets)
@@ -128,6 +135,7 @@ namespace GameLab
 
             // Read in object layer
             var objectLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("objects");
+            var textLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("texts");
 
             SpawnLocationsLight = new Vector2[2];
             SpawnLocationsDark = new Vector2[2];
@@ -175,6 +183,16 @@ namespace GameLab
                             break;
                         default:
                             throw new Exception($"Found unknown object type '{name}' in map {_mapName}");
+                    }
+                }
+            }
+
+            if (textLayer != null) {
+                Console.WriteLine("Text layer found");
+                foreach (var obj in textLayer.Objects) {
+                    if (obj.Properties.ContainsKey("Text")) {
+                        Texts.Add(obj.Properties["Text"]);
+                        TextPositions.Add(new Vector2(obj.Position.X, obj.Position.Y));
                     }
                 }
             }
@@ -305,6 +323,10 @@ namespace GameLab
             DrawPowerups(gameTime);
             DrawDropped(gameTime);
             DrawAnimations(gameTime);
+            
+            for (int i = 0; i < Texts.Count; i++) {
+                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, 2f);
+            }
 
             SpriteBatch.End();
         }
