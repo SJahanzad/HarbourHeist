@@ -44,7 +44,7 @@
   "powerUp": {
     "despawnTime": 10,
     "maxPowerUpsOnMap": 5,
-    "spawnsPerSecond": 1,
+    "spawnsPerSecond": 0.1,
     "speed": {
       "factor": 2,
       "duration": 5
@@ -59,7 +59,7 @@
     "playerFontScale": 1.0,
     "inventoryOpenDuration": 1.0,
     "rumbleDuration": 0.05,
-    "requiredIngredientIndicator": {
+    "itemFlag": {
       "animationSpeed": 5.0,
       "animationScale": 2.0,
       "textureScale": 0.8
