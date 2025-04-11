@@ -244,6 +244,46 @@ namespace GameLab
             return true;
         }
 
+        public bool AcceptItemWildcard(GameTime gameTime, Player player)
+        {   
+            if (orders.Count > 0)
+            {
+                return false;
+            }
+            // pick random item that's still available
+            Random random = new Random();
+            int missingItems = _currentRequiredIngredients.Count;
+            Item item = _currentRequiredIngredients[random.Next(0, missingItems)];
+
+            // Workshop can store the item
+            _currentRequiredIngredients.Remove(item); // Only removes the first instance of the item
+
+            // Remove item from indicator list
+            _requiredIngredientIndicators.Remove(
+                _requiredIngredientIndicators.Find(
+                    indicator => indicator.Item == item
+                )
+            );
+
+            // Check if the workshop has all the ingredients to start crafting
+            if (_currentRequiredIngredients.Count == 0)
+            {
+                // Start crafting
+                float duration = _config.CraftingDuration;
+                orders.Enqueue(
+                    new Order(
+                        player.Team, 
+                        (float) gameTime.TotalGameTime.TotalSeconds, 
+                        duration
+                    )
+                );
+            }
+
+            return true;
+        }
+
+
+
         /**
          * Pick up an item from the workshop.
          * 

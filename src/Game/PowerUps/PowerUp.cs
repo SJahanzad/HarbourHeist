@@ -4,7 +4,8 @@ namespace GameLab
     {
         Speed,
         InventoryUnion,
-        ItemDestroy
+        ItemDestroy,
+        ItemWildcard
     }
 
     public class PowerUpInfos
@@ -49,6 +50,8 @@ namespace GameLab
                     return true;
                 case PowerUp.ItemDestroy:
                     return true;
+                case PowerUp.ItemWildcard:
+                    return true;
                 default:
                     return false;
             }
@@ -66,6 +69,8 @@ namespace GameLab
                     return config.PowerUp.InventoryUnion.Uses;
                 case PowerUp.ItemDestroy:
                     return config.PowerUp.ItemDestroy.Uses;
+                case PowerUp.ItemWildcard:
+                    return config.PowerUp.ItemWildcard.Uses;
                 default:
                     throw new System.Exception("Power-up is not uses-based.");
             }

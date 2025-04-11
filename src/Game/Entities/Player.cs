@@ -430,6 +430,7 @@ namespace GameLab
             }
 
             // Check if player wants to use power-up 
+            // wildcard powerup handled in UpdateBuildingInteraction() for efficiency
             if (_playerInput.UsePowerUpPressed())
             {
                 if (PowerUpManager.CollectedPowerUp == PowerUp.InventoryUnion)
@@ -609,6 +610,24 @@ namespace GameLab
             // Handle interactions with workshops
             if (closestInteractiveBuilding is Workshop workshop)
             {
+                // handle wildcard powerup
+                if (_playerInput.UsePowerUpPressed() && PowerUpManager.CollectedPowerUp == PowerUp.ItemWildcard)
+                {
+                    PowerUpManager.UsePowerUp(gameTime);
+
+                    // workshop.DropOff(gameTime, this, Inventory[_inventoryIndex]);
+                    bool droppedOff = workshop.AcceptItemWildcard(gameTime, this);
+                    if (droppedOff)
+                    {
+                        RemoveSelectedItem();
+                        PlayerSound("itemDrop");
+                    }
+                    else
+                    {
+                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
+                    }
+                    PlayPowerUpSound(PowerUp.ItemWildcard); 
+                }
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
