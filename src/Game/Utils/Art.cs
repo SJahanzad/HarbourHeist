@@ -50,11 +50,12 @@ namespace GameLab
 
         public static Texture2D UI { get; private set; }
         public static Texture2D Overlay { get; private set; }
+        public static Texture2D PickUpFlag { get; private set; }
+        public static Texture2D DropOffFlag { get; private set; }
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
         public static Texture2D[,] PieTextures; // Progress Pie Chart
-        public static Texture2D RequiredIngredientIndicator { get; private set; }
 
         //Ship texture
         public static SpriteSheet ShipDark { get; private set; }
@@ -63,7 +64,7 @@ namespace GameLab
         public static SpriteSheet LobbyShipLight { get; private set; }
 
         // Power-up textures
-        public static Texture2D PowerUpToCollect { get; private set; }
+        public static SpriteSheet PowerUpToCollect { get; private set; }
         public static Texture2D PowerUpSpeed { get; private set; }
         public static Texture2D PowerUpInventoryUnion { get; private set; }
         public static Texture2D PowerUpItemDestroy { get; private set; }
@@ -128,6 +129,8 @@ namespace GameLab
             // UI
             UI = content.Load<Texture2D>("Art/UI/UI");
             Overlay = content.Load<Texture2D>("Art/UI/Overlay");
+            PickUpFlag = content.Load<Texture2D>("Art/UI/PickUpFlag");
+            DropOffFlag = content.Load<Texture2D>("Art/UI/DropOffFlag");
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
@@ -140,9 +143,6 @@ namespace GameLab
                 PieTextures[i,1] = content.Load<Texture2D>($"Art/pieCharts/white_pie_{i * 10}");
             } 
 
-            // Required Item Indicator
-            RequiredIngredientIndicator = content.Load<Texture2D>("Art/Buildings/RequiredIngredientIndicator");
-
             // Ships
             ShipDark = LoadShipAnimation(content, "ShipDark");
             ShipLight = LoadShipAnimation(content, "ShipLight");
@@ -150,7 +150,7 @@ namespace GameLab
             LobbyShipLight = LoadShipAnimation(content, "LobbyShipLight");
 
             // Power-up textures
-            PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/Powerup");
+            PowerUpToCollect = LoadPowerUpAnimation(content);
             PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/Speed");
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
             PowerUpItemDestroy = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemDestroy");
@@ -159,9 +159,9 @@ namespace GameLab
 
             // Generic Animations
             var config = ConfigurationManager.GetConfig();
-            SpeedAnimation = LoadGenericAnimation(content, "SpeedAnimation", 5, 0.2f);
-            BubblesAnimation = LoadGenericAnimation(content, "Bubbles", 6, config.Animation.bubblesFrameDuration);
-            FishAnimation = LoadGenericAnimation(content, "Fish", 4, config.Animation.fishFrameDuration);
+            SpeedAnimation = LoadGenericAnimation(content, "Animations/SpeedAnimation", 5, 0.2f);
+            BubblesAnimation = LoadGenericAnimation(content, "Animations/Bubbles", 6, config.Animation.bubblesFrameDuration);
+            FishAnimation = LoadGenericAnimation(content, "Animations/Fish", 4, config.Animation.fishFrameDuration);
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
@@ -218,11 +218,35 @@ namespace GameLab
             return result;
         }
 
-        private static SpriteSheet LoadGenericAnimation(ContentManager content, string name, int steps, float frameTime)
+        private static SpriteSheet LoadPowerUpAnimation(ContentManager content){
+            Texture2D texture = content.Load<Texture2D>($"Art/PowerUps/Powerup");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/PowerUps/Powerup", texture, 32, 32);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/PowerUps/Powerup", atlas);
+            result.DefineAnimation("default", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.4));
+            });
+            result.DefineAnimation("open", builder =>
+            {
+                builder.IsLooping(false)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(1.0));
+            });
+
+            return result;
+        }
+
+        private static SpriteSheet LoadGenericAnimation(ContentManager content, string filePath, int steps, float frameTime)
         {
-            Texture2D texture = content.Load<Texture2D>($"Art/Animations/{name}");
-            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/Animations/{name}", texture, 32, 32);
-            SpriteSheet result = new SpriteSheet($"SpriteSheet/Animations/{name}", atlas);
+            Texture2D texture = content.Load<Texture2D>($"Art/{filePath}");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{filePath}", texture, 32, 32);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/{filePath}", atlas);
             result.DefineAnimation("default", builder =>
             {
                 builder.IsLooping(true);

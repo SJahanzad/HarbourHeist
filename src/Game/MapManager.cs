@@ -237,7 +237,7 @@ namespace GameLab
             var config = ConfigurationManager.GetConfig();
             
             // Manage power-ups: remove despawned power-ups, add new power-ups
-            PowerUpsToCollect.RemoveAll(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
+            PowerUpsToCollect.RemoveAll(p => p.CurrentState == PowerUpToCollect.State.Despawned || p.CurrentState == PowerUpToCollect.State.Collected);
             if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
             {
                 Random random = new Random();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended.Graphics;
 
 namespace GameLab
 {
@@ -10,11 +11,12 @@ namespace GameLab
         {
             OnFloor,
             Collected,
+            OpenAnimation,
             Despawned
         }
-
         // Current state 
         public State CurrentState { get; set; }
+        private float StartOpenAnimationTime { get; set; }
 
         // Location on map
         public Vector2 Location { get; }
@@ -24,6 +26,7 @@ namespace GameLab
 
         // Type of power-up
         public PowerUp PowerUp { get; private set; }
+        private AnimatedSprite AnimatedSprite { get; set; }
 
         // Constructor
         public PowerUpToCollect(Building[,] Map, GameTime gameTime, Vector2? location=null)
@@ -50,6 +53,7 @@ namespace GameLab
                 Location = location.Value;
             }
             
+            AnimatedSprite = new AnimatedSprite(Art.PowerUpToCollect, "default");
             // Get random PowerUp according to the defined distribution
             PowerUp = GetRandomPowerup();
             // previous code:
@@ -57,19 +61,16 @@ namespace GameLab
             // PowerUp = (PowerUp) random.Next(numPowerUps);
         }  
 
-        // Draw method
         public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
-            // Draw the power-up
-            var texture = Art.PowerUpToCollect;
-            spriteBatch.Draw(
-                texture, 
-                Location - new Vector2(texture.Width / 2, texture.Height / 2),
+            spriteBatch.DrawAnimated(
+                AnimatedSprite, 
+                Location - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
+                new Vector2(0.5f, 0.5f),
                 Color.White
             );
         }
 
-        // Update method
         public void Update(GameTime gameTime)
         {
             var config = ConfigurationManager.GetConfig();
@@ -79,12 +80,22 @@ namespace GameLab
             {
                 CurrentState = State.Despawned;
             }
+
+            // Stop drawing chest once it's opened
+            if(CurrentState == State.OpenAnimation && gameTime.TotalGameTime.TotalSeconds - StartOpenAnimationTime > 2.0f)
+            {
+                CurrentState = State.Collected;
+            }
+
+            AnimatedSprite.Update(gameTime);
         }
 
         // Collect method
-        public PowerUp Collect()
+        public PowerUp Collect(GameTime gameTime)
         {
-            CurrentState = State.Collected;
+            CurrentState = State.OpenAnimation;
+            StartOpenAnimationTime = (float) gameTime.TotalGameTime.TotalSeconds;
+            AnimatedSprite.SetAnimation("open");
             return PowerUp;
         }
 

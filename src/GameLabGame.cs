@@ -12,7 +12,20 @@ namespace GameLab
 {
     public class GameLabGame : Game
     {
+        // Graphics
         private GraphicsDeviceManager _graphics { get; set; }
+        public SpriteBatchWrapper? SpriteBatchWrapper { 
+            get
+            {
+                if (CurrentMapManager == null)
+                {
+                    return null;
+                }
+                return CurrentMapManager.SpriteBatch;
+            }
+        }
+
+        // Maps
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
         private MapManager TutorialMapManager { get; set; }
@@ -38,16 +51,6 @@ namespace GameLab
                 }
             }
         }
-        public SpriteBatchWrapper? SpriteBatchWrapper { 
-            get
-            {
-                if (CurrentMapManager == null)
-                {
-                    return null;
-                }
-                return CurrentMapManager.SpriteBatch;
-            }
-        }
         public Building[,] Map { 
             get
             {
@@ -58,34 +61,30 @@ namespace GameLab
                 return CurrentMapManager.Map;
             }
         }
+
+        // Teams and players
         public Team Team0 { get; set; }
         public Team Team1 { get; set; }
         public Player[] Players { get; private set; }
-        public UI UI { get; set; }
-        public GameState GameState { get; private set; }
-        public GameState NextGameState { get; set; }
-
         public int WinnerIndex { get; set; }
-        public NPC[] NPCs { get; private set; }
-        public bool lobbyDone;
-        public World World { get; private set; }
-        private Dictionary<Item, int> SharedOrderList;
-        public IEnumerable<MovingCharacter> CollidingCharacters
-        {
-            get
-            {
-                foreach (Player player in Players)
-                {
-                    yield return player;
-                }
 
-                foreach (NPC npc in NPCs)
-                {
-                    yield return npc;
-                }
-            }
-        }
+        // UI
+        public UI UI { get; set; }
         PlayerInfo PlayerInfo { get; set; }
+        IPlayerInputWrapper _inputs;
+
+        // State management
+        public GameState GameState { get; private set; }
+        public GameState NextGameState { get; private set; }
+        private GameState _previousGameState;
+
+        private Dictionary<Item, int> SharedOrderList;
+
+        // Entities
+        public NPC[] NPCs { get; private set; }
+
+        // Physics
+        public World World { get; private set; }
 
         public GameLabGame()
         {
@@ -95,6 +94,7 @@ namespace GameLab
             UI = new UI(this);
             PlayerInfo = new PlayerInfo(this);
         }
+
         protected override void Initialize()
         {
             // Initialize the physics world
@@ -117,17 +117,20 @@ namespace GameLab
             _graphics.PreferredBackBufferWidth = 1920;
             _graphics.PreferredBackBufferHeight = 1080;
             _graphics.HardwareModeSwitch = false;
-            _graphics.IsFullScreen = true;
+            // _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
 
-            lobbyDone = false;
+            // State management
+            _previousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
             NextGameState = GameState.MainMenu;
 
+            AllPlayerInput.Initialize();
             base.Initialize();
         }
+
         protected override void LoadContent()
         {
             Console.WriteLine("Game.LoadContent");
@@ -156,88 +159,97 @@ namespace GameLab
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
 
-            /* Find a random location for the NPC that is not solid
-            Random random = new Random();
-            for (int i = 0; i < NPCs.Length; i++)
-            {
-                int x = random.Next(numSquaresX);
-                int y = random.Next(numSquaresY);
-                            while (MainMap[y, x].Solid)
-                {
-                    x = random.Next(numSquaresX);
-                    y = random.Next(numSquaresY);
-                }
-                            NPCs[i] = new NPC(
-                    this,
-                    new Vector2(
-                        x * SquareSize + SquareSize / 2,
-                        y * SquareSize + SquareSize / 2
-                     )
-                 );
-            }*/
-
+            // Sound
             SoundManager.LoadContent(Content);
 
+            // UI
             UI.Initialize();
         }
 
         protected override void Update(GameTime gameTime)
         {
-            if (NextGameState != GameState)
-            {
-                System.Console.WriteLine($"Game state changed from {GameState} to {NextGameState}");
-                GameState = NextGameState;
-                if (CurrentMapManager != null)
-                {
-                    CurrentMapManager.ActivateMap(gameTime);
-                }
-            }
-
-            var config = ConfigurationManager.GetConfig();
+            // Static stuff
+            AllPlayerInput.Update(gameTime);
             ConfigurationManager.Update(gameTime);
             WorkshopConfigManager.Update(gameTime);
 
-            if (
-                GamePad.GetState(PlayerIndex.One).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Two).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Three).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Four).Buttons.Start == ButtonState.Pressed ||
-                Keyboard.GetState().IsKeyDown(Keys.Escape)
-            )
-            {
-                GameState = GameState.MainMenu;
-            }
+            this.UpdateGameState(gameTime);
+            
+            // Update the UI
+            UI.Update(gameTime);
 
-            UI.Update();
+            // Update music
             UpdateMusic(gameTime);
 
-            if (CurrentMapManager == null) return;
-            CurrentMapManager.Update(gameTime);;
-            WorkshopConfigManager.Update(gameTime);              
-            UpdatePlayers(gameTime);
-            UpdateNPCs(gameTime);
-            World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-            UpdateWin();
-        }
-        protected override void Draw(GameTime gameTime)
-        {
-            GraphicsDevice.Clear(Color.Black);
-            
-            if(CurrentMapManager == null)
+            // In game stuff
+            if (
+                GameState == GameState.InGame ||
+                GameState == GameState.Tutorial ||
+                GameState == GameState.Lobby
+            )
             {
-                UI.Draw();
-                return;
+                CurrentMapManager.Update(gameTime);
+
+                UpdatePlayers(gameTime);
+                UpdateNPCs(gameTime);
+
+                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
+                UpdateWin();
             }
-            
-            CurrentMapManager.Draw(gameTime);
-            var spriteBatch = CurrentMapManager.SpriteBatch;
-            spriteBatch.Begin();
-            DrawNPCs(spriteBatch, gameTime);
-            DrawPlayers(spriteBatch, gameTime);
-            PlayerInfo.Draw(spriteBatch, gameTime);
-            UI.Draw();
-            spriteBatch.End();
         }
+
+        protected void UpdateGameState(GameTime gameTime)
+        {
+            if (AllPlayerInput.MenuBackPressed())
+            {
+                if (GameState == GameState.Paused)
+                {
+                    NextGameState = _previousGameState;
+                }
+                else
+                {
+                    NextGameState = GameState.Paused;
+                }
+            }
+
+            if (NextGameState != GameState)
+            {
+                bool activateMap = true;
+                bool clearPlayerInventory = true;
+                bool clearPlayerPowerUps = true;
+
+                // Exiting paused screen
+                if (GameState == GameState.Paused)
+                {
+                    // Clear map when we are not simply resuming
+                    activateMap = NextGameState != _previousGameState;
+                    clearPlayerInventory = NextGameState != _previousGameState;
+                    clearPlayerPowerUps = NextGameState != _previousGameState;
+                }
+
+                // Set new state
+                System.Console.WriteLine($"Game state changed from {GameState} to {NextGameState}");
+                _previousGameState = GameState;
+                GameState = NextGameState;
+
+                // Apply new game state
+                if (CurrentMapManager != null)
+                {
+                    if (activateMap)
+                    {
+                        CurrentMapManager.ActivateMap(gameTime);
+                    }
+                    if (clearPlayerInventory)
+                    {
+                        ClearPlayerInventory();
+                    }
+                    if (clearPlayerPowerUps)
+                    {
+                    }
+                }
+            }
+        }
+
         private void UpdatePlayers(GameTime gameTime)
         {
             foreach (Player player in Players)
@@ -245,6 +257,7 @@ namespace GameLab
                 player.Update(gameTime);
             }
         }
+
         private void UpdateNPCs(GameTime gameTime)
         {
             for (int i = 0; i < NPCs.Length; i++)
@@ -252,6 +265,7 @@ namespace GameLab
                 NPCs[i].Update(gameTime);
             }
         }
+
         private void UpdateMusic(GameTime gameTime)
         {
             bool shouldPlayMenuMusic = (
@@ -279,6 +293,7 @@ namespace GameLab
                 SoundManager.MenuMusicPlaying = true;
             }
         }
+
         private void UpdateWin() {
             if (CurrentMapManager == null) return;
             var ship0 = CurrentMapManager.Ship0;
@@ -288,24 +303,43 @@ namespace GameLab
             if (ship0.IsReady)
             {
                 if (GameState == GameState.Tutorial) {
-                    GameState = GameState.Lobby;
+                    this.EnterLobby();
                 } else {
-                    GameState = GameState.GameOver;
+                    NextGameState = GameState.GameOver;
                     WinnerIndex = 0;
-                    lobbyDone = false;
                 }
             }
             else if(ship1.IsReady)
             {
                 if (GameState == GameState.Tutorial) {
-                    GameState = GameState.Lobby;
+                    this.EnterLobby();
                 } else {
-                    GameState = GameState.GameOver;
+                    NextGameState = GameState.GameOver;
                     WinnerIndex = 1;
-                    lobbyDone = false;
                 }
             }
         }
+
+        protected override void Draw(GameTime gameTime)
+        {
+            GraphicsDevice.Clear(Color.Black);
+            
+            if(CurrentMapManager == null)
+            {
+                UI.Draw();
+                return;
+            }
+            
+            CurrentMapManager.Draw(gameTime);
+            var spriteBatch = CurrentMapManager.SpriteBatch;
+            spriteBatch.Begin();
+            DrawNPCs(spriteBatch, gameTime);
+            DrawPlayers(spriteBatch, gameTime);
+            PlayerInfo.Draw(spriteBatch, gameTime);
+            UI.Draw();
+            spriteBatch.End();
+        }
+
         private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             foreach (Player player in Players)
@@ -313,6 +347,7 @@ namespace GameLab
                 player.Draw(spriteBatch, gameTime);
             }
         }
+
         private void DrawNPCs(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             for (int i = 0; i < NPCs.Length; i++)
@@ -322,10 +357,97 @@ namespace GameLab
         }
 
         // To ensure players don't take items from the lobby to the game:
-        public void ClearPlayerInventory() {
+        private void ClearPlayerInventory() {
             foreach (Player player in Players){
                 player.ClearInventory();
             }
+        }
+
+        private void ClearPlayerPowerUps() {
+            foreach (Player player in Players){
+                player.ClearPowerUp();
+            }
+        }
+
+        /*
+         * Call this function when going from Lobby to InGame.
+         */
+        public void StartGame()
+        {
+            if (GameState != GameState.Lobby)
+            {
+                throw new InvalidOperationException("Game can only be started from Lobby state.");
+            }
+
+            NextGameState = GameState.InGame;
+        }
+
+        /*
+         * Go to lobby.
+         */
+        public void EnterLobby()
+        {
+            if (
+                !(GameState != GameState.Paused && _previousGameState != GameState.Tutorial) &&
+                !(GameState != GameState.MainMenu || GameState != GameState.GameOver)
+            )
+            {
+                throw new InvalidOperationException("Invalid state transition to Lobby.");
+            }
+
+            NextGameState = GameState.Lobby;
+        }
+
+        /*
+         * Go to tutorial.
+         */
+        public void EnterTutorial()
+        {
+            if (GameState != GameState.MainMenu && GameState != GameState.Lobby)
+            {
+                throw new InvalidOperationException("Game can only be started from MainMenu state.");
+            }
+
+            NextGameState = GameState.Tutorial;
+        }
+
+        /*
+         * Pause game.
+         */
+        public void PauseGame()
+        {
+            if (GameState != GameState.InGame && GameState != GameState.Tutorial && GameState != GameState.Lobby)
+            {
+                throw new InvalidOperationException("Invalid state transition to Paused.");
+            }
+
+            NextGameState = GameState.Paused;
+        }
+
+        /*
+         * Resume game.
+         */
+        public void ResumeGame()
+        {
+            if (GameState != GameState.Paused)
+            {
+                throw new InvalidOperationException("Game can only be resumed from Paused state.");
+            }
+
+            NextGameState = _previousGameState;
+        }
+
+        /*
+         * Abandon game.
+         */
+        public void GoToMainMenu()
+        {
+            if (GameState != GameState.Paused && GameState != GameState.GameOver)
+            {
+                throw new InvalidOperationException("Invalid state transition to MainMenu.");
+            }
+
+            NextGameState = GameState.MainMenu;
         }
     }
 }

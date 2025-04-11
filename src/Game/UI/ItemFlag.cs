@@ -1,17 +1,18 @@
 using System;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace GameLab
 {
-    public class RequiredIngredientIndicator
+    public class ItemFlag
     {
         public Item Item { get; }
-
+        public Texture2D Texture { get; set; }
         private static float Scale
         {
             get
             {
-                return ConfigurationManager.GetConfig().UI.RequiredIngredientIndicator.TextureScale;
+                return ConfigurationManager.GetConfig().UI.ItemFlag.TextureScale;
             }
         } 
 
@@ -19,7 +20,7 @@ namespace GameLab
         {
             get
             {
-                return Art.RequiredIngredientIndicator.Width * Scale;
+                return Art.PickUpFlag.Width * Scale;
             }
 
         }
@@ -28,19 +29,20 @@ namespace GameLab
         {
             get
             {
-                return Art.RequiredIngredientIndicator.Height * Scale;
+                return Art.PickUpFlag.Height * Scale;
             }
 
         }
 
-        public RequiredIngredientIndicator(Item item)
+        public ItemFlag(Item item, Texture2D texture)
         {
             Item = item;
+            Texture = texture;
         }
 
         public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, Vector2 position)
         {
-            var config = ConfigurationManager.GetConfig().UI.RequiredIngredientIndicator;
+            var config = ConfigurationManager.GetConfig().UI.ItemFlag;
             
             // Calculate height offset
             var animationOffset = new Vector2(
@@ -49,7 +51,7 @@ namespace GameLab
             );
 
             // Draw the required item indicator
-            var texture = Art.RequiredIngredientIndicator;
+            var texture = Texture;
             spriteBatch.Draw(
                 texture, 
                 position + animationOffset,
@@ -67,7 +69,7 @@ namespace GameLab
             // Draw item texture
             spriteBatch.DrawCenter(
                 itemTexture,
-                position + new Vector2(Width / 2, Width / 2) + animationOffset,
+                position + new Vector2(Width / 2, Height / 2) + animationOffset,
                 Color.White,
                 itemScale
             );

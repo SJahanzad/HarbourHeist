@@ -12,11 +12,7 @@ namespace GameLab
         // Configuration object: contains a field for each configuration value
         // in the JSON file
         public class Config {
-
-            // Configs are organized into classes for each thematic grouping.
-            // such as "UIConfig, PlayerConfig". First we define their contents
-            // and later in the "Config" class we define member variables for each
-            // subconfig (see end of this class)
+            
             public class UIConfig
             {
                 public int ItemIconSize { get; set; }
@@ -25,14 +21,14 @@ namespace GameLab
                 public float InventoryOpenDuration { get; set; }
                 public float RumbleDuration { get; set; }
 
-                public class RequiredIngredientIndicatorConfig
+                public class ItemFlagConfig
                 {
                     public float AnimationSpeed { get; set; }
                     public float AnimationScale { get; set; }
                     public float TextureScale { get; set; }
                 }
 
-                public RequiredIngredientIndicatorConfig RequiredIngredientIndicator { get; set; }
+                public ItemFlagConfig ItemFlag { get; set; }
 
                 public class WorkshopProgressBarConfig
                 {
