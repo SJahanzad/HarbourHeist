@@ -148,6 +148,9 @@ namespace GameLab
                 case PowerUp.InventoryUnion:
                     texture = Art.PowerUpInventoryUnion;
                     break;
+                case PowerUp.ItemDestroy:
+                    texture = Art.PowerUpItemDestroy;
+                    break;
                 default:
                     //No powerups currently
                     texture = null;

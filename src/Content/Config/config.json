@@ -50,8 +50,16 @@
       "duration": 5
     },
     "inventoryUnion": {
-      "uses": 3
-    }
+      "uses": 1
+    },
+    "itemDestroy": {
+      "uses": 1
+    },
+    "distribution": {
+      "speed": 0,
+      "inventoryUnion": 0,
+      "itemDestroy": 1
+      }
   },
   "ui": {
     "itemIconSize": 24,
