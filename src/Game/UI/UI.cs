@@ -3,6 +3,7 @@ using Myra.Graphics2D.UI;
 using System.IO;
 using FontStashSharp;
 using Myra.Graphics2D;
+using Microsoft.Xna.Framework;
 
 namespace GameLab
 {
@@ -58,10 +59,10 @@ namespace GameLab
             Desktop.Render();
         }
 
-        public void Update()
+        public void Update(GameTime gameTime)
         {
             if (Game.GameState == GameState.MainMenu)
-                MainMenu.Update();
+                MainMenu.Update(gameTime);
             else if (Game.GameState == GameState.InGame)
                 Desktop.Root = null;
             else if (Game.GameState == GameState.Lobby)
@@ -79,33 +80,5 @@ namespace GameLab
             }
                 
         }
-
-        /*public void ShowMainMenu()
-        {
-            Game.GameState = GameState.MainMenu;
-            Desktop.Root = _mainMenu;
-        }
-
-        public void ShowOptions()
-        {
-            _mainMenu.Widgets.Add(_optionsMenu);
-        }
-
-        public void ShowInGame()
-        {
-            _game.GameState = GameState.InGame;
-            _desktop.Root = _inventoryPanel;
-        }
-
-        public void ShowLobby()
-        {
-            _game.GameState = GameState.Lobby;
-            _desktop.Root = _lobbyPanel;
-        }
-
-        public void UpdateLobby()
-        {
-            _initLobby();
-        }*/
     }
 }

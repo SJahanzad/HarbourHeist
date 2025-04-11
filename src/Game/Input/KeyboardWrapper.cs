@@ -137,5 +137,25 @@ namespace GameLab
         {
 
         }
+
+        public bool MenuUpPressed()
+        {
+            return IsButtonPressed(Keys.Up);
+        }
+
+        public bool MenuDownPressed()
+        {
+            return IsButtonPressed(Keys.Down);
+        }
+
+        public bool MenuSelectPressed()
+        {
+            return IsButtonPressed(Keys.Enter);
+        }
+
+        public bool MenuBackPressed()
+        {
+            return IsButtonPressed(Keys.Escape);
+        }
     }
 }

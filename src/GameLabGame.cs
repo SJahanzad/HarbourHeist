@@ -192,7 +192,7 @@ namespace GameLab
                 GameState = GameState.MainMenu;
             }
 
-            UI.Update();
+            UI.Update(gameTime);
             UpdateMusic(gameTime);
 
             if (CurrentMapManager == null) return;

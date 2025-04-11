@@ -16,14 +16,19 @@ namespace GameLab
         private List<Button> _menuButtons;
         private int _selectedIndex = 0;
 
-        private KeyboardState _oldKeyboardState;
-        private GamePadState[] _oldGamePadStates = new GamePadState[4];
-
+        private IPlayerInputWrapper[] _inputs;
 
         public MainMenu(GameLabGame game, UI ui)
         {
             Game = game;
             UI = ui;
+            _inputs = new IPlayerInputWrapper[5];
+
+            _inputs[0] = new KeyboardInputWrapper();
+            _inputs[1] = new GamePadWrapper(PlayerIndex.One);
+            _inputs[2] = new GamePadWrapper(PlayerIndex.Two);
+            _inputs[3] = new GamePadWrapper(PlayerIndex.Three);
+            _inputs[4] = new GamePadWrapper(PlayerIndex.Four);
         }
 
         public void Initialize()
@@ -82,7 +87,7 @@ namespace GameLab
 
         public void Draw() { }
 
-        public void Update()
+        public void Update(GameTime gameTime)
         {
             if (UI.Desktop.Root != Panel)
             {
@@ -90,76 +95,32 @@ namespace GameLab
                 UI.Desktop.Render();
             }
 
-            var currentKeyboard = Keyboard.GetState();
-
-            // Handle keyboard navigation
-            if (currentKeyboard.IsKeyDown(Keys.Down) && _oldKeyboardState.IsKeyUp(Keys.Down))
+            // Handle navigation
+            foreach (var input in _inputs)
             {
-                _selectedIndex = (_selectedIndex + 1) % _menuButtons.Count;
-                HighlightSelectedButton();
-            }
+                input.Update(gameTime);
 
-            if (currentKeyboard.IsKeyDown(Keys.Up) && _oldKeyboardState.IsKeyUp(Keys.Up))
-            {
-                _selectedIndex = (_selectedIndex - 1 + _menuButtons.Count) % _menuButtons.Count;
-                HighlightSelectedButton();
-            }
-
-            if (currentKeyboard.IsKeyDown(Keys.Enter) && _oldKeyboardState.IsKeyUp(Keys.Enter))
-            {
-                _menuButtons[_selectedIndex].DoClick();
-            }
-
-            if (currentKeyboard.IsKeyDown(Keys.Escape) && _oldKeyboardState.IsKeyUp(Keys.Escape))
-            {
-                if (Panel.Widgets.Contains(OptionsMenu.Window))
-                {
-                    Panel.Widgets.Remove(OptionsMenu.Window);
-                }
-            }
-
-            _oldKeyboardState = currentKeyboard;
-
-            // Loop over all 4 controllers
-            for (int i = 0; i < 4; i++)
-            {
-                PlayerIndex index = (PlayerIndex)i;
-                GamePadState currentPad = GamePad.GetState(index);
-                GamePadState oldPad = _oldGamePadStates[i];
-
-                // Navigation: Down
-                if (currentPad.DPad.Down == ButtonState.Pressed && oldPad.DPad.Down == ButtonState.Released)
+                if (input.MenuDownPressed())
                 {
                     _selectedIndex = (_selectedIndex + 1) % _menuButtons.Count;
-                    HighlightSelectedButton();
                 }
-
-                // Navigation: Up
-                if (currentPad.DPad.Up == ButtonState.Pressed && oldPad.DPad.Up == ButtonState.Released)
+                if (input.MenuUpPressed())
                 {
-                    _selectedIndex = (_selectedIndex - 1 + _menuButtons.Count) % _menuButtons.Count;
-                    HighlightSelectedButton();
+                    _selectedIndex = (_selectedIndex - 1) % _menuButtons.Count;
                 }
-
-                // Select: A (Xbox) or X (PS)
-                if (currentPad.Buttons.A == ButtonState.Pressed && oldPad.Buttons.A == ButtonState.Released)
+                if (input.MenuSelectPressed())
                 {
                     _menuButtons[_selectedIndex].DoClick();
                 }
-
-                // Cancel: B (Xbox) or O (PS)
-                if (currentPad.Buttons.B == ButtonState.Pressed && oldPad.Buttons.B == ButtonState.Released)
+                if (input.MenuBackPressed()) 
                 {
                     if (Panel.Widgets.Contains(OptionsMenu.Window))
                     {
                         Panel.Widgets.Remove(OptionsMenu.Window);
                     }
                 }
-
-                // Update only this player's old state
-                _oldGamePadStates[i] = currentPad;
             }
-
+            HighlightSelectedButton();
         }
 
         private void HighlightSelectedButton()
