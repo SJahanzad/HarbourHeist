@@ -11,7 +11,8 @@ public static class SoundManager
     private static Dictionary<string, SoundEffectInstance> _SoundEffectInstanceDict = new Dictionary<string, SoundEffectInstance>();
     private static Dictionary<string, Song> _Songs = new Dictionary<string, Song>();
     private static List<string> _PirateSounds  = new List<string>();
-
+    public static bool MenuMusicPlaying { get; set; } = false;
+    public static bool GameMusicPlaying { get; set; } = false;
 
     public static void LoadContent(ContentManager content)
     {

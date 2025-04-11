@@ -12,11 +12,7 @@ namespace GameLab
         // Configuration object: contains a field for each configuration value
         // in the JSON file
         public class Config {
-
-            // Configs are organized into classes for each thematic grouping.
-            // such as "UIConfig, PlayerConfig". First we define their contents
-            // and later in the "Config" class we define member variables for each
-            // subconfig (see end of this class)
+            
             public class UIConfig
             {
                 public int ItemIconSize { get; set; }
@@ -25,14 +21,14 @@ namespace GameLab
                 public float InventoryOpenDuration { get; set; }
                 public float RumbleDuration { get; set; }
 
-                public class RequiredIngredientIndicatorConfig
+                public class ItemFlagConfig
                 {
                     public float AnimationSpeed { get; set; }
                     public float AnimationScale { get; set; }
                     public float TextureScale { get; set; }
                 }
 
-                public RequiredIngredientIndicatorConfig RequiredIngredientIndicator { get; set; }
+                public ItemFlagConfig ItemFlag { get; set; }
 
                 public class WorkshopProgressBarConfig
                 {
@@ -61,17 +57,23 @@ namespace GameLab
 
             public class PlayerConfig
             {
-                public float MaxPlayerVelocity { get; set; }
-                public float PlayerAcceleration { get; set; }
-                public float PlayerDeceleration { get; set; }
-                public float PlayerHitboxRadius { get; set; }
+                public float MaxSpeed { get; set; }
+                public float MaxForce { get; set; }
+                public float CoefficientOfRestitution { get; set; }
+                public float StoppingTime { get; set; } 
+                public float Mass { get; set; } 
+
+                public float HitboxRadius { get; set; }
 
                 // Player dash configurations
-                public float DashMaxVelocityFactor { get; set; }
-                public float DashDuration { get; set; }
-                public float DashCooldown { get; set; }
-                public float DashAccelerationFactor { get; set; }
-                public float DashDecelerationFactor { get; set; }
+                public class DashConfiguration
+                {
+                    public float MaxSpeedMultiplier { get; set; }
+                    public float MaxForceMultiplier { get; set; }
+                    public float Duration { get; set; }
+                    public float Cooldown { get; set; }
+                }
+                public DashConfiguration Dash { get; set; }
 
                 // Player-building interaction 
                 public int PlayerRange { get; set; } // Measured in number of squares (for now at least)
@@ -89,10 +91,12 @@ namespace GameLab
 
             public class NPCConfig {
                 public int NumNPCs { get; set; }
-                public float MaxVelocity { get; set; }
-                public float Acceleration { get; set; }
-                public float Deceleration { get; set; }
-                public int HitboxRadius { get; set; }
+                public float MaxSpeed { get; set; }
+                public float MaxForce { get; set; }
+                public float CoefficientOfRestitution { get; set; }
+                public float HitboxRadius { get; set; }
+                public float StoppingTime { get; set; } 
+                public float Mass { get; set; } 
             }
 
             public class PowerUpConfig {
@@ -113,9 +117,16 @@ namespace GameLab
                 }
 
                 public class InventoryUnionConfig : UsesBasedPowerUpConfig { }
+                public class ItemDestroyConfig : UsesBasedPowerUpConfig { }
+                public class ItemWildcardConfig : UsesBasedPowerUpConfig { }
 
                 public SpeedConfig Speed { get; set; }
                 public InventoryUnionConfig InventoryUnion { get; set; }
+                public ItemDestroyConfig ItemDestroy { get; set; }
+                public ItemWildcardConfig ItemWildcard { get; set; }
+
+                public Dictionary<PowerUp, double> Distribution { get; set; }
+
             }
 
             public class DroppedItemConfig {
@@ -124,12 +135,21 @@ namespace GameLab
                 public float HitboxRadius { get; set; }
             }
 
+            public class AnimationConfig
+            {
+                public float bubblesSpawnRate { get; set; }
+                public float fishSpawnRate { get; set; }
+                public float bubblesFrameDuration { get; set; }
+                public float fishFrameDuration { get; set; }
+            }
+
             public UIConfig UI { get; set; }
             public AudioConfig Audio { get; set; }
             public PlayerConfig Player { get; set; }
             public NPCConfig NPC { get; set; }
             public PowerUpConfig PowerUp { get; set; }
             public DroppedItemConfig DroppedItem { get; set; }
+            public AnimationConfig Animation { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();

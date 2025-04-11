@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.Graphics;
+using Newtonsoft.Json;
 
 namespace GameLab
 {
@@ -47,10 +48,14 @@ namespace GameLab
         public static Texture2D Tutorial { get; private set; }
         public static Texture2D ChangingRoom { get; private set; }
 
+        public static Texture2D UI { get; private set; }
+        public static Texture2D Overlay { get; private set; }
+        public static Texture2D PickUpFlag { get; private set; }
+        public static Texture2D DropOffFlag { get; private set; }
+
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
         public static Texture2D[,] PieTextures; // Progress Pie Chart
-        public static Texture2D RequiredIngredientIndicator { get; private set; }
 
         //Ship texture
         public static SpriteSheet ShipDark { get; private set; }
@@ -59,10 +64,17 @@ namespace GameLab
         public static SpriteSheet LobbyShipLight { get; private set; }
 
         // Power-up textures
-        public static Texture2D PowerUpToCollect { get; private set; }
+        public static SpriteSheet PowerUpToCollect { get; private set; }
         public static Texture2D PowerUpSpeed { get; private set; }
         public static Texture2D PowerUpInventoryUnion { get; private set; }
+        public static Texture2D PowerUpItemDestroy { get; private set; }
+        public static Texture2D PowerUpItemWildcard { get; private set; }
         public static Texture2D PowerUpBrawler { get; private set; }
+
+        // Effect Animation
+        public static SpriteSheet SpeedAnimation { get; private set; }
+        public static SpriteSheet BubblesAnimation { get; private set; }
+        public static SpriteSheet FishAnimation { get; private set; }
 
         // Fonts
         public static SpriteFont Font { get; private set; }
@@ -77,16 +89,16 @@ namespace GameLab
         {
             // Player textures
             // Dark Pirate
-            DarkPirate = LoadPirateAnimation(content, "Dark");
-            LightPirate = LoadPirateAnimation(content, "Light");
-            DarkRunner = LoadPirateAnimation(content, "DarkRunner");
-            LightRunner = LoadPirateAnimation(content, "LightRunner");
+            DarkPirate = LoadPirateAnimation(content, "Dark", 32, 32);
+            LightPirate = LoadPirateAnimation(content, "Light", 32, 32);
+            DarkRunner = LoadPirateAnimation(content, "DarkRunner", 32, 64);
+            LightRunner = LoadPirateAnimation(content, "LightRunner", 32, 64);
 
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
                 game.GraphicsDevice,
-                ConfigurationManager.GetConfig().NPC.HitboxRadius,
+                (int) ConfigurationManager.GetConfig().NPC.HitboxRadius,
                 Color.LightCoral
             );
 
@@ -114,6 +126,12 @@ namespace GameLab
             Tutorial = content.Load<Texture2D>("Art/Buildings/Tutorial");
             ChangingRoom = content.Load<Texture2D>("Art/Buildings/ChangingRoom");
 
+            // UI
+            UI = content.Load<Texture2D>("Art/UI/UI");
+            Overlay = content.Load<Texture2D>("Art/UI/Overlay");
+            PickUpFlag = content.Load<Texture2D>("Art/UI/PickUpFlag");
+            DropOffFlag = content.Load<Texture2D>("Art/UI/DropOffFlag");
+
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
             Pixel.SetData(new[] { Color.White });
@@ -125,9 +143,6 @@ namespace GameLab
                 PieTextures[i,1] = content.Load<Texture2D>($"Art/pieCharts/white_pie_{i * 10}");
             } 
 
-            // Required Item Indicator
-            RequiredIngredientIndicator = content.Load<Texture2D>("Art/Buildings/RequiredIngredientIndicator");
-
             // Ships
             ShipDark = LoadShipAnimation(content, "ShipDark");
             ShipLight = LoadShipAnimation(content, "ShipLight");
@@ -135,34 +150,51 @@ namespace GameLab
             LobbyShipLight = LoadShipAnimation(content, "LobbyShipLight");
 
             // Power-up textures
-            PowerUpToCollect = content.Load<Texture2D>("Art/PowerUps/Powerup");
+            PowerUpToCollect = LoadPowerUpAnimation(content);
             PowerUpSpeed = content.Load<Texture2D>("Art/PowerUps/Speed");
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
+            PowerUpItemDestroy = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemDestroy");
+            PowerUpItemWildcard = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemWildcard");
             // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
+
+            // Generic Animations
+            var config = ConfigurationManager.GetConfig();
+            SpeedAnimation = LoadGenericAnimation(content, "Animations/SpeedAnimation", 5, 0.2f);
+            BubblesAnimation = LoadGenericAnimation(content, "Animations/Bubbles", 6, config.Animation.bubblesFrameDuration);
+            FishAnimation = LoadGenericAnimation(content, "Animations/Fish", 4, config.Animation.fishFrameDuration);
 
             // Fonts
             Font = content.Load<SpriteFont>("Font/Font");
         }
 
-        private static SpriteSheet LoadPirateAnimation(ContentManager content, string pirateName){
+        private static SpriteSheet LoadPirateAnimation(ContentManager content, string pirateName, int width, int height){
             Texture2D texture = content.Load<Texture2D>($"Art/Pirate/{pirateName}");
-            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, 32, 32);
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, width, height);
             SpriteSheet result = new SpriteSheet($"SpriteSheet/{pirateName}", atlas);
-            result.DefineAnimation("idle", builder =>
+            result.DefineAnimation("front", builder =>
             {
                 builder.IsLooping(true)
-                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4));
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.1));
             });
-            result.DefineAnimation("walk", builder =>
+            result.DefineAnimation("back", builder =>
             {
                 builder.IsLooping(true)
-                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2));
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.1));
             });
-
+            result.DefineAnimation("left", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.1));
+            });
+            result.DefineAnimation("right", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.1))
+                    .AddFrame(regionIndex: 7, duration: TimeSpan.FromSeconds(0.1));
+            });
             return result;
         }
 
@@ -176,9 +208,53 @@ namespace GameLab
                     .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
                     .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4))
                     .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4));
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 7, duration: TimeSpan.FromSeconds(0.4));
             });
 
+            return result;
+        }
+
+        private static SpriteSheet LoadPowerUpAnimation(ContentManager content){
+            Texture2D texture = content.Load<Texture2D>($"Art/PowerUps/Powerup");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/PowerUps/Powerup", texture, 32, 32);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/PowerUps/Powerup", atlas);
+            result.DefineAnimation("default", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.4));
+            });
+            result.DefineAnimation("open", builder =>
+            {
+                builder.IsLooping(false)
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(1.0));
+            });
+
+            return result;
+        }
+
+        private static SpriteSheet LoadGenericAnimation(ContentManager content, string filePath, int steps, float frameTime)
+        {
+            Texture2D texture = content.Load<Texture2D>($"Art/{filePath}");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{filePath}", texture, 32, 32);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/{filePath}", atlas);
+            result.DefineAnimation("default", builder =>
+            {
+                builder.IsLooping(true);
+                for(int i = 0; i < steps; i++)
+                {
+                    builder.AddFrame(regionIndex: i, duration: TimeSpan.FromSeconds(frameTime));
+                }                    
+            });
             return result;
         }
     }

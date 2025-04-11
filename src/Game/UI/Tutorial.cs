@@ -62,9 +62,7 @@ namespace GameLab
 
             BackButton.Click += (sender, args) =>
             {
-                Game.GameState = GameState.Lobby;
-                Game.CurrentMapManager.ActivateMap();
-                Game.ClearPlayerInventory(); 
+                Game.EnterLobby();
             };
 
             menu.Widgets.Add(BackButton);

@@ -20,16 +20,27 @@ namespace GameLab
         public OrthographicCamera Camera { get; private set; }
         public SpriteBatchWrapper SpriteBatch { get; private set; }
 
-        public Vector2[] SpawnLocations { get; private set; }
+        public Vector2[] SpawnLocationsLight { get; private set; }
+        public Vector2[] SpawnLocationsDark { get; private set; }
 
         public Vector2[] OrderListLocations { get; private set; }
 
-        public Vector2[] FixedPowerupLocations { get; private set; }
+        public List<Vector2> FixedPowerupLocations { get; private set; }
 
         public Building[,] Map { get; private set; }
+        public int PixelWidth { get; private set; }
+        public int PixelHeight { get; private set; }    
 
         public Ship Ship0 { get; private set; }
         public Ship Ship1 { get; private set; }
+
+        // Dropped items
+        public List<DroppedItem> DroppedItems { get; set; } = new List<DroppedItem>();
+        
+        // Power-ups
+        public List<PowerUpToCollect> PowerUpsToCollect { get; set; }
+        public HashSet<PowerUpToCollect> FixedPowerUps;
+        public List<Animation> Animations { get; set; }
 
         private string _mapName;
 
@@ -41,6 +52,9 @@ namespace GameLab
         public MapManager(GameLabGame game, string mapName)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
+            FixedPowerUps = new HashSet<PowerUpToCollect>();
+            PowerUpsToCollect = new List<PowerUpToCollect>();
+            Animations = new List<Animation>();
 
             _mapName = mapName;
             _game = game;
@@ -90,6 +104,8 @@ namespace GameLab
 
             var mapWidth = (mapLayer.Width - 1) * mapLayer.TileWidth;
             var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
+            PixelWidth = mapWidth;
+            PixelHeight = mapHeight;
 
             var numSquaresX = prototypeLayer.Width;
             var numSquaresY = prototypeLayer.Height;
@@ -113,9 +129,14 @@ namespace GameLab
             // Read in object layer
             var objectLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("objects");
 
-            SpawnLocations = new Vector2[4];
+            SpawnLocationsLight = new Vector2[2];
+            SpawnLocationsDark = new Vector2[2];
+            int indexLight = 0;
+            int indexDark = 0;
+
+            FixedPowerupLocations = new List<Vector2>();
+
             OrderListLocations = new Vector2[2];
-            FixedPowerupLocations = new Vector2[2];
 
             foreach (var obj in objectLayer.Objects)
             {
@@ -127,17 +148,21 @@ namespace GameLab
 
                     switch (name)
                     {
-                        case "spawn1":
-                            SpawnLocations[0] = location;
-                            break;
-                        case "spawn2":
-                            SpawnLocations[1] = location;
-                            break;
-                        case "spawn3":
-                            SpawnLocations[2] = location;
-                            break;
-                        case "spawn4":
-                            SpawnLocations[3] = location;
+                        case "spawn":
+                            var team = obj.Properties["Team"];
+                            
+                            if (team == "light")
+                            {
+                                SpawnLocationsLight[indexLight++] = location;
+                            }
+                            else if (team == "dark")
+                            {
+                                SpawnLocationsDark[indexDark++] = location;
+                            }
+                            else
+                            {
+                                throw new Exception($"Found spawn location with invalid team name {team}");
+                            }
                             break;
                         case "orderlist0":
                             OrderListLocations[0] = location;
@@ -145,12 +170,11 @@ namespace GameLab
                         case "orderlist1":
                             OrderListLocations[1] = location;
                             break;
-                        case "powerup1":
-                            FixedPowerupLocations[0] = location;
+                        case "powerup":
+                            FixedPowerupLocations.Add(location);
                             break;
-                        case "powerup2":
-                            FixedPowerupLocations[1] = location;
-                            break;
+                        default:
+                            throw new Exception($"Found unknown object type '{name}' in map {_mapName}");
                     }
                 }
             }
@@ -174,6 +198,89 @@ namespace GameLab
                     Map[i, j].Update(gameTime);
                 }
             }
+
+            UpdatePowerups(gameTime);
+            UpdateDropped(gameTime);
+            UpdateAnimations(gameTime);
+        }
+
+        private void UpdateAnimations(GameTime gameTime)
+        {
+            foreach (Animation anim in Animations)
+            {
+                anim.Update(gameTime);
+            }
+
+            var config = ConfigurationManager.GetConfig();
+            Animations.RemoveAll(a => a.Finished);
+            Random rand = new Random();
+            for (int y = 0; y < Map.GetLength(0); y++)
+            {
+                for (int x = 0; x < Map.GetLength(1); x++)
+                {
+                    if (Map[y, x] is Water) // Check if the tile is of type "water"
+                    {
+                        if (rand.NextDouble() < config.Animation.bubblesSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
+                        {
+                            Animations.Add(new Bubbles(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
+                        }
+                        else if(rand.NextDouble() < config.Animation.fishSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
+                        {
+                            Animations.Add(new Fish(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
+                        }
+                    }
+                }
+            }
+        }
+        private void UpdatePowerups(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            
+            // Manage power-ups: remove despawned power-ups, add new power-ups
+            PowerUpsToCollect.RemoveAll(p => p.CurrentState == PowerUpToCollect.State.Despawned || p.CurrentState == PowerUpToCollect.State.Collected);
+            if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
+            {
+                Random random = new Random();
+
+                if (random.NextDouble() < config.PowerUp.SpawnsPerSecond * gameTime.ElapsedGameTime.TotalSeconds)
+                {
+                    PowerUpsToCollect.Add(new PowerUpToCollect(Map, gameTime));
+                }
+            }
+
+            // Update power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+            {
+                powerUp.Update(gameTime);
+            }
+
+            // Update fixed power-ups
+            var newFixedPowerUps = new List<PowerUpToCollect>();
+            foreach (PowerUpToCollect powerUp in FixedPowerUps)
+            {
+                if (powerUp.CurrentState != PowerUpToCollect.State.OnFloor)
+                {
+                    // Replace powerup
+                    var newPowerUp = new PowerUpToCollect(Map, gameTime, powerUp.Location);
+                    newFixedPowerUps.Add(newPowerUp);
+                    PowerUpsToCollect.Add(newPowerUp);
+                }
+            }
+            FixedPowerUps.UnionWith(newFixedPowerUps); 
+
+            // Remove collected or despawned fixed power-ups
+            FixedPowerUps.RemoveWhere(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
+        }
+        private void UpdateDropped(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            // Update dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Update(gameTime);
+            }
+            // Manage dropped items: remove despawned and picked up items
+            DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
         }
 
         /**
@@ -195,9 +302,38 @@ namespace GameLab
                 }
             }
 
+            DrawPowerups(gameTime);
+            DrawDropped(gameTime);
+            DrawAnimations(gameTime);
+
             SpriteBatch.End();
         }
 
+        private void DrawAnimations(GameTime gameTime)
+        {
+            foreach(Animation anim in Animations)
+            {
+                anim.Draw(SpriteBatch, gameTime);
+            }
+        }
+
+        private void DrawPowerups(GameTime gameTime)
+        {
+            // Draw power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+            {
+                powerUp.Draw(gameTime, SpriteBatch);
+            }
+        }
+
+        private void DrawDropped(GameTime gameTime)
+        {
+            // Draw dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Draw(SpriteBatch);
+            }
+        }
 
         public void ComputeMap(string mapName)
         {
@@ -225,7 +361,7 @@ namespace GameLab
                     continue;
                 }
 
-                var properties = this.PropertyMap[gid];
+                var properties = PropertyMap[gid];
 
                 if (!properties.ContainsKey("Name"))
                 {
@@ -304,14 +440,14 @@ namespace GameLab
                     continue;
                 }
 
-                var properties = this.PropertyMap[gid];
+                var properties = PropertyMap[gid];
                 if (!properties.ContainsKey("Name"))
                 {
                     System.Console.WriteLine("WARNING: No name property for tile at " + x + ", " + y);
                     continue;
                 }
 
-                var tileName = this.PropertyMap[gid]["Name"].value;
+                var tileName = PropertyMap[gid]["Name"].value;
                 switch (tileName)
                 {
                     case "path":
@@ -333,16 +469,56 @@ namespace GameLab
         /**
          * Call this function before players start to use this map.
          */
-        public void ActivateMap()
+        public void ActivateMap(GameTime gameTime)
         {
+            _game.World.Clear();
+
+            DroppedItems.Clear();
+            FixedPowerUps.Clear();
+            PowerUpsToCollect.Clear();
+
+            int indexLight = 0;
+            int indexDark = 0;
             for (int i = 0; i < _game.Players.Length; i++)
             {
-                _game.Players[i].Location = SpawnLocations[i];
+                var player = _game.Players[i];
+                
+                Vector2 location;
+                if (player.Team.IsDarkTeam) {
+                    location = SpawnLocationsDark[indexDark++];
+                }
+                else
+                {
+                    location = SpawnLocationsLight[indexLight++];
+                }
+
+                _game.Players[i].AddToWorld(location / Constants.TileSize);
+            }
+
+            // Place players
+            for (int i = 0; i < Map.GetLength(0); i++)
+            {
+                for (int j = 0; j < Map.GetLength(1); j++)
+                {
+                    if (Map[i, j] != null)
+                    {
+                        Map[i, j].AddToWorld();
+                    }
+                }
+            }
+
+            // Add fixed powerups
+            foreach (var location in FixedPowerupLocations)
+            {
+                var powerUp = new PowerUpToCollect(Map, gameTime, location);
+                FixedPowerUps.Add(powerUp);
+                PowerUpsToCollect.Add(powerUp);
             }
         }
 
         public void DeactivateMap()
         {
+            _game.World.Clear();
         }
     }
 }

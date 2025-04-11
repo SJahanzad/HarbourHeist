@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -14,6 +15,10 @@ namespace GameLab
         private const Buttons INVENTORY_RIGHT_KEY = Buttons.RightShoulder;
         private const Buttons TOGGLE_JOIN_SHIP_KEY = Buttons.A;
         private const Buttons USE_POWER_UP_KEY = Buttons.LeftTrigger;
+        private const Buttons MENU_UP_KEY = Buttons.DPadUp;
+        private const Buttons MENU_DOWN_KEY = Buttons.DPadDown;
+        private const Buttons MENU_SELECT_KEY = Buttons.A;
+        private const Buttons MENU_BACK_KEY = Buttons.B;
         
         // State variables
         private GamePadState _currentState;
@@ -62,19 +67,6 @@ namespace GameLab
                     _showInventory = false;
                 }
             }
-
-            // Manage PowerUps
-            if(UsePowerUpPressed())
-            {
-                _powerUpStart = curTime;
-            }
-            if(_powerUpStart != 0)
-            {
-                if(curTime - _powerUpStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
-                {
-                    _powerUpStart = 0;
-                }
-            }
         }
 
         public bool Connected
@@ -102,10 +94,22 @@ namespace GameLab
                 );
             }
         }
-        public bool IsMoving()
+        public Direction GetMovementDirection()
         {
-            return MovementDirection.Length() > 0.1f;
+            if(MovementDirection.LengthSquared() < 0.5f) return Direction.None;
+            else if (Math.Abs(MovementDirection.X) > Math.Abs(MovementDirection.Y))
+            {
+                if (MovementDirection.X < 0) return Direction.Left;
+                else return Direction.Right;
+            }
+            else if (Math.Abs(MovementDirection.Y) > Math.Abs(MovementDirection.X))
+            {
+                if (MovementDirection.Y < 0) return Direction.Up;
+                else return Direction.Down;
+            }
+            else return Direction.None;
         }
+        
         public bool DashPressed()
         {
             return IsButtonPressed(DASH_KEY);
@@ -153,12 +157,7 @@ namespace GameLab
         {
             return IsButtonPressed(TOGGLE_JOIN_SHIP_KEY);
         }
-
-        private float _powerUpStart = 0;
-        public bool ShowPowerUp()
-        {
-            return _powerUpStart != 0;
-        }
+        
         public bool UsePowerUpPressed()
         {
             return IsButtonPressed(USE_POWER_UP_KEY);
@@ -170,5 +169,23 @@ namespace GameLab
             _rumbleDuration = duration;
             GamePad.SetVibration(_playerIndex, 1.0f, 1.0f);
         }
+
+        public bool MenuUpPressed()
+        {
+            return IsButtonPressed(MENU_UP_KEY);
+        }
+        public bool MenuDownPressed()
+        {
+            return IsButtonPressed(MENU_DOWN_KEY);
+        }
+        public bool MenuSelectPressed()
+        {
+            return IsButtonPressed(MENU_SELECT_KEY);
+        }
+        public bool MenuBackPressed()
+        {
+            return IsButtonPressed(MENU_BACK_KEY);
+        }
+
     }
 }

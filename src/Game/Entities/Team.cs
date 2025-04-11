@@ -20,9 +20,11 @@ namespace GameLab
         public Color Color {
             get
             {
-                return TeamNumber == 0 ? Color.Black : Color.White;
+                return IsDarkTeam ? Color.Black : Color.White;
             }
         }
+
+        public bool IsDarkTeam => TeamNumber == 0;
         
         /**
          * Constructor for the Team class.

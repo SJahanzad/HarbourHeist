@@ -2,15 +2,24 @@ using Myra;
 using Myra.Graphics2D.UI;
 using System.IO;
 using FontStashSharp;
+using Myra.Graphics2D;
+using Microsoft.Xna.Framework;
 
 namespace GameLab
 {
     public class UI
     {
+        public static readonly int BUTTON_HEIGHT = 100;
+        public static readonly int FONT_SIZE = 50;
+        public static readonly int BUTTON_WIDTH = 300;
+        public static readonly Thickness BORDER_THICKNESS = new Thickness(1);
+
         private GameLabGame Game { get; set; }
         public Desktop Desktop  { get; private set; }
         public FontSystem FontSystem  { get; private set; }
         private MainMenu MainMenu { get; set; }
+        private PauseMenu PauseMenu { get; set; }
+
         private Lobby Lobby { get; set; }
         private GameOver GameOver { get; set; }
         private Tutorial Tutorial { get; set; }
@@ -28,21 +37,22 @@ namespace GameLab
             FontSystem.AddFont(ttfData);
 
             MainMenu = new MainMenu(Game, this);
+            PauseMenu = new PauseMenu(Game, this);
             Lobby = new Lobby(Game, this);
             Tutorial = new Tutorial(Game, this);
 
             MainMenu.Initialize();
+            PauseMenu.Initialize();
             Lobby.Initialize();
             Tutorial.Initialize();
-            //Inventory.Initialize();
         }
 
         public void Draw()
         {
             if (Game.GameState == GameState.MainMenu)
                 MainMenu.Draw();
-            //else if (Game.GameState == GameState.InGame)
-                //Inventory.Draw();
+            else if (Game.GameState == GameState.Paused)
+                PauseMenu.Draw();
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Draw();
             else if (Game.GameState == GameState.Tutorial)
@@ -53,10 +63,12 @@ namespace GameLab
             Desktop.Render();
         }
 
-        public void Update()
+        public void Update(GameTime gameTime)
         {
             if (Game.GameState == GameState.MainMenu)
-                MainMenu.Update();
+                MainMenu.Update(gameTime);
+            else if (Game.GameState == GameState.Paused)
+                PauseMenu.Update(gameTime);
             else if (Game.GameState == GameState.InGame)
                 Desktop.Root = null;
             else if (Game.GameState == GameState.Lobby)
@@ -74,33 +86,5 @@ namespace GameLab
             }
                 
         }
-
-        /*public void ShowMainMenu()
-        {
-            Game.GameState = GameState.MainMenu;
-            Desktop.Root = _mainMenu;
-        }
-
-        public void ShowOptions()
-        {
-            _mainMenu.Widgets.Add(_optionsMenu);
-        }
-
-        public void ShowInGame()
-        {
-            _game.GameState = GameState.InGame;
-            _desktop.Root = _inventoryPanel;
-        }
-
-        public void ShowLobby()
-        {
-            _game.GameState = GameState.Lobby;
-            _desktop.Root = _lobbyPanel;
-        }
-
-        public void UpdateLobby()
-        {
-            _initLobby();
-        }*/
     }
 }

@@ -7,6 +7,7 @@ namespace GameLab
     public class ItemSourceBuilding : InteractiveBuilding
     {
         public Item Item { get; }
+        private ItemFlag ItemFlag { get; set; }
 
         public ItemSourceBuilding(
             GameLabGame game,
@@ -19,6 +20,7 @@ namespace GameLab
             : base(game, squareX, squareY, width, height)
         {
             Item = item;
+            ItemFlag = new ItemFlag(Item, Art.PickUpFlag);
         }
 
         
@@ -42,8 +44,20 @@ namespace GameLab
                         "Cannot have item source building for item type " + Item
                     );
             }
-
             base.Draw(spriteBatch, texture);
+            DrawPickupFlag(spriteBatch, gameTime);
+        }
+
+        public void DrawPickupFlag(SpriteBatchWrapper spriteBatch, GameTime gameTime)
+        {
+            // Draw Pickup flag
+            Vector2 screenPosition = new Vector2(SquareX, SquareY) * Constants.TileSize;
+            var margin = (Constants.TileSize * Width - ItemFlag.Width) /2;
+            var position = screenPosition + new Vector2(
+                    margin,
+                    - ItemFlag.Height / 2
+            );
+            ItemFlag.Draw(gameTime, spriteBatch, position);
         }
     }
 }

@@ -46,9 +46,23 @@ namespace GameLab
             }
         }
         
-        public bool IsMoving()
+        public Direction GetMovementDirection()
         {
-            return MovementDirection.Length() > 0.1f;
+            if(MovementDirection.X == 0 && MovementDirection.Y == 0)
+            {
+                return Direction.None;
+            }
+            else if (Math.Abs(MovementDirection.X) > Math.Abs(MovementDirection.Y))
+            {
+                if (MovementDirection.X < 0) return Direction.Left;
+                else return Direction.Right;
+            }
+            else if (Math.Abs(MovementDirection.Y) > Math.Abs(MovementDirection.X))
+            {
+                if (MovementDirection.Y < 0) return Direction.Up;
+                else return Direction.Down;
+            }
+            else return Direction.None;
         }
 
         public bool IsButtonPressed(Keys key)
@@ -102,19 +116,6 @@ namespace GameLab
                     _showInventory = false;
                 }
             }
-
-            // Manage PowerUps
-            if(UsePowerUpPressed())
-            {
-                _powerUpStart = curTime;
-            }
-            if(_powerUpStart != 0)
-            {
-                if(curTime - _powerUpStart > ConfigurationManager.GetConfig().UI.InventoryOpenDuration)
-                {
-                    _powerUpStart = 0;
-                }
-            }
         }
 
         public bool DashPressed()
@@ -141,20 +142,34 @@ namespace GameLab
             return IsButtonPressed(Keys.Enter);
         }
 
-        // PowerUp
-        private float _powerUpStart = 0;
-        public bool ShowPowerUp()
-        {
-            return _powerUpStart != 0;
-        }
         public bool UsePowerUpPressed()
         {
-            return IsButtonPressed(Keys.LeftShift);
+            return IsButtonPressed(Keys.P);
         }
 
         public void Rumble(GameTime gameTime, float duration)
         {
 
+        }
+
+        public bool MenuUpPressed()
+        {
+            return IsButtonPressed(Keys.Up);
+        }
+
+        public bool MenuDownPressed()
+        {
+            return IsButtonPressed(Keys.Down);
+        }
+
+        public bool MenuSelectPressed()
+        {
+            return IsButtonPressed(Keys.Enter);
+        }
+
+        public bool MenuBackPressed()
+        {
+            return IsButtonPressed(Keys.Escape);
         }
     }
 }

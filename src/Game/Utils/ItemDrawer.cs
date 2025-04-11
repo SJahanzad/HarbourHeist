@@ -123,8 +123,7 @@ namespace GameLab
             }
         }
 
-        // PowerUp inv drawing
-        public static void DrawForPowerUp(SpriteBatchWrapper spriteBatch, PowerUp? powerUp, Vector2 position)
+        public static void DrawForPowerUp(SpriteBatchWrapper spriteBatch, PowerUp? powerUp, Vector2 position, float percent)
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
@@ -132,8 +131,8 @@ namespace GameLab
             spriteBatch.Draw(
                 Art.Selected, 
                 new Rectangle(
-                    (int) position.X - itemIconSize / 2,
-                    (int) position.Y - itemIconSize / 2,
+                    (int) position.X,
+                    (int) position.Y,
                     itemIconSize,
                     itemIconSize
                 ),
@@ -149,6 +148,12 @@ namespace GameLab
                 case PowerUp.InventoryUnion:
                     texture = Art.PowerUpInventoryUnion;
                     break;
+                case PowerUp.ItemDestroy:
+                    texture = Art.PowerUpItemDestroy;
+                    break;
+                case PowerUp.ItemWildcard:
+                    texture = Art.PowerUpItemWildcard;
+                    break;
                 default:
                     //No powerups currently
                     texture = null;
@@ -157,15 +162,16 @@ namespace GameLab
 
             if (texture != null)
             {
-                spriteBatch.Draw(
+                spriteBatch.DrawPartialOverlaid(
                     texture, 
                     new Rectangle(
-                        (int) position.X - itemIconSize / 2,
-                        (int) position.Y - itemIconSize / 2,
+                        (int) position.X,
+                        (int) position.Y,
                         itemIconSize,
                         itemIconSize
                     ),
-                    Color.White
+                    Color.White,
+                    percent
                 );
             }
         }

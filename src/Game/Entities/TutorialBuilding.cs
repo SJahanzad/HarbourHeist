@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -22,6 +21,7 @@ namespace GameLab
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             base.Draw(spriteBatch, texture);
+            base.DrawLabel(spriteBatch, "Tutorial");
         }
     }
 }

@@ -1,22 +1,21 @@
 {
   "player": {
-    "maxPlayerVelocity": 200,
-    "playerAcceleration": 1000,
-    "playerDeceleration": 3000,
-    "playerHitboxRadius": 10,
-    "dashMaxVelocityFactor": 4,
-    "dashDuration": 0.2,
-    "dashCooldown": 1,
-    "dashAccelerationFactor": 8,
-    "dashDecelerationFactor": 4,
+    "maxSpeed": 3,
+    "maxForce": 8,
+    "coefficientOfRestitution": 0.2,
+    "stoppingTime": 0.01,
+    "mass": 1,
+    "dash": {
+      "maxSpeedMultiplier": 2,
+      "maxForceMultiplier": 10,
+      "duration": 0.25,
+      "cooldown": 1
+    },
+    "hitboxRadius": 0.25,
     "playerRange": 1,
     "inventorySize": 3,
     "characters": {
-      "runner": {
-        "maxPlayerVelocity": 300,
-        "playerAcceleration": 750,
-        "playerDeceleration": 4000
-      },
+      "runner": {},
       "carrier": {
         "inventorySize": 4
       }
@@ -35,30 +34,44 @@
   },
   "npc": {
     "numNPCs": 0,
-    "maxVelocity": 200,
-    "acceleration": 10000,
-    "deceleration": 100,
-    "hitboxRadius": 20
+    "maxSpeed": 500,
+    "maxForce": 500000,
+    "coefficientOfRestitution": 0.5,
+    "stoppingTime": 0.5,
+    "hitboxRadius": 10,
+    "mass": 1
   },
   "powerUp": {
     "despawnTime": 10,
     "maxPowerUpsOnMap": 5,
-    "spawnsPerSecond": 0.1,
+    "spawnsPerSecond": 1,
     "speed": {
       "factor": 2,
       "duration": 5
     },
     "inventoryUnion": {
-      "uses": 3
-    }
+      "uses": 1
+    },
+    "itemDestroy": {
+      "uses": 1
+    },
+    "itemWildcard": {
+      "uses": 1
+    },
+    "distribution": {
+      "speed": 0.25,
+      "inventoryUnion": 0.25,
+      "itemDestroy": 0.25,
+      "itemWildcard" : 0.25
+      }
   },
   "ui": {
-    "itemIconSize": 20,
+    "itemIconSize": 24,
     "itemFontScale": 2.0,
     "playerFontScale": 1.0,
     "inventoryOpenDuration": 1.0,
     "rumbleDuration": 0.05,
-    "requiredIngredientIndicator": {
+    "itemFlag": {
       "animationSpeed": 5.0,
       "animationScale": 2.0,
       "textureScale": 0.8
@@ -74,12 +87,18 @@
     }
   },
   "audio": {
-    "musicVolume": 0.5,
+    "musicVolume": 0.1,
     "soundEffectVolume": 0.8
   },
   "droppedItem": {
     "despawnTime": 30,
     "textureScale": 0.5,
     "hitboxRadius": 10
+  },
+  "animation": {
+    "bubblesSpawnRate": 0.005,
+    "fishSpawnRate": 0.001,
+    "bubblesFrameDuration": 0.1,
+    "fishFrameDuration": 0.6
   }
 }

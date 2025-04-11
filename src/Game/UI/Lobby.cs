@@ -62,10 +62,7 @@ namespace GameLab
 
             StartButton.Click += (sender, args) =>
             {
-                Game.lobbyDone = true;
-                Game.GameState = GameState.InGame;
-                Game.CurrentMapManager.ActivateMap();
-                Game.ClearPlayerInventory(); 
+                Game.StartGame();
             };
 
             menu.Widgets.Add(StartButton);
