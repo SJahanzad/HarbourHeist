@@ -75,7 +75,7 @@
     "playerFontScale": 1.0,
     "inventoryOpenDuration": 1.0,
     "rumbleDuration": 0.05,
-    "requiredIngredientIndicator": {
+    "itemFlag": {
       "animationSpeed": 5.0,
       "animationScale": 2.0,
       "textureScale": 0.8

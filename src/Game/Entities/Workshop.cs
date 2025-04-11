@@ -57,7 +57,7 @@ namespace GameLab
 
         // UI elements
         private WorkshopProgressBar _progressBar;
-        private List<RequiredIngredientIndicator> _requiredIngredientIndicators;
+        private List<ItemFlag> _requiredIngredientIndicators;
         private ItemReadyIndicator _itemReadyIndicator;
 
         // Queue of items ready for pickup 
@@ -81,12 +81,12 @@ namespace GameLab
             _config = config;
 
             _currentRequiredIngredients = new List<Item>();
-            _requiredIngredientIndicators = new List<RequiredIngredientIndicator>();
+            _requiredIngredientIndicators = new List<ItemFlag>();
 
             foreach (Item ingredient in _config.Ingredients)
             {
                 _currentRequiredIngredients.Add(ingredient);
-                _requiredIngredientIndicators.Add(new RequiredIngredientIndicator(ingredient));
+                _requiredIngredientIndicators.Add(new ItemFlag(ingredient, Art.DropOffFlag));
             }
             
             _readyItem = null;
@@ -132,7 +132,7 @@ namespace GameLab
                         foreach (Item ingredient in _config.Ingredients)
                         {
                             _currentRequiredIngredients.Add(ingredient);
-                            _requiredIngredientIndicators.Add(new RequiredIngredientIndicator(ingredient));
+                            _requiredIngredientIndicators.Add(new ItemFlag(ingredient, Art.DropOffFlag));
                         }
                     }
                 }
@@ -169,21 +169,21 @@ namespace GameLab
                 default:
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }
-            Draw(spriteBatch, texture);
+            base.Draw(spriteBatch, texture);
 
             Vector2 screenPosition = new Vector2(SquareX, SquareY) * Constants.TileSize;
 
             // Draw required ingredient indicators
             var numIndicators = _requiredIngredientIndicators.Count;
-            var totalIndicatorWidth = numIndicators * RequiredIngredientIndicator.Width;
+            var totalIndicatorWidth = numIndicators * ItemFlag.Width;
 
             var margin = (Constants.TileSize * Width - totalIndicatorWidth) / (numIndicators + 1);
 
             for (int i = 0; i < _requiredIngredientIndicators.Count; i++) {
                 var indicator = _requiredIngredientIndicators[i];
                 var position = screenPosition + new Vector2(
-                    margin * (i + 1) + RequiredIngredientIndicator.Width * i,
-                    - RequiredIngredientIndicator.Height / 2
+                    margin * (i + 1) + ItemFlag.Width * i,
+                    - ItemFlag.Height / 2
                 );
                 indicator.Draw(gameTime, spriteBatch, position);
             }

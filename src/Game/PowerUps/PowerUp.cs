@@ -53,6 +53,8 @@ namespace GameLab
                     return true;
                 case PowerUp.ItemWildcard:
                     return true;
+                case PowerUp.StealReadyItem:
+                    return true;
                 default:
                     return false;
             }
