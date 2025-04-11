@@ -11,20 +11,11 @@ namespace GameLab
         protected UI _ui;
         protected Panel _panel;
         private int _selectedIndex = 0;
-        private IPlayerInputWrapper[] _inputs;
         protected Action _onEscapePressed;
 
         public Menu(UI ui)
         {
             _ui = ui;
-
-            _inputs = new IPlayerInputWrapper[5];
-
-            _inputs[0] = new KeyboardInputWrapper();
-            _inputs[1] = new GamePadWrapper(PlayerIndex.One);
-            _inputs[2] = new GamePadWrapper(PlayerIndex.Two);
-            _inputs[3] = new GamePadWrapper(PlayerIndex.Three);
-            _inputs[4] = new GamePadWrapper(PlayerIndex.Four);
         }
 
         public virtual void Initialize(MenuButton[] buttons, Action onEscapePressed)
@@ -64,26 +55,21 @@ namespace GameLab
             }
 
             // Handle navigation
-            foreach (var input in _inputs)
+            if (AllPlayerInput.MenuDownPressed())
             {
-                input.Update(gameTime);
-
-                if (input.MenuDownPressed())
-                {
-                    _selectedIndex = (_selectedIndex + 1) % _buttons.Length;
-                }
-                if (input.MenuUpPressed())
-                {
-                    _selectedIndex = (_selectedIndex - 1) % _buttons.Length;
-                }
-                if (input.MenuSelectPressed())
-                {
-                    _buttons[_selectedIndex].DoClick();
-                }
-                if (input.MenuBackPressed()) 
-                {
-                    _onEscapePressed?.Invoke();
-                }
+                _selectedIndex = (_selectedIndex + 1) % _buttons.Length;
+            }
+            if (AllPlayerInput.MenuUpPressed())
+            {
+                _selectedIndex = (_selectedIndex - 1 + _buttons.Length) % _buttons.Length;
+            }
+            if (AllPlayerInput.MenuSelectPressed())
+            {
+                _buttons[_selectedIndex].DoClick();
+            }
+            if (AllPlayerInput.MenuBackPressed())
+            {
+                _onEscapePressed?.Invoke();
             }
             HighlightSelectedButton();
         }

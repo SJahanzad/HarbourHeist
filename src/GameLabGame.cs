@@ -71,6 +71,7 @@ namespace GameLab
         // UI
         public UI UI { get; set; }
         PlayerInfo PlayerInfo { get; set; }
+        IPlayerInputWrapper _inputs;
 
         // State management
         public GameState GameState { get; private set; }
@@ -128,6 +129,8 @@ namespace GameLab
             NextGameState = GameState.MainMenu;
             lobbyDone = false;
 
+            AllPlayerInput.Initialize();
+
             base.Initialize();
         }
 
@@ -167,30 +170,13 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            if (NextGameState != GameState)
-            {
-                System.Console.WriteLine($"Game state changed from {GameState} to {NextGameState}");
-                GameState = NextGameState;
-                if (CurrentMapManager != null)
-                {
-                    CurrentMapManager.ActivateMap(gameTime);
-                }
-            }
+            AllPlayerInput.Update(gameTime);
+            this.UpdateGameState(gameTime);
 
             var config = ConfigurationManager.GetConfig();
             ConfigurationManager.Update(gameTime);
             WorkshopConfigManager.Update(gameTime);
 
-            if (
-                GamePad.GetState(PlayerIndex.One).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Two).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Three).Buttons.Start == ButtonState.Pressed ||
-                GamePad.GetState(PlayerIndex.Four).Buttons.Start == ButtonState.Pressed ||
-                Keyboard.GetState().IsKeyDown(Keys.Escape)
-            )
-            {
-                GameState = GameState.MainMenu;
-            }
 
             UI.Update(gameTime);
             UpdateMusic(gameTime);
@@ -206,6 +192,18 @@ namespace GameLab
 
         protected void UpdateGameState(GameTime gameTime)
         {
+            if (AllPlayerInput.MenuBackPressed())
+            {
+                if (GameState == GameState.Paused)
+                {
+                    NextGameState = _previousGameState;
+                }
+                else
+                {
+                    NextGameState = GameState.Paused;
+                }
+            }
+
             if (NextGameState != GameState)
             {
                 bool activateMap = true;
@@ -405,6 +403,45 @@ namespace GameLab
             }
 
             NextGameState = GameState.Tutorial;
+        }
+
+        /*
+         * Pause game.
+         */
+        public void PauseGame()
+        {
+            if (GameState != GameState.InGame && GameState != GameState.Tutorial && GameState != GameState.Lobby)
+            {
+                throw new InvalidOperationException("Invalid state transition to Paused.");
+            }
+
+            NextGameState = GameState.Paused;
+        }
+
+        /*
+         * Resume game.
+         */
+        public void ResumeGame()
+        {
+            if (GameState != GameState.Paused)
+            {
+                throw new InvalidOperationException("Game can only be resumed from Paused state.");
+            }
+
+            NextGameState = _previousGameState;
+        }
+
+        /*
+         * Abandon game.
+         */
+        public void GoToMainMenu()
+        {
+            if (GameState != GameState.Paused && GameState != GameState.GameOver)
+            {
+                throw new InvalidOperationException("Invalid state transition to MainMenu.");
+            }
+
+            NextGameState = GameState.MainMenu;
         }
     }
 }
