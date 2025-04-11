@@ -63,8 +63,7 @@ namespace GameLab
             StartButton.Click += (sender, args) =>
             {
                 Game.lobbyDone = true;
-                Game.NextGameState = GameState.InGame;
-                Game.ClearPlayerInventory(); 
+                Game.StartGame();
             };
 
             menu.Widgets.Add(StartButton);

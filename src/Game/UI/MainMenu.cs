@@ -96,14 +96,7 @@ namespace GameLab
 
             start.Click += (sender, args) =>
             {
-                if (!Game.lobbyDone)
-                {
-                    Game.NextGameState = GameState.Lobby;
-                }
-                else
-                {
-                    Game.NextGameState = GameState.InGame;
-                }
+                Game.EnterLobby();
             };
 
             options.Click += (sender, args) =>
