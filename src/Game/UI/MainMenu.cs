@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using Myra.Graphics2D.UI;
-
 namespace GameLab
 {
     public class MainMenu : Menu
