@@ -62,13 +62,14 @@ namespace GameLab
         public Team Team1 { get; set; }
         public Player[] Players { get; private set; }
         public UI UI { get; set; }
-        public GameState GameState { get; set; }
+        public GameState GameState { get; private set; }
+        public GameState NextGameState { get; set; }
+
         public int WinnerIndex { get; set; }
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
         public World World { get; private set; }
         private Dictionary<Item, int> SharedOrderList;
-        private GameState _previousGameState;
         public IEnumerable<MovingCharacter> CollidingCharacters
         {
             get
@@ -116,14 +117,14 @@ namespace GameLab
             _graphics.PreferredBackBufferWidth = 1920;
             _graphics.PreferredBackBufferHeight = 1080;
             _graphics.HardwareModeSwitch = false;
-            _graphics.IsFullScreen = true;
+            // _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
 
             lobbyDone = false;
-            GameState = GameState.MainMenu;
-            _previousGameState = GameState.NotStarted;
+            GameState = GameState.NotStarted;
+            NextGameState = GameState.MainMenu;
 
             base.Initialize();
         }
@@ -182,13 +183,14 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            if (GameState != _previousGameState)
+            if (NextGameState != GameState)
             {
+                System.Console.WriteLine($"Game state changed from {GameState} to {NextGameState}");
+                GameState = NextGameState;
                 if (CurrentMapManager != null)
                 {
                     CurrentMapManager.ActivateMap(gameTime);
                 }
-                _previousGameState = GameState;
             }
 
             var config = ConfigurationManager.GetConfig();
