@@ -603,7 +603,7 @@ namespace GameLab
 
             if (closestInteractiveBuilding is TutorialBuilding tutorialBuilding) {
                 if (_playerInput.ToggleJoinShipPressed()) {
-                    _game.NextGameState = GameState.Tutorial;
+                    _game.EnterTutorial();
                 }
             }
 
@@ -924,6 +924,10 @@ namespace GameLab
                 return true;
             }
             return false;
+        }
+
+        public void ClearPowerUp() {
+            PowerUpManager.RemovePowerUp();
         }
 
         public override string ToString()

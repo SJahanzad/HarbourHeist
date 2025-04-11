@@ -5,7 +5,7 @@ namespace GameLab
         NotStarted,
         MainMenu,
         Lobby,
-        Options,
+        Paused,
         InGame,
         GameOver,
         Tutorial

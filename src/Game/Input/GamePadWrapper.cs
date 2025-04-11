@@ -15,6 +15,10 @@ namespace GameLab
         private const Buttons INVENTORY_RIGHT_KEY = Buttons.RightShoulder;
         private const Buttons TOGGLE_JOIN_SHIP_KEY = Buttons.A;
         private const Buttons USE_POWER_UP_KEY = Buttons.LeftTrigger;
+        private const Buttons MENU_UP_KEY = Buttons.DPadUp;
+        private const Buttons MENU_DOWN_KEY = Buttons.DPadDown;
+        private const Buttons MENU_SELECT_KEY = Buttons.A;
+        private const Buttons MENU_BACK_KEY = Buttons.B;
         
         // State variables
         private GamePadState _currentState;
@@ -165,5 +169,23 @@ namespace GameLab
             _rumbleDuration = duration;
             GamePad.SetVibration(_playerIndex, 1.0f, 1.0f);
         }
+
+        public bool MenuUpPressed()
+        {
+            return IsButtonPressed(MENU_UP_KEY);
+        }
+        public bool MenuDownPressed()
+        {
+            return IsButtonPressed(MENU_DOWN_KEY);
+        }
+        public bool MenuSelectPressed()
+        {
+            return IsButtonPressed(MENU_SELECT_KEY);
+        }
+        public bool MenuBackPressed()
+        {
+            return IsButtonPressed(MENU_BACK_KEY);
+        }
+
     }
 }

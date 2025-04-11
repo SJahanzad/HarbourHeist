@@ -30,5 +30,11 @@ namespace GameLab
         public bool UsePowerUpPressed();
 
         public void Rumble(GameTime gameTime, float duration);
+
+        // Menu navigation
+        public bool MenuUpPressed();
+        public bool MenuDownPressed();
+        public bool MenuSelectPressed();
+        public bool MenuBackPressed();
     }
 }
