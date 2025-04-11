@@ -3,7 +3,8 @@ namespace GameLab
     public enum PowerUp
     {
         Speed,
-        InventoryUnion
+        InventoryUnion,
+        ItemDestroy
     }
 
     public class PowerUpInfos
@@ -46,6 +47,8 @@ namespace GameLab
             {
                 case PowerUp.InventoryUnion:
                     return true;
+                case PowerUp.ItemDestroy:
+                    return true;
                 default:
                     return false;
             }
@@ -61,6 +64,8 @@ namespace GameLab
             {
                 case PowerUp.InventoryUnion:
                     return config.PowerUp.InventoryUnion.Uses;
+                case PowerUp.ItemDestroy:
+                    return config.PowerUp.ItemDestroy.Uses;
                 default:
                     throw new System.Exception("Power-up is not uses-based.");
             }
