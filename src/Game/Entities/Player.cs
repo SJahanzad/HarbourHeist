@@ -628,6 +628,14 @@ namespace GameLab
                     }
                     PlayPowerUpSound(PowerUp.ItemWildcard); 
                 }
+
+                if (_playerInput.UsePowerUpPressed() && PowerUpManager.CollectedPowerUp == PowerUp.StealReadyItem)
+                {
+                    PowerUpManager.UsePowerUp(gameTime);
+                    // can optionally check if it worked
+                    workshop.SwitchReadyItem(gameTime, this);
+                    PlayPowerUpSound(PowerUp.ItemDestroy); 
+                }
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {

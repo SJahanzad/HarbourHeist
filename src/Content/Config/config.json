@@ -58,11 +58,15 @@
     "itemWildcard": {
       "uses": 1
     },
+    "stealReadyItem": {
+      "uses": 1
+    },
     "distribution": {
-      "speed": 0.25,
-      "inventoryUnion": 0.25,
-      "itemDestroy": 0.25,
-      "itemWildcard" : 0.25
+      "speed": 0.2,
+      "inventoryUnion": 0.2,
+      "itemDestroy": 0.2,
+      "itemWildcard" : 0.2,
+      "stealReadyItem" : 0.2
       }
   },
   "ui": {

@@ -68,6 +68,7 @@ namespace GameLab
         public static Texture2D PowerUpInventoryUnion { get; private set; }
         public static Texture2D PowerUpItemDestroy { get; private set; }
         public static Texture2D PowerUpItemWildcard { get; private set; }
+        public static Texture2D PowerUpStealReadyItem { get; private set; }
         public static Texture2D PowerUpBrawler { get; private set; }
 
         // Effect Animation
@@ -155,6 +156,7 @@ namespace GameLab
             PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Union");
             PowerUpItemDestroy = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemDestroy");
             PowerUpItemWildcard = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemWildcard");
+            PowerUpStealReadyItem = content.Load<Texture2D>("Art/PowerUps/Placeholder/StealReadyItem");
             // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
 
             // Generic Animations
