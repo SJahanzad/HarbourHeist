@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
@@ -15,6 +16,18 @@ namespace GameLab
             VerticalAlignment = VerticalAlignment.Stretch;
             HorizontalAlignment = HorizontalAlignment.Stretch;
         }
+
+        public MenuButton(Widget content, EventHandler onClick) : this()
+        {
+            Content = content;
+            Click += onClick;
+        }
+        
+        public MenuButton(string text, UI ui, EventHandler onClick) : this(
+            new MenuLabel(text, ui), 
+            onClick
+        )
+        { }
     }
 }
 

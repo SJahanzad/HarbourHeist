@@ -40,33 +40,31 @@ namespace GameLab
                 BorderThickness = UI.BORDER_THICKNESS,
             };
 
-            MenuLabel startText = new("Start game", UI);
-            MenuButton start = new();
+            MenuButton start = new(
+                "Start game",
+                UI,
+                (sender, args) => {
+                    Game.EnterLobby();
+                }
+            );
 
-            MenuLabel optionsText = new("Options", UI);
-            MenuButton options = new();
+            MenuButton options = new(
+                "Options",
+                UI,
+                (sender, args) =>
+                {
+                    Panel.Widgets.Add(OptionsMenu.Window);
+                }
+            );
 
-            MenuLabel quitText = new("Quit", UI);
-            MenuButton quit = new();
-
-            start.Click += (sender, args) =>
-            {
-                Game.EnterLobby();
-            };
-
-            options.Click += (sender, args) =>
-            {
-                Panel.Widgets.Add(OptionsMenu.Window);
-            };
-
-            quit.Click += (sender, args) =>
-            {
-                Game.Exit();
-            };
-
-            start.Content = startText;
-            options.Content = optionsText;
-            quit.Content = quitText;
+            MenuButton quit = new(
+                "Quit",
+                UI,
+                (sender, args) =>
+                {
+                    Game.Exit();
+                }
+            );
 
             menu.Widgets.Add(start);
             menu.Widgets.Add(options);
