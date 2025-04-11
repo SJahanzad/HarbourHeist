@@ -53,6 +53,7 @@ namespace GameLab
                 Location = location.Value;
             }
             
+            AnimatedSprite = new AnimatedSprite(Art.PowerUpToCollect, "default");
             // Get random PowerUp according to the defined distribution
             PowerUp = GetRandomPowerup();
             // previous code:

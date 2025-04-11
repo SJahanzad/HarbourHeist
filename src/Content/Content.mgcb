@@ -876,7 +876,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Art/UI/Overlay.png
+/build:Art/UI/UI.png
 
 #begin Art/UI/PickUpFlag.png
 /importer:TextureImporter
