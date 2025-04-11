@@ -117,9 +117,14 @@ namespace GameLab
                 }
 
                 public class InventoryUnionConfig : UsesBasedPowerUpConfig { }
+                public class ItemDestroyConfig : UsesBasedPowerUpConfig { }
 
                 public SpeedConfig Speed { get; set; }
                 public InventoryUnionConfig InventoryUnion { get; set; }
+                public ItemDestroyConfig ItemDestroy { get; set; }
+
+                public Dictionary<PowerUp, double> Distribution { get; set; }
+
             }
 
             public class DroppedItemConfig {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.Graphics;
 
@@ -52,11 +53,11 @@ namespace GameLab
                 Location = location.Value;
             }
             
-            // Pick random powerup
-            var numPowerUps = System.Enum.GetValues(typeof(PowerUp)).Length;
-            PowerUp = (PowerUp) random.Next(numPowerUps);
-
-            AnimatedSprite = new AnimatedSprite(Art.PowerUpToCollect, "default");
+            // Get random PowerUp according to the defined distribution
+            PowerUp = GetRandomPowerup();
+            // previous code:
+            // var numPowerUps = System.Enum.GetValues(typeof(PowerUp)).Length;
+            // PowerUp = (PowerUp) random.Next(numPowerUps);
         }  
 
         public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
@@ -96,5 +97,31 @@ namespace GameLab
             AnimatedSprite.SetAnimation("open");
             return PowerUp;
         }
+
+        public PowerUp GetRandomPowerup() // Assumes the probability distribution is valid, i.e. sum = 1
+        {
+            var config = ConfigurationManager.GetConfig();
+
+
+            // Generate a random number between 0 and 1
+            Random rand = new Random();
+            double randomValue = rand.NextDouble();
+
+            // Compute the cumulative probability
+            double cumulativeProbability = 0.0;
+            double totalProbability = 0;
+
+            foreach (KeyValuePair<PowerUp, double> powerup in config.PowerUp.Distribution)
+            {
+                cumulativeProbability += powerup.Value;
+                // If the random number is less than the cumulative probability, return the corresponding value
+                if (randomValue < cumulativeProbability)
+                {
+                    return powerup.Key;
+                }
+            }
+            return PowerUp.Speed;
+        }
+
     }
 }

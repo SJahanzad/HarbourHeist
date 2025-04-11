@@ -62,13 +62,14 @@ namespace GameLab
         public Team Team1 { get; set; }
         public Player[] Players { get; private set; }
         public UI UI { get; set; }
-        public GameState GameState { get; set; }
+        public GameState GameState { get; private set; }
+        public GameState NextGameState { get; set; }
+
         public int WinnerIndex { get; set; }
         public NPC[] NPCs { get; private set; }
         public bool lobbyDone;
         public World World { get; private set; }
         private Dictionary<Item, int> SharedOrderList;
-        private GameState _previousGameState;
         public IEnumerable<MovingCharacter> CollidingCharacters
         {
             get
@@ -122,8 +123,8 @@ namespace GameLab
             _graphics.ApplyChanges();
 
             lobbyDone = false;
-            GameState = GameState.MainMenu;
-            _previousGameState = GameState.NotStarted;
+            GameState = GameState.NotStarted;
+            NextGameState = GameState.MainMenu;
 
             base.Initialize();
         }
@@ -138,6 +139,7 @@ namespace GameLab
             Team0 = new Team(0);
             Team1 = new Team(1);
             Players = new Player[4];
+            // please do not change these following 4 lines, otherwise powerups start breaking:
             Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
             Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice);
             Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
@@ -181,13 +183,14 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            if (GameState != _previousGameState)
+            if (NextGameState != GameState)
             {
+                System.Console.WriteLine($"Game state changed from {GameState} to {NextGameState}");
+                GameState = NextGameState;
                 if (CurrentMapManager != null)
                 {
                     CurrentMapManager.ActivateMap(gameTime);
                 }
-                _previousGameState = GameState;
             }
 
             var config = ConfigurationManager.GetConfig();

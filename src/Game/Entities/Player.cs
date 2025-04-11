@@ -429,7 +429,6 @@ namespace GameLab
                 }
             }
 
-
             // Check if player wants to use power-up 
             if (_playerInput.UsePowerUpPressed())
             {
@@ -451,12 +450,26 @@ namespace GameLab
                         _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
                     }
                 }
+                else if (PowerUpManager.CollectedPowerUp == PowerUp.ItemDestroy)
+                {
+                    // select random pirate from opposing team
+                    Random random = new Random();
+                    int randomizeOpponent = random.Next(0, 1); 
+                    PowerUpManager.UsePowerUp(gameTime);
+                    for (int i = 0; i < 4; i++) {
+                        if (Team != _game.Players[i].Team) {
+                            if(!_game.Players[(i + randomizeOpponent)].DestroyRandomItem()) {
+                                _game.Players[i].DestroyRandomItem(); //take other player if first didn't have items
+                            }
+                        }
+                    } 
+                    PlayPowerUpSound(PowerUp.ItemDestroy); 
+                }
                 else
                 {
                     var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
                     PlayPowerUpSound(powerUpUsed);
                 }
-                
             }
         }
 
@@ -589,7 +602,7 @@ namespace GameLab
 
             if (closestInteractiveBuilding is TutorialBuilding tutorialBuilding) {
                 if (_playerInput.ToggleJoinShipPressed()) {
-                    _game.GameState = GameState.Tutorial;
+                    _game.NextGameState = GameState.Tutorial;
                 }
             }
 
@@ -867,6 +880,23 @@ namespace GameLab
             for (int i = 0; i < Inventory.Length; i++)  {
                 Inventory[i] = Item.None;
             }
+        }
+
+        public bool DestroyRandomItem()
+        {
+            Random random = new Random();
+            int randomItemIndex = random.Next(0, 2) ;
+            if(Inventory[randomItemIndex] != Item.None) {
+                Inventory[randomItemIndex] = Item.None;
+                return true;
+            } else if (Inventory[((randomItemIndex+1)%3)] != Item.None) {
+                Inventory[((randomItemIndex+1)%3)] = Item.None;
+                return true;
+            } else if (Inventory[((randomItemIndex+2)%3)] != Item.None) {
+                Inventory[((randomItemIndex+2)%3)] = Item.None;
+                return true;
+            }
+            return false;
         }
 
         public override string ToString()
