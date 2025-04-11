@@ -31,68 +31,26 @@ namespace GameLab
 
         public void Initialize()
         {
-            int buttonHeight = 100;
             int buttonCount = 3;
-            Thickness borderThickness = new Thickness(1);
-            int fontSize = 50;
 
             VerticalStackPanel menu = new()
             {
-                Height = buttonHeight * buttonCount,
-                Width = buttonHeight * buttonCount,
+                Height = UI.BUTTON_HEIGHT * buttonCount,
+                Width = UI.BUTTON_HEIGHT * buttonCount,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 Border = new SolidBrush(Color.White),
-                BorderThickness = borderThickness
+                BorderThickness = UI.BORDER_THICKNESS,
             };
 
-            Label startText = new()
-            {
-                Text = "Start Game",
-                Font = UI.FontSystem.GetFont(fontSize),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            Button start = new()
-            {
-                Height = buttonHeight,
-                Border = new SolidBrush(Color.White),
-                BorderThickness = borderThickness,
-                VerticalAlignment = VerticalAlignment.Stretch,
-                HorizontalAlignment = HorizontalAlignment.Stretch
-            };
+            MenuLabel startText = new("Start game", UI);
+            MenuButton start = new();
 
-            Label optionsText = new()
-            {
-                Text = "Options",
-                Font = UI.FontSystem.GetFont(fontSize),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            Button options = new()
-            {
-                Height = buttonHeight,
-                Border = new SolidBrush(Color.White),
-                BorderThickness = borderThickness,
-                VerticalAlignment = VerticalAlignment.Stretch,
-                HorizontalAlignment = HorizontalAlignment.Stretch
-            };
+            MenuLabel optionsText = new("Options", UI);
+            MenuButton options = new();
 
-            Label quitText = new()
-            {
-                Text = "Quit",
-                Font = UI.FontSystem.GetFont(fontSize),
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            Button quit = new()
-            {
-                Height = buttonHeight,
-                Border = new SolidBrush(Color.White),
-                BorderThickness = borderThickness,
-                VerticalAlignment = VerticalAlignment.Stretch,
-                HorizontalAlignment = HorizontalAlignment.Stretch
-            };
+            MenuLabel quitText = new("Quit", UI);
+            MenuButton quit = new();
 
             start.Click += (sender, args) =>
             {

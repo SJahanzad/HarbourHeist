@@ -2,11 +2,16 @@ using Myra;
 using Myra.Graphics2D.UI;
 using System.IO;
 using FontStashSharp;
+using Myra.Graphics2D;
 
 namespace GameLab
 {
     public class UI
     {
+        public static readonly int BUTTON_HEIGHT = 100;
+        public static readonly int FONT_SIZE = 50;
+        public static readonly Thickness BORDER_THICKNESS = new Thickness(1);
+
         private GameLabGame Game { get; set; }
         public Desktop Desktop  { get; private set; }
         public FontSystem FontSystem  { get; private set; }
