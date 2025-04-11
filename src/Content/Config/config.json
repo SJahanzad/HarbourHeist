@@ -56,9 +56,9 @@
       "uses": 1
     },
     "distribution": {
-      "speed": 0,
-      "inventoryUnion": 0,
-      "itemDestroy": 1
+      "speed": 0.3,
+      "inventoryUnion": 0.3,
+      "itemDestroy": 0.4
       }
   },
   "ui": {
