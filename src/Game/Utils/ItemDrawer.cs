@@ -41,6 +41,18 @@ namespace GameLab
                 case Item.PegLeg:
                     texture = Art.ItemPegLeg;
                     break;
+                case Item.Rope:
+                    texture = Art.ItemRope;
+                    break;
+                case Item.FishingRod:
+                    texture = Art.ItemFishingRod;
+                    break;
+                case Item.Anchor:
+                    texture = Art.ItemAnchor;
+                    break;
+                case Item.RumBarrel:
+                    texture = Art.ItemRumBarrel;
+                    break;
                 case Item.None:
                     break;
                 default:
@@ -101,6 +113,18 @@ namespace GameLab
                     break;
                 case Item.PegLeg:
                     texture = Art.ItemPegLeg;
+                    break;
+                case Item.Rope:
+                    texture = Art.ItemRope;
+                    break;
+                case Item.FishingRod:
+                    texture = Art.ItemFishingRod;
+                    break;
+                case Item.Anchor:
+                    texture = Art.ItemAnchor;
+                    break;
+                case Item.RumBarrel:
+                    texture = Art.ItemRumBarrel;
                     break;
                 case Item.None:
                     break;

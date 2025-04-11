@@ -166,6 +166,15 @@ namespace GameLab
                 case WorkshopType.Market:
                     texture = Art.Market;
                     break;
+                case WorkshopType.AnchorSmith:
+                    texture = Art.AnchorSmith;
+                    break;
+                case WorkshopType.FishingShop:
+                    texture = Art.FishingShop;
+                    break;
+                case WorkshopType.Brewery:
+                    texture = Art.Brewery;
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }

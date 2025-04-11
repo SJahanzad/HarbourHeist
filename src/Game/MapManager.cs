@@ -387,11 +387,23 @@ namespace GameLab
                     case "market":
                         Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Market));
                         break;
+                    case "fishing_shop":
+                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.FishingShop));
+                        break;
+                    case "anchor_smith":
+                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.AnchorSmith));
+                        break;
+                    case "brewery":
+                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Brewery));
+                        break;
                     case "mine":
                         Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Iron);
                         break;
                     case "forest":
                         Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Wood);
+                        break;
+                    case "rope_maker":
+                        Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Rope);
                         break;
                     case "lobby_dark":
                         Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
