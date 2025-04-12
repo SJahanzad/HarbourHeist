@@ -402,25 +402,15 @@ namespace GameLab
             // Check if player is close enough to a power-up to collect it
             foreach (var powerUp in powerUps)
             {
-                if (!PowerUpManager.CanCollectPowerUp())
-                {
-                    break;
-                }
+                if (!PowerUpManager.CanCollectPowerUp()) break;
 
                 if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
                 {
-                    var collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
+                    double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
                     if (Vector2.DistanceSquared(Position, powerUp.Location) < collectionRadiusSq)
                     {
-                        Speed anim = new Speed(this);
-                        PowerUpManager.Animation = anim;
-
-                        // Add Animation to World so its rendered/updated
-                        _game.CurrentMapManager.Animations.Add(anim);
-
-                        var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
-                        
-                        if (collected)
+                        bool wasAbleToCollect = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
+                        if (wasAbleToCollect)
                         {
                             powerUp.Collect(gameTime);
                             PlayerSound("PowerUpPickUp");
@@ -429,42 +419,23 @@ namespace GameLab
                 }
             }
 
-            // Check if player wants to use power-up 
-            // wildcard powerup handled in UpdateBuildingInteraction() for efficiency
             if (_playerInput.UsePowerUpPressed())
             {
+                // Note: wildcard powerup handled in UpdateBuildingInteraction() for efficiency -Toby?
                 if (PowerUpManager.CollectedPowerUp == PowerUp.InventoryUnion)
                 {
-                    // Inventory union was used
-                    var itemSelected = Inventory[_inventoryIndex];
-
-                    if (itemSelected != Item.None)
-                    {
-                        PowerUpManager.UsePowerUp(gameTime);
-                        Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
-                        RemoveSelectedItem();
-                        PlayPowerUpSound(PowerUp.InventoryUnion);
-                    }
-                    else
-                    {
-                        // Vibrate
-                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
-                    }
+                    PowerUpUtils.UseInventoryUnionPowerUp(this, _game, Inventory[_inventoryIndex], _playerInput, gameTime);
                 }
                 else if (PowerUpManager.CollectedPowerUp == PowerUp.ItemDestroy)
                 {
-                    // select random pirate from opposing team
-                    Random random = new Random();
-                    int randomizeOpponent = random.Next(0, 1); 
-                    PowerUpManager.UsePowerUp(gameTime);
-                    for (int i = 0; i < 4; i++) {
-                        if (Team != _game.Players[i].Team) {
-                            if(!_game.Players[(i + randomizeOpponent)].DestroyRandomItem()) {
-                                _game.Players[i].DestroyRandomItem(); //take other player if first didn't have items
-                            }
-                        }
-                    } 
-                    PlayPowerUpSound(PowerUp.ItemDestroy); 
+                    PowerUpUtils.UseDestroyPowerUp(this, _game, gameTime);
+                }
+                else if (PowerUpManager.CollectedPowerUp == PowerUp.Speed)
+                {
+                    SpeedAnimation anim = new(this, gameTime);
+                    _game.CurrentMapManager.AnimationManager.Animations.Add(anim);
+                    var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
+                    PlayPowerUpSound(powerUpUsed);
                 }
                 else
                 {
