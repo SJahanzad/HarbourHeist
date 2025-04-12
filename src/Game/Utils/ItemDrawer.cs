@@ -154,6 +154,9 @@ namespace GameLab
                 case PowerUp.ItemWildcard:
                     texture = Art.PowerUpItemWildcard;
                     break;
+                case PowerUp.StealReadyItem:
+                    texture = Art.PowerUpStealReadyItem;
+                    break;
                 default:
                     //No powerups currently
                     texture = null;
