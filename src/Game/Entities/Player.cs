@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -904,6 +905,62 @@ namespace GameLab
 
         public void ClearPowerUp() {
             PowerUpManager.RemovePowerUp();
+        }
+
+        public Player GetTeammate() {
+            foreach (var player in Team.Players) {
+                if(!(this.Equals(player))) {
+                    return player;
+                }
+            }
+            return this;
+        }
+
+        public Ship GetShip() {
+            if(Team.TeamNumber == 0) {
+                return _game.CurrentMapManager.Ship0;
+            } else {
+                return _game.CurrentMapManager.Ship1;
+            }
+        }
+
+        public int[] GetShipStorage() {
+            Dictionary<Item, int> storage = this.GetShip().storage;
+            List<int> flatStorage = new List<int>();
+            foreach(var item in storage) {
+                for (int i = 0; i < item.value; i++) {
+                    flatStorage.add( (int) item );
+                }
+            }
+            return flatStorage;
+
+        }
+
+        public void CreateBotState() {
+            config = ConfigurationManager.GetConfig();
+            Player teammate = this.GetTeammate();
+            BotState botState = new BotState
+            {
+                OrderList = this.GetShipStorage(),
+                X = Position.X,
+                Y = Position.X,
+                VelocityX = _body.LinearVelocity.X,
+                VelocityY = _body.LinearVelocity.Y,
+                Items = Inventory.Select(item => (int)item).ToArray(),
+                SelectedItem = _inventoryIndex,
+                PowerupInventory = (int) PowerUpManager.CollectedPowerUp,
+                ActivePowerup = 0, // TODO
+                DashReload = config.Player.Dash.Cooldown - _dashStartTime,
+                ShopDistances = new float[] { 0f},  // TODO
+                ShipDistance = 0f, // TODO
+                PowerUpDistances = new float[] { 0f },  // TODO
+                DroppedItemDistances = new float[] { 0f }, // TODO
+                TeammateX = teammate.Position.X,
+                TeammateY = teammate.Position.Y,
+                TeammateVelocityX = teammate._body.LinearVelocity.X,
+                TeammateVelocityY = teammate._body.LinearVelocity.Y,
+                TeammateItems = teammate.Inventory.Select(item => (int)item).ToArray()
+            };
         }
 
         public override string ToString()

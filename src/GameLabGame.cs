@@ -172,8 +172,8 @@ namespace GameLab
             // UI
             UI.Initialize();
         }
-        protected override void Update(GameTime gameTime)
-        {
+
+        protected void HandleBots() {
             // handle bots
             string input = "";
             if (_rlServer.Connected)
@@ -181,8 +181,6 @@ namespace GameLab
                 input = _rlServer.Receive();
                 if (input != null)
                 {
-
-                    // Send back dummy response
                     var response = new RLResponse
                     {
                         state = new float[] { 1f, 2f, 3f, 4f, 5f },
@@ -203,7 +201,10 @@ namespace GameLab
             Players[3].AcceptBotResponse(botResponse2);
             Console.WriteLine(botResponse1.ToString());
             Console.WriteLine("");
-
+        }
+        protected override void Update(GameTime gameTime)
+        {
+            this.HandleBots();
             // Static stuff
             AllPlayerInput.Update(gameTime);
             ConfigurationManager.Update(gameTime);
