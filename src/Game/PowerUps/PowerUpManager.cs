@@ -14,7 +14,6 @@ namespace GameLab
     public class PowerUpManager
     {
         public PowerUp? CollectedPowerUp { get; private set; }
-        public Speed Animation { get; set; }
 
         // Used to track time-based power-ups (e.g. speed)
         private float _powerUpActivationTime;
@@ -90,14 +89,12 @@ namespace GameLab
         {
             if (CollectedPowerUp == null) return null;
 
-            var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
+            var currentTime = (float) gameTime.TotalGameTime.TotalSeconds;
 
             if (PowerUpInfos.IsTimeBased(CollectedPowerUp.Value))
             {
                 if (HaveActivePowerUp) return null;
 
-                // Activate the power-up
-                Animation.Start();
                 _powerUpActivationTime = currentTime;
                 HaveActivePowerUp = true;
                 
@@ -110,7 +107,6 @@ namespace GameLab
                 PowerUpUsesLeft--;
                 var result = CollectedPowerUp;
                 PercentRemaining = PowerUpUsesLeft / PowerUpInfos.GetNumberOfUses(CollectedPowerUp.Value);
-                Animation.Start();
 
                 if (PowerUpUsesLeft <= 0)
                 {
@@ -129,7 +125,6 @@ namespace GameLab
         {
             HaveActivePowerUp = false;
             CollectedPowerUp = null;
-            Animation.Stop();
         }
 
         /**

@@ -54,11 +54,9 @@ namespace GameLab
             }
             
             AnimatedSprite = new AnimatedSprite(Art.PowerUpToCollect, "default");
-            // Get random PowerUp according to the defined distribution
+            
             PowerUp = GetRandomPowerup();
-            // previous code:
-            // var numPowerUps = System.Enum.GetValues(typeof(PowerUp)).Length;
-            // PowerUp = (PowerUp) random.Next(numPowerUps);
+            //PowerUp = PowerUp.InventoryUnion;
         }  
 
         public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
@@ -74,23 +72,19 @@ namespace GameLab
         public void Update(GameTime gameTime)
         {
             var config = ConfigurationManager.GetConfig();
-
             // Check if the power-up should despawn
             if (gameTime.TotalGameTime.TotalSeconds - _spawnTime > config.PowerUp.DespawnTime)
             {
                 CurrentState = State.Despawned;
             }
-
             // Stop drawing chest once it's opened
             if(CurrentState == State.OpenAnimation && gameTime.TotalGameTime.TotalSeconds - StartOpenAnimationTime > 2.0f)
             {
                 CurrentState = State.Collected;
             }
-
             AnimatedSprite.Update(gameTime);
         }
 
-        // Collect method
         public PowerUp Collect(GameTime gameTime)
         {
             CurrentState = State.OpenAnimation;
@@ -102,16 +96,12 @@ namespace GameLab
         public PowerUp GetRandomPowerup() // Assumes the probability distribution is valid, i.e. sum = 1
         {
             var config = ConfigurationManager.GetConfig();
-
-
             // Generate a random number between 0 and 1
             Random rand = new Random();
             double randomValue = rand.NextDouble();
-
             // Compute the cumulative probability
             double cumulativeProbability = 0.0;
             double totalProbability = 0;
-
             foreach (KeyValuePair<PowerUp, double> powerup in config.PowerUp.Distribution)
             {
                 cumulativeProbability += powerup.Value;

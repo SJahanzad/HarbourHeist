@@ -17,21 +17,15 @@ namespace GameLab
         private TiledMap _tiledMap;
         private TiledCS.TiledMap _tiledMapCS;
         private TiledMapRenderer _tiledMapRenderer;
-
         public OrthographicCamera Camera { get; private set; }
         public SpriteBatchWrapper SpriteBatch { get; private set; }
-
         public Vector2[] SpawnLocationsLight { get; private set; }
         public Vector2[] SpawnLocationsDark { get; private set; }
-
         public Vector2[] OrderListLocations { get; private set; }
-
         public List<Vector2> FixedPowerupLocations { get; private set; }
-
         public Building[,] Map { get; private set; }
         public int PixelWidth { get; private set; }
         public int PixelHeight { get; private set; }    
-
         public Ship Ship0 { get; private set; }
         public Ship Ship1 { get; private set; }
 
@@ -41,7 +35,8 @@ namespace GameLab
         // Power-ups
         public List<PowerUpToCollect> PowerUpsToCollect { get; set; }
         public HashSet<PowerUpToCollect> FixedPowerUps;
-        public List<Animation> Animations { get; set; }
+
+        public AnimationManager AnimationManager { get; private set; }
 
         private string _mapName;
 
@@ -58,7 +53,7 @@ namespace GameLab
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
             FixedPowerUps = new HashSet<PowerUpToCollect>();
             PowerUpsToCollect = new List<PowerUpToCollect>();
-            Animations = new List<Animation>();
+            AnimationManager = new AnimationManager();
 
             _mapName = mapName;
             _game = game;
@@ -219,37 +214,10 @@ namespace GameLab
 
             UpdatePowerups(gameTime);
             UpdateDropped(gameTime);
-            UpdateAnimations(gameTime);
+            AnimationManager.GenerateMapAnimation(Map, gameTime);
+            AnimationManager.UpdateAnimations(gameTime);
         }
 
-        private void UpdateAnimations(GameTime gameTime)
-        {
-            foreach (Animation anim in Animations)
-            {
-                anim.Update(gameTime);
-            }
-
-            var config = ConfigurationManager.GetConfig();
-            Animations.RemoveAll(a => a.Finished);
-            Random rand = new Random();
-            for (int y = 0; y < Map.GetLength(0); y++)
-            {
-                for (int x = 0; x < Map.GetLength(1); x++)
-                {
-                    if (Map[y, x] is Water) // Check if the tile is of type "water"
-                    {
-                        if (rand.NextDouble() < config.Animation.bubblesSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
-                        {
-                            Animations.Add(new Bubbles(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
-                        }
-                        else if(rand.NextDouble() < config.Animation.fishSpawnRate * gameTime.ElapsedGameTime.TotalSeconds)
-                        {
-                            Animations.Add(new Fish(new Vector2(x*Constants.TileSize, y*Constants.TileSize), gameTime));
-                        }
-                    }
-                }
-            }
-        }
         private void UpdatePowerups(GameTime gameTime)
         {
             var config = ConfigurationManager.GetConfig();
@@ -322,21 +290,13 @@ namespace GameLab
 
             DrawPowerups(gameTime);
             DrawDropped(gameTime);
-            DrawAnimations(gameTime);
+            AnimationManager.DrawAnimations(SpriteBatch, gameTime);
             
             for (int i = 0; i < Texts.Count; i++) {
                 SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, 2f);
             }
 
             SpriteBatch.End();
-        }
-
-        private void DrawAnimations(GameTime gameTime)
-        {
-            foreach(Animation anim in Animations)
-            {
-                anim.Draw(SpriteBatch, gameTime);
-            }
         }
 
         private void DrawPowerups(GameTime gameTime)

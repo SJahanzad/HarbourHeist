@@ -216,30 +216,8 @@ namespace GameLab
             {
                 return false;
             }
-            
-            // Workshop can store the item
-            _currentRequiredIngredients.Remove(item); // Only removes the first instance of the item
 
-            // Remove item from indicator list
-            _requiredIngredientIndicators.Remove(
-                _requiredIngredientIndicators.Find(
-                    indicator => indicator.Item == item
-                )
-            );
-
-            // Check if the workshop has all the ingredients to start crafting
-            if (_currentRequiredIngredients.Count == 0)
-            {
-                // Start crafting
-                float duration = _config.CraftingDuration;
-                orders.Enqueue(
-                    new Order(
-                        player.Team, 
-                        (float) gameTime.TotalGameTime.TotalSeconds, 
-                        duration
-                    )
-                );
-            }
+            AcceptItem(gameTime, player, item);
 
             return true;
         }
@@ -255,6 +233,13 @@ namespace GameLab
             int missingItems = _currentRequiredIngredients.Count;
             Item item = _currentRequiredIngredients[random.Next(0, missingItems)];
 
+            AcceptItem(gameTime, player, item);
+
+            return true;
+        }
+
+        public void AcceptItem(GameTime gameTime, Player player, Item item) {
+
             // Workshop can store the item
             _currentRequiredIngredients.Remove(item); // Only removes the first instance of the item
 
@@ -279,10 +264,7 @@ namespace GameLab
                 );
             }
 
-            return true;
         }
-
-
 
         /**
          * Pick up an item from the workshop.
@@ -301,6 +283,14 @@ namespace GameLab
             // Player is on the correct team
             _readyItem = null;
             return _config.Output;
+        }
+        public bool SwitchReadyItem(GameTime gameTime, Player player) {
+            if (_readyItem != null)
+            {
+                _readyItem = player.Team;
+                return true;
+            }
+            return false;
         }
 
         public void CraftingCompleteSound(Item item) {
