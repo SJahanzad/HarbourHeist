@@ -34,7 +34,6 @@ namespace GameLab
             if (direction.Length() < 1f)
             {
                 TargetPlayer.GiveItem(gameTime, Item);
-                TargetPlayer.PlayPowerUpSound(PowerUp.InventoryUnion);
                 Finished = true;
             }
             direction.Normalize();

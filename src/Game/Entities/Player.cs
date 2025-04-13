@@ -425,30 +425,8 @@ namespace GameLab
                 }
             }
 
-            if (_playerInput.UsePowerUpPressed())
-            {
-                // Note: wildcard powerup handled in UpdateBuildingInteraction() for efficiency -Toby?
-                if (PowerUpManager.CollectedPowerUp == PowerUp.InventoryUnion)
-                {
-                    PowerUpUtils.UseInventoryUnionPowerUp(this, _game, Inventory[_inventoryIndex], _playerInput, gameTime);
-                }
-                else if (PowerUpManager.CollectedPowerUp == PowerUp.ItemDestroy)
-                {
-                    PowerUpUtils.UseDestroyPowerUp(this, _game, gameTime);
-                }
-                else if (PowerUpManager.CollectedPowerUp == PowerUp.Speed)
-                {
-                    SpeedAnimation anim = new(this, gameTime);
-                    _game.CurrentMapManager.AnimationManager.Animations.Add(anim);
-                    var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
-                    PlayPowerUpSound(powerUpUsed);
-                }
-                else
-                {
-                    var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
-                    PlayPowerUpSound(powerUpUsed);
-                }
-            }
+            // handle building independent powerups 
+            PowerUpManager.PossiblyUsePowerUp(gameTime, _playerInput.UsePowerUpPressed(), this, _game, Inventory[_inventoryIndex], _playerInput);
         }
 
         // TODO: Use property  
@@ -587,32 +565,10 @@ namespace GameLab
             // Handle interactions with workshops
             if (closestInteractiveBuilding is Workshop workshop)
             {
-                // handle wildcard powerup
-                if (_playerInput.UsePowerUpPressed() && PowerUpManager.CollectedPowerUp == PowerUp.ItemWildcard)
-                {
-                    PowerUpManager.UsePowerUp(gameTime);
+                //handle powerups
+                PowerUpManager.PossiblyUseItemWildCard(gameTime, _playerInput.UsePowerUpPressed(), workshop, this, _game);
+                PowerUpManager.PossiblyUseStealReadyItem(gameTime, _playerInput.UsePowerUpPressed(), workshop, this, _game);
 
-                    // workshop.DropOff(gameTime, this, Inventory[_inventoryIndex]);
-                    bool droppedOff = workshop.AcceptItemWildcard(gameTime, this);
-                    if (droppedOff)
-                    {
-                        RemoveSelectedItem();
-                        PlayerSound("itemDrop");
-                    }
-                    else
-                    {
-                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
-                    }
-                    PlayPowerUpSound(PowerUp.ItemWildcard); 
-                }
-
-                if (_playerInput.UsePowerUpPressed() && PowerUpManager.CollectedPowerUp == PowerUp.StealReadyItem)
-                {
-                    PowerUpManager.UsePowerUp(gameTime);
-                    // can optionally check if it worked
-                    workshop.SwitchReadyItem(gameTime, this);
-                    PlayPowerUpSound(PowerUp.ItemDestroy); 
-                }
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
@@ -776,26 +732,6 @@ namespace GameLab
             SoundManager.PlaySound(name, squareX, mapWidth);
         }
 
-        public void PlayPowerUpSound(PowerUp? powerUp) {
-            string name = "";
-            switch (powerUp) {
-                case PowerUp.Speed:
-                    name = "SpeedupStart";
-                    break;
-                case PowerUp.InventoryUnion:
-                    name = "InventoryUnion";
-                    break;
-                default:
-                    name = "PowerUpPickUp";
-                    break;
-            }
-            // pass relevant values for sound panning
-            float squareX = (Position.X / Constants.TileSize);
-            float mapWidth = _game.Map.GetLength(1);
-
-            SoundManager.PlaySound(name, squareX, mapWidth);
-        }
-
         public void PlayerSound(string name) {
             // pass relevant values for sound panning
             float squareX = (Position.X / Constants.TileSize);
@@ -869,14 +805,11 @@ namespace GameLab
         }
 
         /**
-         * Remove selected item from inventory.
-         * Plays a sound and changes selected inventory index.
+         * Removes selected item from inventory and changes selected inventory index.
          */
         public void RemoveSelectedItem()
         {
             Inventory[_inventoryIndex] = Item.None;
-
-            // PlayerSound("ItemDrop");
             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
         }
 

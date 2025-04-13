@@ -11,7 +11,7 @@ namespace GameLab
     {
 
         // items stored in the ship
-        private Dictionary<Item, int> storage;
+        public Dictionary<Item, int> Storage;
 
         private Dictionary<Item, int> _orderList;
         public int TeamIndex { get; private set;}
@@ -42,11 +42,11 @@ namespace GameLab
                 _orderList[Item.EmptyBarrel] = 2;
             }
             
-            storage = new Dictionary<Item, int>();
+            Storage = new Dictionary<Item, int>();
 
             foreach (Item item in _orderList.Keys)
             {
-                storage[item] = 0;
+                Storage[item] = 0;
             }
 
             TeamIndex = teamIndex;
@@ -72,7 +72,7 @@ namespace GameLab
         public override void Update(GameTime gameTime) {
             
             //Check if all orders are satisfied
-            IsReady = _orderList.All(kvp => storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
+            IsReady = _orderList.All(kvp => Storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
             AnimatedSprite.Update(gameTime);
         }
 
@@ -102,7 +102,7 @@ namespace GameLab
             {
                 Item item = entry.Key;
                 int requiredCount = entry.Value;
-                int currentCount = storage.TryGetValue(item, out int count) ? count : 0;
+                int currentCount = Storage.TryGetValue(item, out int count) ? count : 0;
 
                 // Draw item
                 ItemDrawer.Draw(
@@ -132,6 +132,16 @@ namespace GameLab
             }
         }
 
+        //returns the distance of the ship to a position on the map
+        public float GetDistance(Vector2 vec) {
+            Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
+
+            float dX = vec.X - position.X;
+            float dY = vec.Y - position.Y;
+            return (float)Math.Sqrt(dX * dX + dY * dY);
+
+        }
+
         /**
          * Drop off an item at the ship.
          */
@@ -144,7 +154,7 @@ namespace GameLab
             }
 
             // Check if the ship can store the item
-            if (!storage.ContainsKey(item))
+            if (!Storage.ContainsKey(item))
             {
                 return false;
             }
@@ -154,7 +164,7 @@ namespace GameLab
             // TODO: do not allow dropoff of items not on the orderlist or more than on the orderlist
             
             // Workshop can store the item
-            storage[item]++;
+            Storage[item]++;
 
             return true;
         }
