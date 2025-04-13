@@ -137,13 +137,6 @@ namespace GameLab
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
             Pixel.SetData(new[] { Color.White });
 
-            // Used for Progress Pie Charts
-            PieTextures = new Texture2D[11,2];
-            for (int i = 0; i <= 10; i++) {
-                PieTextures[i,0] = content.Load<Texture2D>($"Art/pieCharts/black_pie_{i * 10}");
-                PieTextures[i,1] = content.Load<Texture2D>($"Art/pieCharts/white_pie_{i * 10}");
-            } 
-
             // Ships
             ShipDark = LoadShipAnimation(content, "ShipDark");
             ShipLight = LoadShipAnimation(content, "ShipLight");

@@ -2,6 +2,7 @@ namespace GameLab
 {
     public enum PowerUp
     {
+        None,
         Speed,
         InventoryUnion,
         ItemDestroy,

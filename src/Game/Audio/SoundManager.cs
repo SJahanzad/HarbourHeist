@@ -63,12 +63,12 @@ public static class SoundManager
                 curSoundEffectInstance.Stop();  // Stop the current sound if it's still playing
             }
 
-            float panFactor = 0.7f;
+            float panFactor = 1f;
 ;
             float nx = 2 * (x / width) - 1; //calculate panning
             nx = nx * panFactor; //limit max pan
             // add later:
-            // curSoundEffectInstance.Pan = nx;
+            //curSoundEffectInstance.Pan = nx;
             curSoundEffectInstance.Play();
         }
     }
