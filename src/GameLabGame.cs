@@ -174,13 +174,13 @@ namespace GameLab
         }
         protected override void Update(GameTime gameTime)
         {
+            // handle bots
+            string input = "";
             if (_rlServer.Connected)
             {
-                string input = _rlServer.Receive();
+                input = _rlServer.Receive();
                 if (input != null)
                 {
-                    // Log received action
-                    Console.WriteLine($"Received from Python: {input}");
 
                     // Send back dummy response
                     var response = new RLResponse
@@ -194,8 +194,15 @@ namespace GameLab
                     _rlServer.Send(json);
                 }
             }
-
-
+            Dictionary<string, BotResponse> botActions = 
+                JsonConvert.DeserializeObject<Dictionary<string, BotResponse>>(input);
+            BotResponse botResponse1 = botActions["action1"];
+            BotResponse botResponse2 = botActions["action2"];
+            AllPlayerInput.AcceptBotResponses(botResponse1, botResponse2);
+            Players[2].AcceptBotResponse(botResponse1);
+            Players[3].AcceptBotResponse(botResponse2);
+            Console.WriteLine(botResponse1.ToString());
+            Console.WriteLine("");
 
             // Static stuff
             AllPlayerInput.Update(gameTime);

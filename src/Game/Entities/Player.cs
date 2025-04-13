@@ -214,14 +214,19 @@ namespace GameLab
             if (GamePad.GetState(_playerIndex).IsConnected || _playerIndex == PlayerIndex.Two)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
-            }
-            else
+            } else if (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four ) {
+                _playerInput = new BotInputWrapper();
+            } else
             {
                 _playerInput = new KeyboardInputWrapper();
             }
 
             AnimatedSprite = GetPlayerSprite("front");
             AnimatedSprite.Controller.Speed = 0.2;
+        }
+
+        public void AcceptBotResponse(BotResponse botResponse) {
+            _playerInput.UpdateState(botResponse);
         }
 
         private AnimatedSprite GetPlayerSprite(string startAnimation)

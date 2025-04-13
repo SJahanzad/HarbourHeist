@@ -15,7 +15,7 @@ namespace GameLab
         {
             _oldState = Keyboard.GetState();
         }
-
+        public void UpdateState(BotResponse botResponse) {}
         public Vector2 MovementDirection
         {
             get

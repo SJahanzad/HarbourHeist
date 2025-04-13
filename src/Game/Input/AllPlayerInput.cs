@@ -13,16 +13,22 @@ namespace GameLab
             _inputs[0] = new KeyboardInputWrapper();
             _inputs[1] = new GamePadWrapper(PlayerIndex.One);
             _inputs[2] = new GamePadWrapper(PlayerIndex.Two);
-            _inputs[3] = new GamePadWrapper(PlayerIndex.Three);
-            _inputs[4] = new GamePadWrapper(PlayerIndex.Four);
+            _inputs[3] = new BotInputWrapper(PlayerIndex.Three);
+            _inputs[4] = new BotInputWrapper(PlayerIndex.Four);
+        }
+
+        public static void AcceptBotResponses(BotResponse botResponse1, BotResponse botResponse2) {
+            _inputs[3].UpdateState(botResponse1);
+            _inputs[4].UpdateState(botResponse2);
         }
 
         public static void Update(GameTime gameTime)
         {
-            foreach (var input in _inputs)
-            {
-                input.Update(gameTime);
-            }
+            _inputs[0].Update(gameTime);
+            _inputs[1].Update(gameTime);
+            _inputs[2].Update(gameTime);
+            _inputs[3].Update(gameTime);
+            _inputs[4].Update(gameTime);
         }
 
         public static bool MenuUpPressed()

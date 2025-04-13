@@ -1,28 +1,11 @@
+import random
 import gym
+from gym.spaces import Discrete, Dict
 import numpy as np
 import socket
 import json
 import time
-
-"""
-If your game supports:
-
-Move Left
-
-Move Right
-
-Jump
-
-Then the action space is gym.spaces.Discrete(3) and your C# side should interpret:
-
-0: Left
-
-1: Right
-
-2: Jump
-
-Your game logic (in C#) must map these to real actions.
-"""
+from typing import Dict
 
 class MonoGameEnv(gym.Env):
     def __init__(self, host="127.0.0.1", port=1337):
@@ -32,9 +15,16 @@ class MonoGameEnv(gym.Env):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.connect((host, port))
 
-        # === Define your action space ===
-        # Example: 0 = left, 1 = right, 2 = jump
-        self.action_space = gym.spaces.Discrete(3)
+
+        self.action_space = dict({
+            "move": Discrete(5),  # [none, up, down, left, right]
+            "inventory": Discrete(3),  # [none, left, right]
+            # for these 0 = no action, 1 = action (the specified one)
+            "Dash": Discrete(2),    
+            "PickUpItem": Discrete(2),    
+            "DropItem": Discrete(2),     
+            "UsePowerUp": Discrete(2)
+        })
 
         # === Define your observation space ===
         # Example: agent x, y, velocity x/y, distance to goal
@@ -55,8 +45,8 @@ class MonoGameEnv(gym.Env):
         response = self.recv_json()
         return np.array(response["state"], dtype=np.float32)
 
-    def step(self, action):
-        self.send_json({ "action": action })
+    def step(self, action1, action2):
+        self.send_json({ "action1": action1, "action2" : action2 })
         response = self.recv_json()
         state = np.array(response["state"], dtype=np.float32)
         reward = response["reward"]
@@ -66,48 +56,79 @@ class MonoGameEnv(gym.Env):
     def close(self):
         self.sock.close()
 
+    def parseAction(self, action):
+        """
+        to match:
+        public class BotResponse {
+            public bool Up;
+            public bool Down;
+            public bool Left;
+            public bool Right;
+            public bool Dash;
+            public bool PickupItem;
+            public bool DropItem;
+            public bool UsePowerup;
+            public bool InventoryLeft;
+            public bool InventoryRight;
+        }
+        """
+        # parse this: "move": Discrete(5),  # [none, up, down, left, right]
+        move = action["move"]
+        del action["move"]
+        action["Up"] = 0
+        action["Down"] = 0
+        action["Left"] = 0
+        action["Right"] = 0
+        if(move == 1):
+            action["Up"] = 1
+        elif(move == 2):
+            action["Down"] = 1
+        elif(move == 3):
+            action["Left"] = 1
+        elif(move == 4):
+            action["Right"] = 1
+
+        # "inventory": Discrete(3),  # [none, left, right]
+        inventory = action["inventory"]
+        del action["inventory"]
+        action["InventoryLeft"] = 0
+        action["InventoryRight"] = 0
+        if(inventory == 1):
+            action["InventoryLeft"] = 1
+        elif(inventory == 2):
+            action["InventoryRight"] = 1
+
+        return action
+
+    
+
+    def braindeadAction(self):
+        action = {
+            "move" : random.randint(0, 5),
+            "Dash" : 0,
+            "PickUpItem": 0,
+            "DropItem" : 0,
+            "UsePowerUp" : 0,
+            "inventory" : 0
+        }
+        return  self.parseAction(action)
+
 
 if __name__ == "__main__":
     env = MonoGameEnv()
-    obs = env.reset()
+    # obs = env.reset()
 
     done = False
     total_reward = 0
 
     while not done:
-        action = env.action_space.sample()
-        obs, reward, done, _ = env.step(action)
+        # action = env.action_space.sample()
+        # action = env.parseAction(action)
+        action1 = env.braindeadAction()
+        action2 = env.braindeadAction()
+        obs, reward, done, _ = env.step(action1, action2)
         total_reward += reward
-        print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
+        print(f"Step -> Action: {action1} & {action2}, Reward: {reward}, Done: {done}")
 
     print(f"Total reward: {total_reward}")
     env.close()
-
-
-"""
-import gym
-import numpy as np
-import socket
-import json
-
-class MonoGameEnv(gym.Env):
-    def __init__(self):
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.sock.connect(("localhost", 1337))  # Match C# port
-        self.action_space = gym.spaces.Discrete(3)  # Example: left, right, jump
-        self.observation_space = gym.spaces.Box(low=0, high=100, shape=(5,), dtype=np.float32)
-
-    def step(self, action):
-        self.sock.send(json.dumps({"action": action}).encode())
-        response = json.loads(self.sock.recv(1024).decode())
-        state = np.array(response["state"])
-        reward = response["reward"]
-        done = response["done"]
-        return state, reward, done, {}
-
-    def reset(self):
-        self.sock.send(json.dumps({"reset": True}).encode())
-        response = json.loads(self.sock.recv(1024).decode())
-        return np.array(response["state"])
-
-        """

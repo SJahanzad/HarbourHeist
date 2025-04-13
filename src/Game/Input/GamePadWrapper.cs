@@ -35,6 +35,7 @@ namespace GameLab
             _playerIndex = playerIndex;
         }
 
+        public void UpdateState(BotResponse botResponse) {}
         public void Update(GameTime gameTime)
         {
             GamePadState newState = GamePad.GetState(_playerIndex);
