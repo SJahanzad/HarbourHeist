@@ -9,7 +9,6 @@ using System.Linq;
 using Newtonsoft.Json;
 
 
-
 namespace GameLab
 {
     public class GameLabGame : Game
