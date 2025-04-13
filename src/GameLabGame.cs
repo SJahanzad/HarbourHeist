@@ -6,12 +6,18 @@ using AetherPhysics = nkast.Aether.Physics2D.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
+
 
 
 namespace GameLab
 {
     public class GameLabGame : Game
     {
+
+        //RL Server:
+        private RLServer _rlServer { get; set; }
+
         // Graphics
         private GraphicsDeviceManager _graphics { get; set; }
         public SpriteBatchWrapper? SpriteBatchWrapper { 
@@ -117,7 +123,7 @@ namespace GameLab
             _graphics.PreferredBackBufferWidth = 1920;
             _graphics.PreferredBackBufferHeight = 1080;
             _graphics.HardwareModeSwitch = false;
-            // _graphics.IsFullScreen = true;
+            _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
@@ -126,6 +132,8 @@ namespace GameLab
             _previousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
             NextGameState = GameState.MainMenu;
+
+            _rlServer = new RLServer(ConfigurationManager.GetConfig().RLServer.Port);
 
             AllPlayerInput.Initialize();
             base.Initialize();
@@ -165,9 +173,31 @@ namespace GameLab
             // UI
             UI.Initialize();
         }
-
         protected override void Update(GameTime gameTime)
         {
+            if (_rlServer.Connected)
+            {
+                string input = _rlServer.Receive();
+                if (input != null)
+                {
+                    // Log received action
+                    Console.WriteLine($"Received from Python: {input}");
+
+                    // Send back dummy response
+                    var response = new RLResponse
+                    {
+                        state = new float[] { 1f, 2f, 3f, 4f, 5f },
+                        reward = 0.5f,
+                        done = false
+                    };
+
+                    string json = JsonConvert.SerializeObject(response);
+                    _rlServer.Send(json);
+                }
+            }
+
+
+
             // Static stuff
             AllPlayerInput.Update(gameTime);
             ConfigurationManager.Update(gameTime);

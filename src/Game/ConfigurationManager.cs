@@ -55,6 +55,11 @@ namespace GameLab
                 public float SoundEffectVolume { get; set; }
             }
 
+            public class RLServerConfig 
+            {
+                public int Port { get; set; }
+            }
+
             public class PlayerConfig
             {
                 public float MaxSpeed { get; set; }
@@ -145,6 +150,7 @@ namespace GameLab
 
             public UIConfig UI { get; set; }
             public AudioConfig Audio { get; set; }
+            public RLServerConfig RLServer { get; set; }
             public PlayerConfig Player { get; set; }
             public NPCConfig NPC { get; set; }
             public PowerUpConfig PowerUp { get; set; }
