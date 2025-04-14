@@ -303,21 +303,11 @@ namespace GameLab
             
             if (ship0.IsReady)
             {
-                if (GameState == GameState.Tutorial) {
-                    this.EnterLobby();
-                } else {
-                    NextGameState = GameState.GameOver;
-                    WinnerIndex = 0;
-                }
+                WinGame(0);
             }
             else if(ship1.IsReady)
             {
-                if (GameState == GameState.Tutorial) {
-                    this.EnterLobby();
-                } else {
-                    NextGameState = GameState.GameOver;
-                    WinnerIndex = 1;
-                }
+                WinGame(1);
             }
         }
 
@@ -449,6 +439,21 @@ namespace GameLab
             }
 
             NextGameState = GameState.MainMenu;
+        }
+
+        /*
+         * Win game
+         * @param winner: 0 for team 0, 1 for team 1
+         */
+        public void WinGame(int winnerIndex)
+        {
+            if (GameState == GameState.Tutorial) {
+                this.EnterLobby();
+            } else {
+                NextGameState = GameState.GameOver;
+                WinnerIndex = 0;
+            }
+
         }
     }
 }
