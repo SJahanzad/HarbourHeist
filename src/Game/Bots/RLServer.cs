@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -39,49 +41,115 @@ public float[] ToVector()
     };
 }
 */
-
-public class RLServer
+namespace GameLab
 {
-    private TcpListener server;
-    private TcpClient client;
-    private NetworkStream stream;
-    public bool Connected;
-
-    public RLServer(int port)
+    public class RLServer
     {
-        server = new TcpListener(IPAddress.Any, port);
-        server.Start();
-        // Console.WriteLine("Waiting for agent...");
-        client = server.AcceptTcpClient();
-        stream = client.GetStream();
-        // Console.WriteLine("Agent connected!");
-        Connected = true;
+        private TcpListener _server;
+        private TcpClient _client;
+        private NetworkStream _stream;
+        private Player[] _players;
+        private RewardCalculator[] _rewards;
+        public bool Connected;
+
+        public RLServer(int port, Player[] players)
+        {
+            _players = players;
+            InitRewardCalc();
+
+            _server = new TcpListener(IPAddress.Any, port);
+            _server.Start();
+            // Console.WriteLine("Waiting for agent...");
+            _client = _server.AcceptTcpClient();
+            _stream = _client.GetStream();
+            // Console.WriteLine("Agent connected!");
+            Connected = true;
+        }
+
+        private void InitRewardCalc() {
+            _rewards = new RewardCalculator[_players.Length];
+            for(int i = 0; i < _players.Length; i++) {
+                _rewards[i] = new RewardCalculator(_players[i]);
+            }
+        }
+
+        public float GetCumulativeReward() {
+            float cumulativeReward = 0f;
+            foreach(var reward in _rewards) {
+                cumulativeReward += reward.CalculateReward();
+            }
+            return cumulativeReward/_rewards.Length;
+        }
+
+        public string Receive()
+        {
+            byte[] buffer = new byte[1024];
+            int readBytes = _stream.Read(buffer, 0, buffer.Length);
+            return Encoding.UTF8.GetString(buffer, 0, readBytes);
+        }
+
+        public void Send(string message)
+        {
+            byte[] buffer = Encoding.UTF8.GetBytes(message);
+            _stream.Write(buffer, 0, buffer.Length);
+        }
+
+        public void Close()
+        {
+            _stream.Close();
+            _client.Close();
+            _server.Stop();
+        }
+
+        public BotState GetBotStateForPlayer(Player player) 
+        {
+            return player.CreateBotState();
+        }
+
+        public void UpdateBots(GameState gameState) {
+            string input = "";
+            input = Receive();
+            bool doneCondition = gameState == GameState.GameOver;
+            if (input != null)
+            {
+                string states = "";
+                if(gameState == GameState.InGame) {
+                    BotState botState1 = GetBotStateForPlayer(_players[0]);
+                    _rewards[0].UpdateState(botState1);
+                    BotState botState2 = GetBotStateForPlayer(_players[1]);
+                    _rewards[1].UpdateState(botState2);
+                    states = JsonConvert.SerializeObject(new[] { botState1, botState2 });
+                } else {
+                    states = "";
+                }
+                var response = new RLResponse
+                {
+                    state = states,
+                    reward = GetCumulativeReward(),
+                    done = doneCondition
+                };
+                string json = JsonConvert.SerializeObject(response);
+                Send(json);
+            }
+            Dictionary<string, BotResponse> botActions = 
+                JsonConvert.DeserializeObject<Dictionary<string, BotResponse>>(input);
+            BotResponse botResponse1 = botActions["action1"];
+            BotResponse botResponse2 = botActions["action2"];
+            AllPlayerInput.AcceptBotResponses(botResponse1, botResponse2);
+            // TODO: fix this
+            _players[0].AcceptBotResponse(botResponse1);
+            _rewards[0].UpdateInputs(botResponse1);
+            _players[1].AcceptBotResponse(botResponse2);
+            _rewards[1].UpdateInputs(botResponse2);
+            Console.WriteLine(botResponse1.ToString());
+            Console.WriteLine("");
+        }
     }
 
-    public string Receive()
+    public class RLResponse
     {
-        byte[] buffer = new byte[1024];
-        int readBytes = stream.Read(buffer, 0, buffer.Length);
-        return Encoding.UTF8.GetString(buffer, 0, readBytes);
+        public string state { get; set; }
+        public float reward { get; set; }
+        public bool done { get; set; }
     }
-
-    public void Send(string message)
-    {
-        byte[] buffer = Encoding.UTF8.GetBytes(message);
-        stream.Write(buffer, 0, buffer.Length);
-    }
-
-    public void Close()
-    {
-        stream.Close();
-        client.Close();
-        server.Stop();
-    }
-}
-
-public class RLResponse
-{
-    public float[] state { get; set; }
-    public float reward { get; set; }
-    public bool done { get; set; }
 }

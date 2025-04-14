@@ -16,7 +16,7 @@ class MonoGameEnv(gym.Env):
         self.sock.connect((host, port))
 
 
-        self.action_space = dict({
+        self.action_space1 = dict({
             "move": Discrete(5),  # [none, up, down, left, right]
             "inventory": Discrete(3),  # [none, left, right]
             # for these 0 = no action, 1 = action (the specified one)
@@ -26,10 +26,36 @@ class MonoGameEnv(gym.Env):
             "UsePowerUp": Discrete(2)
         })
 
-        # === Define your observation space ===
-        # Example: agent x, y, velocity x/y, distance to goal
-        self.observation_space = gym.spaces.Box(
-            low=-np.inf, high=np.inf, shape=(5,), dtype=np.float32
+        self.action_space2 = dict({
+            "move": Discrete(5),  # [none, up, down, left, right]
+            "inventory": Discrete(3),  # [none, left, right]
+            # for these 0 = no action, 1 = action (the specified one)
+            "Dash": Discrete(2),    
+            "PickUpItem": Discrete(2),    
+            "DropItem": Discrete(2),     
+            "UsePowerUp": Discrete(2)
+        })
+
+        self.observation_space1 = gym.spaces.Box(
+            low=-np.inf, 
+            high=np.inf, 
+            shape=(4 + # position and velocity
+                   3 + # items
+                   4 + # teammate position and velocity
+                   1,   # shipdistance
+            ), 
+            dtype=np.float32
+        )
+
+        self.observation_space2 = gym.spaces.Box(
+            low=-np.inf, 
+            high=np.inf, 
+            shape=(4 + # position and velocity
+                   3 + # items
+                   4 + # teammate position and velocity
+                   1,   # shipdistance
+            ), 
+            dtype=np.float32
         )
 
     def send_json(self, obj):
@@ -48,13 +74,48 @@ class MonoGameEnv(gym.Env):
     def step(self, action1, action2):
         self.send_json({ "action1": action1, "action2" : action2 })
         response = self.recv_json()
-        state = np.array(response["state"], dtype=np.float32)
+        state = response["state"]
         reward = response["reward"]
         done = response["done"]
         return state, reward, done, {}
 
     def close(self):
         self.sock.close()
+
+    def parseState(self, state):
+        """
+        public class BotState
+            // Game Info
+            public int[] OrderList; //e.g. [1,1,3,2]
+
+            // Player Info:
+            public float X;
+            public float Y;
+            public float VelocityX;
+            public float VelocityY;
+            public int[] Items; 
+            public int SelectedItem;
+            public int PowerupInventory;
+            public int ActivePowerup;
+            public float DashReload;
+
+            //Map Info:
+            public float[] ShopDistances;
+            public float ShipDistance;
+            public float[] PowerUpDistances;
+            public float[] DroppedItemDistances; // do not model which ones currently
+
+            // Teammate:
+            public float TeammateX;
+            public float TeammateY;
+            public float TeammateVelocityX;
+            public float TeammateVelocityY;
+            public int[] TeammateItems;
+        """
+        # we get an array of two states:
+        state1 = state[0]
+        state2 = state[1]
+        return
 
     def parseAction(self, action):
         """
@@ -100,8 +161,6 @@ class MonoGameEnv(gym.Env):
 
         return action
 
-    
-
     def braindeadAction(self):
         action = {
             "move" : random.randint(0, 5),
@@ -112,6 +171,16 @@ class MonoGameEnv(gym.Env):
             "inventory" : 0
         }
         return  self.parseAction(action)
+    
+    def botActions(self):
+        action1 = {key: space.sample() for key, space in self.action_space1.items()}
+        action1 = self.parseAction(action1)
+
+        action2 = {key: space.sample() for key, space in self.action_space2.items()}
+        action2 = self.parseAction(action2)
+
+        return action1, action2
+
 
 
 if __name__ == "__main__":
@@ -122,13 +191,15 @@ if __name__ == "__main__":
     total_reward = 0
 
     while not done:
-        # action = env.action_space.sample()
-        # action = env.parseAction(action)
-        action1 = env.braindeadAction()
-        action2 = env.braindeadAction()
-        obs, reward, done, _ = env.step(action1, action2)
+        action1, action2 = env.botActions()
+
+        # action1 = env.braindeadAction()
+        # action2 = env.braindeadAction()
+
+        state, reward, done, _ = env.step(action1, action2)
         total_reward += reward
         print(f"Step -> Action: {action1} & {action2}, Reward: {reward}, Done: {done}")
+        print(f"state: {state}")
 
     print(f"Total reward: {total_reward}")
     env.close()

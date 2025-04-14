@@ -92,7 +92,7 @@ namespace GameLab
             }
 
             // Order list configuration
-            public Dictionary<String, int> OrderList; //convert upon load, otherwise the json load gets messy
+            public Dictionary<string, int> OrderList; //convert upon load, otherwise the json load gets messy
 
             public class NPCConfig {
                 public int NumNPCs { get; set; }

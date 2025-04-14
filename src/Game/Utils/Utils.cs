@@ -209,5 +209,19 @@ namespace GameLab
             animatedSprite.Update(gameTime);
             animatedSprite.Controller.Speed = 1;
         }
+
+        public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
+        {
+            var result = new Dictionary<Item, int>();
+
+            foreach (var kvp in input)
+            {
+                if (Enum.TryParse(kvp.Key, out Item item))
+                {
+                    result[item] = kvp.Value;
+                }
+            }
+            return result;
+        }
     }
 }

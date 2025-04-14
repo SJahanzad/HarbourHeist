@@ -16,6 +16,7 @@ namespace GameLab
 
         //RL Server:
         private RLServer _rlServer { get; set; }
+        private bool _rlMode; //skip everything not required for bot training
 
         // Graphics
         private GraphicsDeviceManager _graphics { get; set; }
@@ -102,12 +103,14 @@ namespace GameLab
 
         protected override void Initialize()
         {
+            _rlMode = false;
+            
             // Initialize the physics world
             World = new World();
             World.Gravity = AetherPhysics.Vector2.Zero;
 
             Console.WriteLine("Game.Initialize");
-            
+
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
@@ -119,10 +122,16 @@ namespace GameLab
             );
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = 1920;
-            _graphics.PreferredBackBufferHeight = 1080;
+            if(true) {
+                _graphics.PreferredBackBufferWidth = 1920;
+                _graphics.PreferredBackBufferHeight = 1080;
+                _graphics.IsFullScreen = true;
+            } else {
+                _graphics.PreferredBackBufferWidth = 480;
+                _graphics.PreferredBackBufferHeight = 270;
+                _graphics.IsFullScreen = false;
+            }
             _graphics.HardwareModeSwitch = false;
-            _graphics.IsFullScreen = true;
             _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
@@ -132,9 +141,7 @@ namespace GameLab
             GameState = GameState.NotStarted;
             NextGameState = GameState.MainMenu;
 
-            _rlServer = new RLServer(ConfigurationManager.GetConfig().RLServer.Port);
-
-            AllPlayerInput.Initialize();
+            AllPlayerInput.Initialize(_rlMode);
             base.Initialize();
         }
 
@@ -150,10 +157,14 @@ namespace GameLab
             Team1 = new Team(1);
             Players = new Player[4];
             // please do not change these following 4 lines, otherwise powerups start breaking:
-            Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice);
-            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
-            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
+            Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice, _rlMode);
+            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice, _rlMode);
+            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice, _rlMode);
+            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice, _rlMode);
+
+            if(_rlMode) {
+                _rlServer = new RLServer(ConfigurationManager.GetConfig().RLServer.Port, new[] { Players[2], Players[3]});
+            }
 
             // Create and load maps
             MainMapManager = new MapManager(this, "map");
@@ -173,38 +184,11 @@ namespace GameLab
             UI.Initialize();
         }
 
-        protected void HandleBots() {
-            // handle bots
-            string input = "";
-            if (_rlServer.Connected)
-            {
-                input = _rlServer.Receive();
-                if (input != null)
-                {
-                    var response = new RLResponse
-                    {
-                        state = new float[] { 1f, 2f, 3f, 4f, 5f },
-                        reward = 0.5f,
-                        done = false
-                    };
-
-                    string json = JsonConvert.SerializeObject(response);
-                    _rlServer.Send(json);
-                }
-            }
-            Dictionary<string, BotResponse> botActions = 
-                JsonConvert.DeserializeObject<Dictionary<string, BotResponse>>(input);
-            BotResponse botResponse1 = botActions["action1"];
-            BotResponse botResponse2 = botActions["action2"];
-            AllPlayerInput.AcceptBotResponses(botResponse1, botResponse2);
-            Players[2].AcceptBotResponse(botResponse1);
-            Players[3].AcceptBotResponse(botResponse2);
-            Console.WriteLine(botResponse1.ToString());
-            Console.WriteLine("");
-        }
         protected override void Update(GameTime gameTime)
         {
-            this.HandleBots();
+            if(_rlMode) {
+                _rlServer.UpdateBots(GameState);
+            }
             // Static stuff
             AllPlayerInput.Update(gameTime);
             ConfigurationManager.Update(gameTime);

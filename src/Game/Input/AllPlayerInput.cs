@@ -6,15 +6,20 @@ namespace GameLab
     {
         private static IPlayerInputWrapper[] _inputs;
 
-        public static void Initialize()
+        public static void Initialize(bool rlMode)
         {
             _inputs = new IPlayerInputWrapper[5];
 
             _inputs[0] = new KeyboardInputWrapper();
             _inputs[1] = new GamePadWrapper(PlayerIndex.One);
             _inputs[2] = new GamePadWrapper(PlayerIndex.Two);
-            _inputs[3] = new BotInputWrapper(PlayerIndex.Three);
-            _inputs[4] = new BotInputWrapper(PlayerIndex.Four);
+            if(rlMode) {
+                _inputs[3] = new BotInputWrapper(PlayerIndex.Three);
+                _inputs[4] = new BotInputWrapper(PlayerIndex.Four);
+            } else {
+                _inputs[3] = new GamePadWrapper(PlayerIndex.Three);
+                _inputs[4] = new GamePadWrapper(PlayerIndex.Four);
+            }
         }
 
         public static void AcceptBotResponses(BotResponse botResponse1, BotResponse botResponse2) {

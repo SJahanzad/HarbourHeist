@@ -36,6 +36,14 @@ namespace GameLab
             }
         }
 
+        protected float DashCooldown 
+        {
+            get
+            {
+                return ConfigurationManager.GetConfig().Player.Dash.Cooldown;
+            }
+        }
+
         protected override float MaxSpeed
         {
             get
@@ -182,7 +190,7 @@ namespace GameLab
         /**
          * Create a new player
          */
-        public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics)
+        public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics, bool rlMode)
             : base(game)
         {
             AnimationState = AnimationState.Idle;
@@ -215,12 +223,15 @@ namespace GameLab
             if (GamePad.GetState(_playerIndex).IsConnected || _playerIndex == PlayerIndex.Two)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
-            } else if (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four ) {
+            }
+            else if (rlMode && (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four)) {
                 _playerInput = new BotInputWrapper();
-            } else
+            }
+            else
             {
                 _playerInput = new KeyboardInputWrapper();
             }
+
 
             AnimatedSprite = GetPlayerSprite("front");
             AnimatedSprite.Controller.Speed = 0.2;
@@ -857,33 +868,41 @@ namespace GameLab
             }
         }
 
-        public int[] GetShipStorage() {
-            Dictionary<Item, int> storage = this.GetShip().storage;
+        public int[] GetFlatDeltaOrderList() {
+            Dictionary<Item, int> storage = this.GetShip().deltaOrderList;
             List<int> flatStorage = new List<int>();
             foreach(var item in storage) {
-                for (int i = 0; i < item.value; i++) {
-                    flatStorage.add( (int) item );
+                for (int i = 0; i < item.Value; i++) {
+                    flatStorage.Add( (int) item.Key );
                 }
             }
-            return flatStorage;
+            return flatStorage.ToArray();
 
         }
 
-        public void CreateBotState() {
-            config = ConfigurationManager.GetConfig();
+        public int[] InventoryToInt() {
+            int len = this.Inventory.Length;
+            int[] intInventory = new int[len];
+            for (int i = 0; i < len; i++) {
+                intInventory[i] = (int) this.Inventory[i];
+            }
+            return intInventory;
+        }
+
+        public BotState CreateBotState() {
             Player teammate = this.GetTeammate();
             BotState botState = new BotState
             {
-                OrderList = this.GetShipStorage(),
+                OrderList = this.GetFlatDeltaOrderList(),
                 X = Position.X,
                 Y = Position.X,
                 VelocityX = _body.LinearVelocity.X,
                 VelocityY = _body.LinearVelocity.Y,
-                Items = Inventory.Select(item => (int)item).ToArray(),
+                Items = this.InventoryToInt(),
                 SelectedItem = _inventoryIndex,
                 PowerupInventory = (int) PowerUpManager.CollectedPowerUp,
                 ActivePowerup = 0, // TODO
-                DashReload = config.Player.Dash.Cooldown - _dashStartTime,
+                DashReload = Math.Min(DashCooldown - _dashStartTime, 0),
                 ShopDistances = new float[] { 0f},  // TODO
                 ShipDistance = 0f, // TODO
                 PowerUpDistances = new float[] { 0f },  // TODO
@@ -892,8 +911,9 @@ namespace GameLab
                 TeammateY = teammate.Position.Y,
                 TeammateVelocityX = teammate._body.LinearVelocity.X,
                 TeammateVelocityY = teammate._body.LinearVelocity.Y,
-                TeammateItems = teammate.Inventory.Select(item => (int)item).ToArray()
+                TeammateItems = teammate.InventoryToInt()
             };
+            return botState;
         }
 
         public override string ToString()

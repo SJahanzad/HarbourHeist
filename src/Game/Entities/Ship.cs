@@ -14,6 +14,7 @@ namespace GameLab
         public Dictionary<Item, int> Storage;
 
         private Dictionary<Item, int> _orderList;
+        public Dictionary<Item, int> deltaOrderList;
         public int TeamIndex { get; private set;}
         public bool IsReady { get; set; }
         private AnimatedSprite AnimatedSprite { get; set; }
@@ -33,9 +34,10 @@ namespace GameLab
             )
         {
 
-            _orderList = ConvertToEnumDictionary(
+            _orderList = Utils.ConvertToEnumDictionary(
                 ConfigurationManager.GetConfig().OrderList
             );
+            deltaOrderList = _orderList; //track progress on orderlist in both ways
             
             if (mapName == "tutorial") {
                 _orderList = new Dictionary<Item, int>();
@@ -53,20 +55,6 @@ namespace GameLab
 
             AnimatedSprite = new AnimatedSprite(TeamIndex == 0 ? Art.ShipDark : Art.ShipLight, "idle");
 
-        }
-
-        public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
-        {
-            var result = new Dictionary<Item, int>();
-
-            foreach (var kvp in input)
-            {
-                if (Enum.TryParse(kvp.Key, out Item item))
-                {
-                    result[item] = kvp.Value;
-                }
-            }
-            return result;
         }
 
         public override void Update(GameTime gameTime) {
@@ -165,6 +153,7 @@ namespace GameLab
             
             // Workshop can store the item
             Storage[item]++;
+            deltaOrderList[item]--;
 
             return true;
         }
