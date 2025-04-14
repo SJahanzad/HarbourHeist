@@ -282,6 +282,7 @@ namespace GameLab
                     }
                     if (clearPlayerPowerUps)
                     {
+                        ClearPlayerPowerUps();
                     }
                 }
             }
