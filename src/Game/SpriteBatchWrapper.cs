@@ -1,10 +1,8 @@
 using System;
-using System.Linq.Expressions;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
 using MonoGame.Extended.Graphics;
-using Myra.Graphics2D;
 
 namespace GameLab
 {
@@ -13,8 +11,15 @@ namespace GameLab
         private GameLabGame _game;
         public SpriteBatch _spriteBatch;
         public GraphicsDevice GraphicsDevice { get; }
-        public bool Isometric { get; }
         private OrthographicCamera _camera;
+        
+        // Render targets
+        public RenderTarget2D SceneRenderTarget { get; private set; }
+        public RenderTarget2D VerticalBlurRenderTarget { get; private set; }
+        public RenderTarget2D HorizontalBlurRenderTarget { get; private set; }
+
+        // Blur flag
+        private bool _blurred;
 
         public SpriteBatchWrapper(GameLabGame game, GraphicsDevice graphicsDevice, OrthographicCamera camera, bool isometric = false)
         {
@@ -22,7 +27,24 @@ namespace GameLab
             _spriteBatch = new SpriteBatch(graphicsDevice);
             _camera = camera;
             GraphicsDevice = graphicsDevice;
-            Isometric = isometric;
+        }
+
+        public void LoadContent()
+        {
+            // Render targets
+            int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
+            int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
+            System.Console.WriteLine($"Width: {width}, Height: {height}");
+
+            SceneRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
+            VerticalBlurRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
+            HorizontalBlurRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
         }
 
         public void Draw(Texture2D texture, Vector2 position, Color color, float scale = 1.0f, float layer = 0.5f)
@@ -144,40 +166,102 @@ namespace GameLab
             return position;
         }
         
-
-        public void Begin()
+        public void BeginDrawing(bool blurred = false)
         {
-            if (Isometric)
+            _blurred = blurred;
+            if (blurred)
             {
-                float skewFactor = 0.5f;
-                float scale = 0.5f;
-                Matrix isometricMatrix = (
-                    Matrix.CreateRotationZ(MathHelper.ToRadians(45)) *
-                    Matrix.CreateScale(scale, skewFactor * scale, 1)
-                    + Matrix.CreateTranslation(new Vector3(GraphicsDevice.Viewport.Width / 3, 0, 0))
-                );
-
-                _spriteBatch.Begin(
-                    transformMatrix: isometricMatrix,
-                    sortMode: SpriteSortMode.BackToFront,
-                    blendState: BlendState.AlphaBlend,
-                    samplerState: SamplerState.PointClamp
-                );
+                GraphicsDevice.SetRenderTarget(SceneRenderTarget);
+                GraphicsDevice.Clear(Color.Transparent);
+                GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
             }
             else
             {
-                _spriteBatch.Begin(
-                    sortMode: SpriteSortMode.Immediate,
-                    samplerState: SamplerState.PointClamp,
-                    blendState: BlendState.AlphaBlend,
-                    transformMatrix: _camera.GetViewMatrix()
-                );
+                GraphicsDevice.SetRenderTarget(null);
+                GraphicsDevice.Clear(Color.Blue);
             }
+        }
+
+        public void Begin(Effect effect = null)
+        {
+            _spriteBatch.Begin(
+                sortMode: SpriteSortMode.Immediate,
+                samplerState: SamplerState.PointClamp,
+                blendState: BlendState.AlphaBlend,
+                transformMatrix: _camera.GetViewMatrix(),
+                effect: effect
+            );
         }
 
         public void End()
         {
             _spriteBatch.End();
+        }
+
+        public void EndDrawing()
+        {
+            if (_blurred)
+            {
+                // Apply horizontal blur
+                GraphicsDevice.SetRenderTarget(HorizontalBlurRenderTarget);
+                GraphicsDevice.Clear(Color.Transparent);
+
+                Art.BlurEffect.Parameters["TextureSize"].SetValue(
+                    new Vector2(
+                        SceneRenderTarget.Width,
+                        SceneRenderTarget.Height
+                    )
+                );
+                Art.BlurEffect.CurrentTechnique = Art.BlurEffect.Techniques["BlurHorizontal"];
+
+                _spriteBatch.Begin(
+                    SpriteSortMode.Immediate,
+                    BlendState.Opaque,
+                    null, 
+                    null, 
+                    null,
+                    Art.BlurEffect
+                );
+                _spriteBatch.Draw(SceneRenderTarget, Vector2.Zero, Color.White);
+                _spriteBatch.End();
+
+                // Apply vertical blur
+                GraphicsDevice.SetRenderTarget(VerticalBlurRenderTarget);
+                GraphicsDevice.Clear(Color.Transparent);
+
+                Art.BlurEffect.Parameters["TextureSize"].SetValue(
+                    new Vector2(
+                        HorizontalBlurRenderTarget.Width,
+                        HorizontalBlurRenderTarget.Height
+                    )
+                );
+                Art.BlurEffect.CurrentTechnique = Art.BlurEffect.Techniques["BlurVertical"];
+
+                _spriteBatch.Begin(
+                    SpriteSortMode.Immediate,
+                    BlendState.Opaque,
+                    null, 
+                    null, 
+                    null,
+                    Art.BlurEffect
+                );
+
+                _spriteBatch.Draw(HorizontalBlurRenderTarget, Vector2.Zero, Color.White);
+                _spriteBatch.End();
+
+                // Draw the blurred scene to the back buffer
+                GraphicsDevice.SetRenderTarget(null);
+                GraphicsDevice.Clear(Color.Black);
+                _spriteBatch.Begin();
+                _spriteBatch.Draw(VerticalBlurRenderTarget, Vector2.Zero, Color.White);
+                _spriteBatch.End();
+            }
+            else
+            {
+                GraphicsDevice.SetRenderTarget(null);
+            }
+
+            _blurred = false;
         }
     }
 }
