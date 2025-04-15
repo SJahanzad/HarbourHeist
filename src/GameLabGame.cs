@@ -103,7 +103,7 @@ namespace GameLab
 
         protected override void Initialize()
         {
-            _rlMode = false;
+            _rlMode = true;
             
             // Initialize the physics world
             World = new World();
@@ -122,7 +122,7 @@ namespace GameLab
             );
 
             // Set screen size
-            if(true) {
+            if(false) {
                 _graphics.PreferredBackBufferWidth = 1920;
                 _graphics.PreferredBackBufferHeight = 1080;
                 _graphics.IsFullScreen = true;

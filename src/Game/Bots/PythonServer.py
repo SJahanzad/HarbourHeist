@@ -15,45 +15,39 @@ class MonoGameEnv(gym.Env):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.connect((host, port))
 
-
-        self.action_space1 = dict({
+        self.action_space = dict({
+            # player 1:
             "move": Discrete(5),  # [none, up, down, left, right]
             "inventory": Discrete(3),  # [none, left, right]
             # for these 0 = no action, 1 = action (the specified one)
             "Dash": Discrete(2),    
             "PickUpItem": Discrete(2),    
             "DropItem": Discrete(2),     
-            "UsePowerUp": Discrete(2)
-        })
-
-        self.action_space2 = dict({
-            "move": Discrete(5),  # [none, up, down, left, right]
-            "inventory": Discrete(3),  # [none, left, right]
+            "UsePowerUp": Discrete(2),
+            # player 2:
+            "move2": Discrete(5),  # [none, up, down, left, right]
+            "inventory2": Discrete(3),  # [none, left, right]
             # for these 0 = no action, 1 = action (the specified one)
-            "Dash": Discrete(2),    
-            "PickUpItem": Discrete(2),    
-            "DropItem": Discrete(2),     
-            "UsePowerUp": Discrete(2)
+            "Dash2": Discrete(2),    
+            "PickUpItem2": Discrete(2),    
+            "DropItem2": Discrete(2),     
+            "UsePowerUp2": Discrete(2)
         })
 
-        self.observation_space1 = gym.spaces.Box(
+        self.observation_space = gym.spaces.Box(
             low=-np.inf, 
             high=np.inf, 
-            shape=(4 + # position and velocity
-                   3 + # items
-                   4 + # teammate position and velocity
-                   1,   # shipdistance
-            ), 
-            dtype=np.float32
-        )
-
-        self.observation_space2 = gym.spaces.Box(
-            low=-np.inf, 
-            high=np.inf, 
-            shape=(4 + # position and velocity
-                   3 + # items
-                   4 + # teammate position and velocity
-                   1,   # shipdistance
+            shape=(15 + # upper bound on amount of items on orderlist
+                # player 1
+                4 +  # position and velocity
+                3 +  # items
+                4 +  # teammate position and velocity
+                1 +  # shipdistance
+                #player 2
+                4 +  # position and velocity
+                3 +  # items
+                4 +  # teammate position and velocity
+                1,   # shipdistance
             ), 
             dtype=np.float32
         )
@@ -71,10 +65,14 @@ class MonoGameEnv(gym.Env):
         response = self.recv_json()
         return np.array(response["state"], dtype=np.float32)
 
-    def step(self, action1, action2):
-        self.send_json({ "action1": action1, "action2" : action2 })
+    def step(self, action):
+
+        action1, action2  = self.parseAction(action)
+        self.send_json( { "action1" : action1, "action2" : action2 } )
+
         response = self.recv_json()
-        state = response["state"]
+
+        state = self.parseState( response["state"] )
         reward = response["reward"]
         done = response["done"]
         return state, reward, done, {}
@@ -111,12 +109,49 @@ class MonoGameEnv(gym.Env):
             public float TeammateVelocityX;
             public float TeammateVelocityY;
             public int[] TeammateItems;
+
+        shape=(15 + # upper bound on amount of items on orderlist
+                # player 1
+                4 +  # position and velocity
+                3 +  # items
+                4 +  # teammate position and velocity
+                1 +  # shipdistance
+                #player 2
+                4 +  # position and velocity
+                3 +  # items
+                4 +  # teammate position and velocity
+                1,   # shipdistance
+            ), 
         """
         # we get an array of two states:
-        state1 = state[0]
-        state2 = state[1]
-        return
+        if state == "":
+            return np.array([], dtype=np.float32)
+        
+        state = json.loads(state) 
+        print(f"state: {state}")
+        
+        orderlist = self.paddedOrderList(state[0]["OrderList"])
+        
+        state = orderlist + [ 
+                state[0]["X"], state[0]["Y"], state[0]["VelocityX"], state[0]["VelocityX"],
+                state[0]["Items"][0], state[0]["Items"][1], state[0]["Items"][2],
+                state[0]["TeammateX"], state[0]["TeammateY"], state[0]["TeammateVelocityX"], state[0]["TeammateVelocityX"],
+                state[0]["ShipDistance"],
+                state[1]["X"], state[1]["Y"], state[1]["VelocityX"], state[1]["VelocityX"],
+                state[1]["Items"][0], state[1]["Items"][1], state[1]["Items"][2],
+                state[1]["TeammateX"], state[1]["TeammateY"], state[1]["TeammateVelocityX"], state[1]["TeammateVelocityX"],
+                state[1]["ShipDistance"]
+                ]
+        
+        state = np.array(state, dtype=np.float32)
 
+        return state
+    
+
+    def paddedOrderList(self, orderList):
+        padded_list = orderList + [0] * (15 - len(orderList))
+        return padded_list
+        
     def parseAction(self, action):
         """
         to match:
@@ -132,7 +167,32 @@ class MonoGameEnv(gym.Env):
             public bool InventoryLeft;
             public bool InventoryRight;
         }
+
+            "move2": Discrete(5),  # [none, up, down, left, right]
+            "inventory2": Discrete(3),  # [none, left, right]
+            # for these 0 = no action, 1 = action (the specified one)
+            "Dash2": Discrete(2),    
+            "PickUpItem2": Discrete(2),    
+            "DropItem2": Discrete(2),     
+            "UsePowerUp2": Discrete(2)
         """
+        #pull out action2:
+        action2 = {
+            "move" : action["move2"],
+            "inventory" : action["inventory2"],
+            "Dash" : action["Dash2"],
+            "PickUpItem" : action["PickUpItem2"],
+            "DropItem" : action["DropItem2"],
+            "UsePowerUp" : action["UsePowerUp2"]
+        } # and remove them from action:
+        for key in ["move2", "inventory2", "Dash2", "PickUpItem2", "DropItem2", "UsePowerUp2"]: del action[key]
+
+        action1 = self.expandAction(action)
+        action2 = self.expandAction(action2)
+
+        return action1, action2
+    
+    def expandAction(self, action):
         # parse this: "move": Discrete(5),  # [none, up, down, left, right]
         move = action["move"]
         del action["move"]
@@ -171,16 +231,6 @@ class MonoGameEnv(gym.Env):
             "inventory" : 0
         }
         return  self.parseAction(action)
-    
-    def botActions(self):
-        action1 = {key: space.sample() for key, space in self.action_space1.items()}
-        action1 = self.parseAction(action1)
-
-        action2 = {key: space.sample() for key, space in self.action_space2.items()}
-        action2 = self.parseAction(action2)
-
-        return action1, action2
-
 
 
 if __name__ == "__main__":
@@ -191,15 +241,22 @@ if __name__ == "__main__":
     total_reward = 0
 
     while not done:
-        action1, action2 = env.botActions()
+        action = action = {key: space.sample() for key, space in env.action_space.items()}
 
-        # action1 = env.braindeadAction()
-        # action2 = env.braindeadAction()
-
-        state, reward, done, _ = env.step(action1, action2)
+        state, reward, done, _ = env.step(action)
         total_reward += reward
-        print(f"Step -> Action: {action1} & {action2}, Reward: {reward}, Done: {done}")
-        print(f"state: {state}")
+        print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
 
     print(f"Total reward: {total_reward}")
     env.close()
+
+
+"""
+
+from stable_baselines3 import PPO
+
+env = MonoGameEnv()
+model = PPO("MlpPolicy", env, verbose=1)
+model.learn(total_timesteps=100_000)
+
+"""
