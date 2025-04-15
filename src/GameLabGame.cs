@@ -1,6 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using nkast.Aether.Physics2D.Dynamics;
 using AetherPhysics = nkast.Aether.Physics2D.Common;
 using System;
@@ -86,6 +85,10 @@ namespace GameLab
         // Physics
         public World World { get; private set; }
 
+        // Render targets
+        public RenderTarget2D SceneRenderTarget { get; private set; }
+        public RenderTarget2D BlurRenderTarget { get; private set; }
+
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -116,9 +119,7 @@ namespace GameLab
             // Set screen size
             _graphics.PreferredBackBufferWidth = 1920;
             _graphics.PreferredBackBufferHeight = 1080;
-            _graphics.HardwareModeSwitch = false;
-            _graphics.IsFullScreen = true;
-            _graphics.ApplyChanges();
+            // _graphics.IsFullScreen = true;
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
 
@@ -162,6 +163,17 @@ namespace GameLab
             // Sound
             SoundManager.LoadContent(Content);
 
+            // Render targets
+            int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
+            int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
+
+            SceneRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
+            BlurRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
+
             // UI
             UI.Initialize();
         }
@@ -194,7 +206,7 @@ namespace GameLab
                 UpdateNPCs(gameTime);
 
                 World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-                UpdateWin();
+                UpdateWin(gameTime);
             }
         }
 
@@ -314,21 +326,31 @@ namespace GameLab
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.Black);
-            
+
             if(CurrentMapManager == null)
             {
                 UI.Draw();
                 return;
             }
-            
-            CurrentMapManager.Draw(gameTime);
+
             var spriteBatch = CurrentMapManager.SpriteBatch;
+
+            spriteBatch.BeginDrawing(GameState == GameState.GameOver);
+            CurrentMapManager.Draw(gameTime);
+
             spriteBatch.Begin();
             DrawNPCs(spriteBatch, gameTime);
             DrawPlayers(spriteBatch, gameTime);
             PlayerInfo.Draw(spriteBatch, gameTime);
+            spriteBatch.End();
+
+            spriteBatch.EndDrawing();
+
+            spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
+
+            base.Draw(gameTime);
         }
 
         private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
