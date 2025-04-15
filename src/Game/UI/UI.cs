@@ -82,7 +82,7 @@ namespace GameLab
                     GameOver = new GameOver(Game, this, Game.WinnerIndex);
                     GameOver.Initialize();
                 }
-                GameOver.Update();
+                GameOver.Update(gameTime);
             }
                 
         }

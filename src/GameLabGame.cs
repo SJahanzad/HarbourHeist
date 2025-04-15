@@ -307,12 +307,12 @@ namespace GameLab
             }
         }
 
-        private void UpdateWin() {
+        private void UpdateWin(GameTime gameTime) {
             if (CurrentMapManager == null) return;
             var ship0 = CurrentMapManager.Ship0;
             var ship1 = CurrentMapManager.Ship1;
             if((GameState != GameState.InGame && GameState != GameState.Tutorial) || ship0 == null || ship1 == null) return;
-            
+
             if (ship0.IsReady)
             {
                 WinGame(0);
