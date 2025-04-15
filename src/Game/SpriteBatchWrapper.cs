@@ -34,6 +34,7 @@ namespace GameLab
             // Render targets
             int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
             int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
+            System.Console.WriteLine($"Width: {width}, Height: {height}");
 
             SceneRenderTarget = new RenderTarget2D(
                 GraphicsDevice, width, height
