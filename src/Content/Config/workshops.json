@@ -56,5 +56,40 @@
         "craftingDuration": 10,
         "width": 1,
         "height": 1
+    },
+    {
+        "type": "anchorSmith",
+        "ingredients": [
+            "iron",
+            "rope"
+        ],
+        "output": "anchor",
+        "storageLimit": 1,
+        "craftingDuration": 10,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "type": "fishingShop",
+        "ingredients": [
+            "wood",
+            "rope"
+        ],
+        "output": "fishingRod",
+        "storageLimit": 1,
+        "craftingDuration": 10,
+        "width": 1,
+        "height": 1
+    },
+    {
+        "type": "brewery",
+        "ingredients": [
+            "emptyBarrel"
+        ],
+        "output": "rumBarrel",
+        "storageLimit": 1,
+        "craftingDuration": 5,
+        "width": 1,
+        "height": 1
     }
 ]

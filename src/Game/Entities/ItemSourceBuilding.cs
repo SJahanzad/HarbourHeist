@@ -39,6 +39,9 @@ namespace GameLab
                 case Item.Iron:
                     texture = Art.Mine;
                     break;
+                case Item.Rope:
+                    texture = Art.RopeMaker;
+                    break;
                 default:
                     throw new System.ArgumentOutOfRangeException(
                         "Cannot have item source building for item type " + Item

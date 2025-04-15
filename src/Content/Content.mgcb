@@ -110,6 +110,30 @@
 /processorParam:TextureFormat=Color
 /build:Art/Animations/SpeedAnimation.png
 
+#begin Art/Buildings/AnchorSmith.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/AnchorSmith.png
+
+#begin Art/Buildings/Brewery.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/Brewery.png
+
 #begin Art/Buildings/Carpenter.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -146,6 +170,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Buildings/Cooper.png
 
+#begin Art/Buildings/FishingShop.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/FishingShop.png
+
 #begin Art/Buildings/Forest.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -181,6 +217,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Buildings/Mine.png
+
+#begin Art/Buildings/RopeMaker.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/RopeMaker.png
 
 #begin Art/Buildings/Smith.png
 /importer:TextureImporter
@@ -290,6 +338,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Buttons/X.png
 
+#begin Art/Items/Anchor.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Items/Anchor.png
+
 #begin Art/Items/Compass.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -326,6 +386,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Items/FilledBarrel.png
 
+#begin Art/Items/FishingRod.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Items/FishingRod.png
+
 #begin Art/Items/Iron.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -349,6 +421,30 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Items/PegLeg.png
+
+#begin Art/Items/Rope.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Items/Rope.png
+
+#begin Art/Items/RumBarrel.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Items/RumBarrel.png
 
 #begin Art/Items/Selected.png
 /importer:TextureImporter
@@ -590,6 +686,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Ship/ShipLight.png
 
+#begin Art/UI/DropOffFlag.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/UI/DropOffFlag.png
+
 #begin Art/UI/Overlay.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -601,18 +709,6 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/UI/Overlay.png
-
-#begin Art/UI/UI.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Art/UI/UI.png
 
 #begin Art/UI/PickUpFlag.png
 /importer:TextureImporter
@@ -626,7 +722,7 @@
 /processorParam:TextureFormat=Color
 /build:Art/UI/PickUpFlag.png
 
-#begin Art/UI/DropOffFlag.png
+#begin Art/UI/UI.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -636,7 +732,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Art/UI/DropOffFlag.png
+/build:Art/UI/UI.png
 
 #begin Audio/Crafted/barrelCrafted.wav
 /importer:WavImporter
@@ -822,15 +918,15 @@
 /processor:TiledMapProcessor
 /build:map/tutorial.tmx
 
-#begin Shader/Shader.fx
-/importer:EffectImporter
-/processor:EffectProcessor
-/processorParam:DebugMode=Auto
-/build:Shader/Shader.fx
-
 #begin Shader/Blur.fx
 /importer:EffectImporter
 /processor:EffectProcessor
 /processorParam:DebugMode=Auto
 /build:Shader/Blur.fx
+
+#begin Shader/Shader.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shader/Shader.fx
 

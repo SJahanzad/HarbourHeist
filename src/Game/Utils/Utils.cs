@@ -123,6 +123,14 @@ namespace GameLab
                     return Art.ItemCompass;
                 case Item.PegLeg:
                     return Art.ItemPegLeg;
+                case Item.Rope:
+                    return Art.ItemRope;
+                case Item.FishingRod:
+                    return Art.ItemFishingRod;
+                case Item.Anchor:
+                    return Art.ItemAnchor;
+                case Item.RumBarrel:
+                    return Art.ItemRumBarrel;
                 default:
                     return Art.Unselected;
             }

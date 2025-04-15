@@ -26,11 +26,15 @@ namespace GameLab
         // Item textures
         public static Texture2D ItemWood { get; private set; }
         public static Texture2D ItemIron { get; private set; }
+        public static Texture2D ItemRope { get; private set; }
         public static Texture2D ItemEmptyBarrel { get; private set; }
         public static Texture2D ItemPegLeg { get; private set; }
         public static Texture2D ItemWeapon { get; private set; }
         public static Texture2D ItemFilledBarrel { get; private set; }
         public static Texture2D ItemCompass { get; private set; }
+        public static Texture2D ItemFishingRod { get; private set; }
+        public static Texture2D ItemAnchor { get; private set; }
+        public static Texture2D ItemRumBarrel { get; private set; }
 
         // Inventory textures
         public static Texture2D Selected { get; private set; }
@@ -39,12 +43,16 @@ namespace GameLab
         // Building textures
         public static Texture2D Forest { get; private set; }
         public static Texture2D Mine { get; private set; }
+        public static Texture2D RopeMaker { get; private set; }
         public static Texture2D Path { get; private set; }
         public static Texture2D Cooper { get; private set; }
         public static Texture2D Well { get; private set; }
         public static Texture2D Smith { get; private set; }
         public static Texture2D Carpenter { get; private set; }
         public static Texture2D Market { get; private set; }
+        public static Texture2D FishingShop { get; private set; }
+        public static Texture2D AnchorSmith { get; private set; }
+        public static Texture2D Brewery { get; private set; }
         public static Texture2D Tutorial { get; private set; }
         public static Texture2D ChangingRoom { get; private set; }
 
@@ -109,11 +117,15 @@ namespace GameLab
             // Item textures
             ItemWood = content.Load<Texture2D>("Art/Items/Wood");
             ItemIron = content.Load<Texture2D>("Art/Items/Iron");
+            ItemRope = content.Load<Texture2D>("Art/Items/Rope");
             ItemEmptyBarrel = content.Load<Texture2D>("Art/Items/EmptyBarrel");
             ItemFilledBarrel = content.Load<Texture2D>("Art/Items/FilledBarrel");
             ItemWeapon = content.Load<Texture2D>("Art/Items/Weapon");
             ItemPegLeg = content.Load<Texture2D>("Art/Items/PegLeg");
             ItemCompass = content.Load<Texture2D>("Art/Items/Compass");
+            ItemFishingRod = content.Load<Texture2D>("Art/Items/FishingRod");
+            ItemAnchor = content.Load<Texture2D>("Art/Items/Anchor");
+            ItemRumBarrel = content.Load<Texture2D>("Art/Items/RumBarrel");
 
             // Inventory textures
             Selected = content.Load<Texture2D>("Art/Items/Selected");
@@ -122,11 +134,15 @@ namespace GameLab
             // Building textures
             Forest = content.Load<Texture2D>("Art/Buildings/Forest");
             Mine = content.Load<Texture2D>("Art/Buildings/Mine");
+            RopeMaker = content.Load<Texture2D>("Art/Buildings/RopeMaker");
             Well = content.Load<Texture2D>("Art/Buildings/Well");
             Cooper = content.Load<Texture2D>("Art/Buildings/Cooper");
             Smith = content.Load<Texture2D>("Art/Buildings/Smith");
             Carpenter = content.Load<Texture2D>("Art/Buildings/Carpenter");
             Market = content.Load<Texture2D>("Art/Buildings/Market");
+            FishingShop = content.Load<Texture2D>("Art/Buildings/FishingShop");
+            AnchorSmith = content.Load<Texture2D>("Art/Buildings/AnchorSmith");
+            Brewery = content.Load<Texture2D>("Art/Buildings/Brewery");
             Tutorial = content.Load<Texture2D>("Art/Buildings/Tutorial");
             ChangingRoom = content.Load<Texture2D>("Art/Buildings/ChangingRoom");
 
