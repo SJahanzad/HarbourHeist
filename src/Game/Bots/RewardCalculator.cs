@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 namespace GameLab
@@ -38,7 +39,7 @@ namespace GameLab
             if(_oldState is null) {
                 return false;
             }
-            return _currentState.OrderList != _oldState.OrderList;
+            return !(_currentState.OrderList.SequenceEqual(_oldState.OrderList));
         }
 
         private bool MinDistanceNotCovered() {

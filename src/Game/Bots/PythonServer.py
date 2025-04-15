@@ -1,6 +1,6 @@
 import random
-import gym
-from gym.spaces import Discrete, Dict
+import gymnasium as gym
+from gymnasium.spaces import MultiDiscrete
 import numpy as np
 import socket
 import json
@@ -15,6 +15,7 @@ class MonoGameEnv(gym.Env):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.connect((host, port))
 
+        """
         self.action_space = dict({
             # player 1:
             "move": Discrete(5),  # [none, up, down, left, right]
@@ -33,6 +34,25 @@ class MonoGameEnv(gym.Env):
             "DropItem2": Discrete(2),     
             "UsePowerUp2": Discrete(2)
         })
+        """
+
+        self.action_space = MultiDiscrete([
+            # player 1
+            5,  # move, [none, up, down, left, right]
+            3,  # inventory, [none, left, right]
+            # 0 = no action, 1 = action 
+            2,  # Dash
+            2,  # PickUpItem
+            2,  # DropItem
+            2,  # UsePowerUp
+            # player 2
+            5,  # move2
+            3,  # inventory2
+            2,  # Dash2
+            2,  # PickUpItem2
+            2,  # DropItem2
+            2   # UsePowerUp2
+        ])
 
         self.observation_space = gym.spaces.Box(
             low=-np.inf, 
@@ -60,10 +80,12 @@ class MonoGameEnv(gym.Env):
         data = self.sock.recv(4096).decode("utf-8")
         return json.loads(data)
 
-    def reset(self):
+    def reset(self, seed=None, **kwargs):
         self.send_json({ "reset": True })
         response = self.recv_json()
-        return np.array(response["state"], dtype=np.float32)
+        state = self.parseState(response["state"])
+        metadata = ""
+        return state, metadata
 
     def step(self, action):
 
@@ -123,9 +145,9 @@ class MonoGameEnv(gym.Env):
                 1,   # shipdistance
             ), 
         """
-        # we get an array of two states:
         if state == "":
-            return np.array([], dtype=np.float32)
+            return np.zeros((15 + 4 + 3 + 4 + 1 + 4 + 3 + 4 + 1))
+
         
         state = json.loads(state) 
         print(f"state: {state}")
@@ -176,18 +198,26 @@ class MonoGameEnv(gym.Env):
             "DropItem2": Discrete(2),     
             "UsePowerUp2": Discrete(2)
         """
-        #pull out action2:
+        action = action.tolist() 
+        # convert multidiscrete into two actions
+        action1 = {
+            "move": action[0],  # Player 1 move
+            "inventory": action[1],  # Player 1 inventory
+            "Dash": action[2],  # Player 1 Dash
+            "PickUpItem": action[3],  # Player 1 PickupItem
+            "DropItem": action[4],  # Player 1 DropItem
+            "UsePowerUp": action[5],  # Player 1 UsePowerUp
+        }
         action2 = {
-            "move" : action["move2"],
-            "inventory" : action["inventory2"],
-            "Dash" : action["Dash2"],
-            "PickUpItem" : action["PickUpItem2"],
-            "DropItem" : action["DropItem2"],
-            "UsePowerUp" : action["UsePowerUp2"]
-        } # and remove them from action:
-        for key in ["move2", "inventory2", "Dash2", "PickUpItem2", "DropItem2", "UsePowerUp2"]: del action[key]
+            "move": action[6],  # Player 2 move
+            "inventory": action[7],  # Player 2 inventory
+            "Dash": action[8],  # Player 2 Dash
+            "PickUpItem": action[9],  # Player 2 PickupItem
+            "DropItem": action[10],  # Player 2 DropItem
+            "UsePowerUp": action[11],  # Player 2 UsePowerUp
+        }
 
-        action1 = self.expandAction(action)
+        action1 = self.expandAction(action1)
         action2 = self.expandAction(action2)
 
         return action1, action2
@@ -233,6 +263,36 @@ class MonoGameEnv(gym.Env):
         return  self.parseAction(action)
 
 
+"""
+from stable_baselines3 import PPO
+
+if __name__ == "__main__":
+    # Initialize environment
+    env = MonoGameEnv()
+
+    # Initialize PPO model with the environment
+    model = PPO("MlpPolicy", env, verbose=1)
+
+    # Train the model
+    model.learn(total_timesteps=100_000)
+
+    # Optionally: save the trained model
+    model.save("ppo_monogame_model")
+
+    # Test the trained model
+    obs = env.reset()
+    done = False
+    total_reward = 0
+    while not done:
+        action, _states = model.predict(obs, deterministic=True)
+        obs, reward, done, info = env.step(action)
+        total_reward += reward
+        print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
+
+    print(f"Total reward: {total_reward}")
+    env.close()
+"""
+
 if __name__ == "__main__":
     env = MonoGameEnv()
     # obs = env.reset()
@@ -241,7 +301,7 @@ if __name__ == "__main__":
     total_reward = 0
 
     while not done:
-        action = action = {key: space.sample() for key, space in env.action_space.items()}
+        action = env.action_space.sample()
 
         state, reward, done, _ = env.step(action)
         total_reward += reward
@@ -249,14 +309,3 @@ if __name__ == "__main__":
 
     print(f"Total reward: {total_reward}")
     env.close()
-
-
-"""
-
-from stable_baselines3 import PPO
-
-env = MonoGameEnv()
-model = PPO("MlpPolicy", env, verbose=1)
-model.learn(total_timesteps=100_000)
-
-"""

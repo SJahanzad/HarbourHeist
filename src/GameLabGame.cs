@@ -127,8 +127,8 @@ namespace GameLab
                 _graphics.PreferredBackBufferHeight = 1080;
                 _graphics.IsFullScreen = true;
             } else {
-                _graphics.PreferredBackBufferWidth = 480;
-                _graphics.PreferredBackBufferHeight = 270;
+                _graphics.PreferredBackBufferWidth = 960;
+                _graphics.PreferredBackBufferHeight = 540;
                 _graphics.IsFullScreen = false;
             }
             _graphics.HardwareModeSwitch = false;

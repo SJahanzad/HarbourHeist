@@ -51,6 +51,7 @@ namespace GameLab
         private Player[] _players;
         private RewardCalculator[] _rewards;
         public bool Connected;
+        private string _resetMessage;
 
         public RLServer(int port, Player[] players)
         {
@@ -107,8 +108,11 @@ namespace GameLab
         }
 
         public void UpdateBots(GameState gameState) {
-            string input = "";
-            input = Receive();
+            string input = Receive();
+            Console.WriteLine(input);
+            if(input.Contains("reset")) {
+                return;
+            }
             bool doneCondition = gameState == GameState.GameOver;
             if (input != null)
             {
