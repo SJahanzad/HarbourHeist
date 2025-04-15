@@ -127,6 +127,7 @@ namespace GameLab
             ));
 
             SpriteBatch = new SpriteBatchWrapper(_game, graphics, Camera);
+            SpriteBatch.LoadContent();
 
             // Read in object layer
             var objectLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("objects");
@@ -291,7 +292,7 @@ namespace GameLab
             DrawPowerups(gameTime);
             DrawDropped(gameTime);
             AnimationManager.DrawAnimations(SpriteBatch, gameTime);
-            
+
             for (int i = 0; i < Texts.Count; i++) {
                 SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, 2f);
             }

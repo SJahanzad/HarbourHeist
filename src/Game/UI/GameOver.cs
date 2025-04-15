@@ -1,4 +1,4 @@
-using FontStashSharp.RichText;
+using Microsoft.Xna.Framework;
 using Myra.Graphics2D;
 using Myra.Graphics2D.UI;
 
@@ -6,14 +6,16 @@ namespace GameLab
 {
     public class GameOver
     {
-        private GameLabGame Game { get; set; }
-        private UI UI { get; set; }
-        public Panel Panel { get; set; }
+        private GameLabGame _game;
+        private UI _ui;
+        private Panel _panel;
         public int TeamIndex { get; set; }
+        private MenuButtonGroup _buttons;
 
-        public GameOver(GameLabGame game, UI ui, int teamIndex){
-            Game = game;
-            UI = ui;
+        public GameOver(GameLabGame game, UI ui, int teamIndex)
+        {
+            _game = game;
+            _ui = ui;
             TeamIndex = teamIndex;
         }
 
@@ -22,7 +24,7 @@ namespace GameLab
             Label gameOverLabel = new()
             {
                 Text = "Game Over",
-                Font = UI.FontSystem.GetFont(150),
+                Font = _ui.FontSystem.GetFont(150),
                 Padding = new Thickness(0, 0, 0, 150),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
@@ -30,23 +32,39 @@ namespace GameLab
             Label teamWonLabel = new()
             {
                 Text = teamWonText,
-                Font = UI.FontSystem.GetFont(50),
+                Font = _ui.FontSystem.GetFont(50),
                 HorizontalAlignment = HorizontalAlignment.Center
             };
+
             VerticalStackPanel centered = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            Panel = new()
+
+            var buttons = new MenuButton[2];
+            buttons[0] = new(
+                "New game",
+                _ui,
+                (sender, args) => { _game.EnterLobby(); }
+            );
+            buttons[1] = new(
+                "Quit",
+                _ui,
+                (sender, args) => { _game.Exit(); }
+            );
+            _buttons = new(_ui, buttons);
+
+            centered.Widgets.Add(gameOverLabel);
+            centered.Widgets.Add(teamWonLabel);
+            centered.Widgets.Add(_buttons.Widget);
+
+            _panel = new()
             {
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-
-            centered.Widgets.Add(gameOverLabel);
-            centered.Widgets.Add(teamWonLabel);
-            Panel.Widgets.Add(centered);
+            _panel.Widgets.Add(centered);
         }
 
         public void Draw()
@@ -54,13 +72,13 @@ namespace GameLab
 
         }
 
-        public void Update()
+        public void Update(GameTime gameTime)
         {
-            if(UI.Desktop.Root != Panel)
+            if (_ui.Desktop.Root != _panel)
             {
-                UI.Desktop.Root = Panel;
-                UI.Desktop.Render();
+                _ui.Desktop.Root = _panel;
             }
+            _buttons.Update(gameTime);
         }
     }
 }

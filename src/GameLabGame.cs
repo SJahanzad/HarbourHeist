@@ -1,6 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using nkast.Aether.Physics2D.Dynamics;
 using AetherPhysics = nkast.Aether.Physics2D.Common;
 using System;
@@ -92,6 +91,10 @@ namespace GameLab
         // Physics
         public World World { get; private set; }
 
+        // Render targets
+        public RenderTarget2D SceneRenderTarget { get; private set; }
+        public RenderTarget2D BlurRenderTarget { get; private set; }
+
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -123,8 +126,8 @@ namespace GameLab
 
             // Set screen size
             if(false) {
-                _graphics.PreferredBackBufferWidth = 1920;
-                _graphics.PreferredBackBufferHeight = 1080;
+                _graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
+                _graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
                 _graphics.IsFullScreen = true;
             } else {
                 _graphics.PreferredBackBufferWidth = 960;
@@ -180,6 +183,17 @@ namespace GameLab
             // Sound
             SoundManager.LoadContent(Content);
 
+            // Render targets
+            int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
+            int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
+
+            SceneRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
+            BlurRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
+
             // UI
             UI.Initialize();
         }
@@ -215,7 +229,7 @@ namespace GameLab
                 UpdateNPCs(gameTime);
 
                 World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
-                UpdateWin();
+                UpdateWin(gameTime);
             }
         }
 
@@ -316,50 +330,50 @@ namespace GameLab
             }
         }
 
-        private void UpdateWin() {
+        private void UpdateWin(GameTime gameTime) {
             if (CurrentMapManager == null) return;
             var ship0 = CurrentMapManager.Ship0;
             var ship1 = CurrentMapManager.Ship1;
             if((GameState != GameState.InGame && GameState != GameState.Tutorial) || ship0 == null || ship1 == null) return;
-            
+
             if (ship0.IsReady)
             {
-                if (GameState == GameState.Tutorial) {
-                    this.EnterLobby();
-                } else {
-                    NextGameState = GameState.GameOver;
-                    WinnerIndex = 0;
-                }
+                WinGame(0);
             }
             else if(ship1.IsReady)
             {
-                if (GameState == GameState.Tutorial) {
-                    this.EnterLobby();
-                } else {
-                    NextGameState = GameState.GameOver;
-                    WinnerIndex = 1;
-                }
+                WinGame(1);
             }
         }
 
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.Black);
-            
+
             if(CurrentMapManager == null)
             {
                 UI.Draw();
                 return;
             }
-            
-            CurrentMapManager.Draw(gameTime);
+
             var spriteBatch = CurrentMapManager.SpriteBatch;
+
+            spriteBatch.BeginDrawing(GameState == GameState.GameOver);
+            CurrentMapManager.Draw(gameTime);
+
             spriteBatch.Begin();
             DrawNPCs(spriteBatch, gameTime);
             DrawPlayers(spriteBatch, gameTime);
             PlayerInfo.Draw(spriteBatch, gameTime);
+            spriteBatch.End();
+
+            spriteBatch.EndDrawing();
+
+            spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
+
+            base.Draw(gameTime);
         }
 
         private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
@@ -470,6 +484,21 @@ namespace GameLab
             }
 
             NextGameState = GameState.MainMenu;
+        }
+
+        /*
+         * Win game
+         * @param winner: 0 for team 0, 1 for team 1
+         */
+        public void WinGame(int winnerIndex)
+        {
+            if (GameState == GameState.Tutorial) {
+                this.EnterLobby();
+            } else {
+                NextGameState = GameState.GameOver;
+                WinnerIndex = 0;
+            }
+
         }
     }
 }
