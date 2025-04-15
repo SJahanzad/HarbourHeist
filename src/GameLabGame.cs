@@ -142,7 +142,11 @@ namespace GameLab
             // State management
             _previousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
-            NextGameState = GameState.MainMenu;
+            if(_rlMode) {
+                NextGameState = GameState.InGame;
+            } else {
+                NextGameState = GameState.MainMenu;
+            }
 
             AllPlayerInput.Initialize(_rlMode);
             base.Initialize();
