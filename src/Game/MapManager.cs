@@ -432,11 +432,17 @@ namespace GameLab
                 var tileName = PropertyMap[gid]["Name"].value;
                 switch (tileName)
                 {
-                    case "path":
+                    case "pier":
                         Map[y, x] = new Path(_game, x, y, 1, 1);
                         break;
                     case "water":
                         Map[y, x] = new Water(_game, x, y, 1, 1);
+                        break;
+                    case "sand":
+                        Map[y, x] = new Path(_game, x, y, 1, 1);
+                        break;
+                    case "grass":
+                        Map[y, x] = new Path(_game, x, y, 1, 1);
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown tile type: " + tileName + " at " + x + ", " + y + "(assuming water)");
