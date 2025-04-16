@@ -94,28 +94,28 @@
 </data>
  </layer>
  <objectgroup id="3" name="objects">
-  <object id="1" x="291.642" y="326.1">
+  <object id="1" x="291.642" y="292.6">
    <properties>
     <property name="Name" value="spawn"/>
     <property name="Team" value="dark"/>
    </properties>
    <point/>
   </object>
-  <object id="2" x="393.599" y="331.67">
+  <object id="2" x="396.599" y="297.17">
    <properties>
     <property name="Name" value="spawn"/>
     <property name="Team" value="light"/>
    </properties>
    <point/>
   </object>
-  <object id="3" x="253.269" y="327.993">
+  <object id="3" x="250.269" y="292.993">
    <properties>
     <property name="Name" value="spawn"/>
     <property name="Team" value="dark"/>
    </properties>
    <point/>
   </object>
-  <object id="4" x="346.05" y="332.325">
+  <object id="4" x="343.05" y="297.325">
    <properties>
     <property name="Name" value="spawn"/>
     <property name="Team" value="light"/>

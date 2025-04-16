@@ -368,7 +368,7 @@ namespace GameLab
                 var width = GetBuildingPropertyOrDefault(gid, "Width", 1);
                 var height = GetBuildingPropertyOrDefault(gid, "Height", 1);
 
-                y -= height - 1; // The y coordinate is the bottom left corner of the building
+                // y -= height - 1; // The y coordinate is the bottom left corner of the building
 
                 // Get buliding
                 Building building = null;

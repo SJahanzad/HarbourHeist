@@ -15,6 +15,7 @@
  </tile>
  <tile id="2" x="0" y="0" width="64" height="64">
   <properties>
+   <property name="Height" type="int" value="2"/>
    <property name="Name" value="ship_dark"/>
    <property name="Width" type="int" value="2"/>
   </properties>
@@ -28,6 +29,7 @@
  </tile>
  <tile id="4" x="0" y="0" width="64" height="64">
   <properties>
+   <property name="Height" type="int" value="2"/>
    <property name="Name" value="ship_light"/>
    <property name="Width" type="int" value="2"/>
   </properties>
@@ -35,6 +37,7 @@
  </tile>
  <tile id="5" x="0" y="0" width="64" height="64">
   <properties>
+   <property name="Height" type="int" value="2"/>
    <property name="Name" value="lobby_dark"/>
    <property name="Width" type="int" value="2"/>
   </properties>
@@ -42,6 +45,7 @@
  </tile>
  <tile id="6" x="0" y="0" width="64" height="64">
   <properties>
+   <property name="Height" type="int" value="2"/>
    <property name="Name" value="lobby_light"/>
    <property name="Width" type="int" value="2"/>
   </properties>

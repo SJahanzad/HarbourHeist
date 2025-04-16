@@ -1,7 +1,8 @@
-using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.Graphics;
+using Physics = nkast.Aether.Physics2D.Common;
+using nkast.Aether.Physics2D.Dynamics;
 
 namespace GameLab
 {
@@ -29,6 +30,23 @@ namespace GameLab
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             base.DrawAnimated(spriteBatch, AnimatedSprite);
+        }
+
+        public void AddToWorld()
+        {
+            var tileSize = Constants.TileSize;
+
+            var body = _game.World.CreateRectangle(
+                Width,
+                1,
+                1f,
+                new Physics.Vector2(
+                    SquareX + Width * 0.5f,
+                    SquareY + 0.5f
+                ),
+                0f,
+                BodyType.Static
+            );
         }
     }
 }

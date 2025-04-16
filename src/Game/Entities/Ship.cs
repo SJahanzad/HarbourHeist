@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.Graphics;
+using nkast.Aether.Physics2D.Dynamics;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
@@ -54,7 +55,6 @@ namespace GameLab
             TeamIndex = teamIndex;
 
             AnimatedSprite = new AnimatedSprite(TeamIndex == 0 ? Art.ShipDark : Art.ShipLight, "idle");
-
         }
 
         public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
@@ -169,6 +169,23 @@ namespace GameLab
             Storage[item]++;
 
             return true;
+        }
+        
+        public void AddToWorld()
+        {
+            var tileSize = Constants.TileSize;
+
+            var body = _game.World.CreateRectangle(
+                Width,
+                1,
+                1f,
+                new Physics.Vector2(
+                    SquareX + Width * 0.5f,
+                    SquareY + 0.5f
+                ),
+                0f,
+                BodyType.Static
+            );
         }
     }
 }
