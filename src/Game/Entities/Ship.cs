@@ -22,14 +22,16 @@ namespace GameLab
             GameLabGame game,
             int squareX,
             int squareY,
+            int width, 
+            int height,
             int teamIndex,
             string? mapName
         ) : base(
                 game, 
                 squareX, 
                 squareY, 
-                2,
-                2
+                width,
+                height
             )
         {
 

@@ -74,6 +74,12 @@ namespace GameLab
                 {
                     int gid = firstGID + tile.id;
 
+                    // Skip empty tiles
+                    if (gid == 0)
+                    {
+                        continue;
+                    }
+
                     var properties = tile.properties;
                     PropertyMap[gid] = new Dictionary<string, TiledProperty>();
 
@@ -82,7 +88,6 @@ namespace GameLab
                         PropertyMap[gid][property.name] = property;
                     }
                 }
-
             }
         }
 
@@ -337,6 +342,12 @@ namespace GameLab
                 var y = tile.Y;
                 var gid = tile.GlobalIdentifier;
 
+                if (Map[y, x] != null)
+                {
+                    // Building already exists
+                    continue;
+                }
+
                 if (gid == 0)
                 {
                     // Empty tile
@@ -345,61 +356,98 @@ namespace GameLab
 
                 var properties = PropertyMap[gid];
 
+                // Get tile name
                 if (!properties.ContainsKey("Name"))
                 {
                     System.Console.WriteLine("WARNING: No property \"Name\" for tile at " + x + ", " + y);
                     continue;
                 }
-
                 var tileName = properties["Name"].value;
+
+                // Get width and height
+                var width = -1;
+                var height = -1;
+                if (!properties.ContainsKey("Width"))
+                {
+                    width = 1;
+                }
+                else
+                {
+                    width = Int32.Parse(properties["Width"].value);
+                }
+                if (!properties.ContainsKey("Height"))
+                {
+                    height = 1;
+                }
+                else
+                {
+                    height = Int32.Parse(properties["Height"].value);
+                }
+
+                // Get buliding
+                Building building = null;
                 switch (tileName)
                 {
                     case "cooper":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
                         break;
                     case "well":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Well));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Well));
                         break;
                     case "smith":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
                         break;
                     case "carpenter":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter));
                         break;
                     case "market":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Market));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Market));
                         break;
                     case "mine":
-                        Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Iron);
+                        building = new ItemSourceBuilding(_game, x, y, width, height, Item.Iron);
                         break;
                     case "forest":
-                        Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Wood);
+                        building = new ItemSourceBuilding(_game, x, y, width, height, Item.Wood);
                         break;
                     case "lobby_dark":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
+                        building = new LobbyShip(_game, x, y, width, height, _game.Team0);
                         break;
                     case "ship_dark":
-                        Ship shipDark = new Ship(_game, x, y, 0, mapName);
-                        Map[y, x] = shipDark;
+                        Ship shipDark = new Ship(_game, x, y, width, height, 0, mapName);
+                        building = shipDark;
                         Ship0 = shipDark;
                         break;
                     case "lobby_light":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
+                        building = new LobbyShip(_game, x, y, width, height, _game.Team1);
                         break;
                     case "ship_light":
-                        Ship shipLight = new Ship(_game, x, y, 1, mapName);
-                        Map[y, x] = shipLight;
+                        Ship shipLight = new Ship(_game, x, y, width, height, 1, mapName);
+                        building = shipLight;
                         Ship1 = shipLight;
                         break;
                     case "tutorial":
-                        Map[y, x] = new TutorialBuilding(_game, x, y);
+                        building = new TutorialBuilding(_game, x, y, width, height);
                         break;
                     case "changing_room":
-                        Map[y, x] = new ChangingRoom(_game, x, y);
+                        building = new ChangingRoom(_game, x, y, width, height);
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);
                         break;
+                }
+
+                for (int deltaX = 0; deltaX < width; deltaX++)
+                {
+                    for (int deltaY = 0; deltaY < height; deltaY++)
+                    {
+                        if (Map[y + deltaY, x + deltaX] != null)
+                        {
+                            System.Console.WriteLine("WARNING: Found building at " + x + ", " + y + " that overlaps with another building");
+                            continue;
+                        }
+
+                        Map[y + deltaY, x + deltaX] = building;
+                    }
                 }
             }
 

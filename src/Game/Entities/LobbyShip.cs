@@ -11,14 +11,14 @@ namespace GameLab
         private Texture2D texture { get; set; }
         private AnimatedSprite AnimatedSprite { get; set; }
 
-        public LobbyShip(GameLabGame game, int squareX, int squareY, Team team) 
-            : base(game, squareX, squareY, 2, 2)
+        public LobbyShip(GameLabGame game, int squareX, int squareY, int width, int height, Team team)
+            : base(game, squareX, squareY, width, height)
         {
             Team = team;
             AnimatedSprite = new AnimatedSprite(
-                                Team.TeamNumber == 0 ? Art.LobbyShipDark : Art.LobbyShipLight,
-                                "idle"
-                            );
+                Team.TeamNumber == 0 ? Art.LobbyShipDark : Art.LobbyShipLight,
+                "idle"
+            );
         }
 
         public override void Update(GameTime gameTime)
