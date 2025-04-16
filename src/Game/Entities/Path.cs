@@ -13,9 +13,7 @@ namespace GameLab
             int width,
             int height
         ) : base(game, squareX, squareY, width, height)
-        {
-            this.Solid = false;
-        }
+        { }
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="68" tileheight="64" tilecount="13" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="14" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -13,9 +13,10 @@
   </properties>
   <image source="../Art/Buildings/Mine.png" width="32" height="32"/>
  </tile>
- <tile id="2" x="0" y="0" width="65" height="64">
+ <tile id="2" x="0" y="0" width="64" height="64">
   <properties>
    <property name="Name" value="ship_dark"/>
+   <property name="Width" type="int" value="2"/>
   </properties>
   <image source="../Art/Ship/ShipDark.png" width="512" height="64"/>
  </tile>
@@ -25,23 +26,31 @@
   </properties>
   <image source="../Art/Buildings/Forest.png" width="32" height="32"/>
  </tile>
- <tile id="4" x="0" y="0" width="66" height="64">
+ <tile id="4" x="0" y="0" width="64" height="64">
   <properties>
    <property name="Name" value="ship_light"/>
+   <property name="Width" type="int" value="2"/>
   </properties>
   <image source="../Art/Ship/ShipLight.png" width="512" height="64"/>
  </tile>
- <tile id="5" x="0" y="0" width="67" height="64">
+ <tile id="5" x="0" y="0" width="64" height="64">
   <properties>
    <property name="Name" value="lobby_dark"/>
+   <property name="Width" type="int" value="2"/>
   </properties>
   <image source="../Art/Ship/LobbyShipDark.png" width="512" height="64"/>
  </tile>
- <tile id="6" x="0" y="0" width="68" height="64">
+ <tile id="6" x="0" y="0" width="64" height="64">
   <properties>
    <property name="Name" value="lobby_light"/>
+   <property name="Width" type="int" value="2"/>
   </properties>
   <image source="../Art/Ship/LobbyShipLight.png" width="512" height="64"/>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="14.7273" y="40.3636">
+    <polygon points="0,0 -0.181818,12.0909 7.45455,20.8182 46.1818,21.1818 49,17.7273 49,-3.18182 45.8182,-4.90909 9,-4.90909"/>
+   </object>
+  </objectgroup>
  </tile>
  <tile id="7">
   <properties>
@@ -78,5 +87,13 @@
    <property name="Name" value="changing_room"/>
   </properties>
   <image source="../Art/Buildings/ChangingRoom.png" width="32" height="32"/>
+ </tile>
+ <tile id="13">
+  <properties>
+   <property name="Height" type="int" value="2"/>
+   <property name="Name" value="generic"/>
+   <property name="Width" type="int" value="2"/>
+  </properties>
+  <image source="../Art/Buildings/BigBuilding.png" width="64" height="64"/>
  </tile>
 </tileset>

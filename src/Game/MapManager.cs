@@ -338,8 +338,8 @@ namespace GameLab
             // TODO: Hanlde buildings that can be more than 1 tile big
             foreach (var tile in buildingLayer.Tiles)
             {
-                var x = tile.X;
-                var y = tile.Y;
+                int x = tile.X;
+                int y = tile.Y;
                 var gid = tile.GlobalIdentifier;
 
                 if (Map[y, x] != null)
@@ -365,24 +365,10 @@ namespace GameLab
                 var tileName = properties["Name"].value;
 
                 // Get width and height
-                var width = -1;
-                var height = -1;
-                if (!properties.ContainsKey("Width"))
-                {
-                    width = 1;
-                }
-                else
-                {
-                    width = Int32.Parse(properties["Width"].value);
-                }
-                if (!properties.ContainsKey("Height"))
-                {
-                    height = 1;
-                }
-                else
-                {
-                    height = Int32.Parse(properties["Height"].value);
-                }
+                var width = GetBuildingPropertyOrDefault(gid, "Width", 1);
+                var height = GetBuildingPropertyOrDefault(gid, "Height", 1);
+
+                y -= height - 1; // The y coordinate is the bottom left corner of the building
 
                 // Get buliding
                 Building building = null;
@@ -436,20 +422,39 @@ namespace GameLab
                         break;
                 }
 
-                for (int deltaX = 0; deltaX < width; deltaX++)
-                {
-                    for (int deltaY = 0; deltaY < height; deltaY++)
-                    {
-                        if (Map[y + deltaY, x + deltaX] != null)
-                        {
-                            System.Console.WriteLine("WARNING: Found building at " + x + ", " + y + " that overlaps with another building");
-                            continue;
-                        }
-
-                        Map[y + deltaY, x + deltaX] = building;
-                    }
-                }
+                AddBuildingToMap(building, x, y, width, height);
             }
+
+            // Go through generic buildings layer
+            var genericBuildingsLayer = _tiledMap.GetLayer<TiledMapTileLayer>("generic-buildings");
+            foreach (var tile in genericBuildingsLayer.Tiles)
+            {
+                var x = (int)tile.X;
+                var y = (int)tile.Y;
+                var gid = tile.GlobalIdentifier;
+
+                if (Map[y, x] != null)
+                {
+                    // Building already exists
+                    continue;
+                }
+
+                if (gid == 0)
+                {
+                    // Empty tile
+                    continue;
+                }
+
+                var width = GetBuildingPropertyOrDefault(gid, "Width", 1);
+                var height = GetBuildingPropertyOrDefault(gid, "Height", 1);
+            
+                y -= height - 1; // The y coordinate is the bottom left corner of the building
+
+                var building = new GenericBuilding(_game, x, y, width, height);
+
+                AddBuildingToMap(building, x, y, width, height);
+            }
+
 
             // Go through protoype layer to add paths, water, ...
             foreach (var tile in prototypeLayer.Tiles)
@@ -500,6 +505,28 @@ namespace GameLab
                         break;
                 }
             }
+        }
+
+        private void AddBuildingToMap(Building building, int x, int y, int width, int height)
+        {
+            // The x and y coordinates are the bottom left corner of the building
+            for (int deltaX = 0; deltaX < width; deltaX++)
+            {
+                for (int deltaY = 0; deltaY < height; deltaY++)
+                {
+                    Map[y + deltaY, x + deltaX] = building;
+                }
+            }
+        }
+
+        private T GetBuildingPropertyOrDefault<T>(int gid, string propertyName, T defaultValue)
+        {
+            if (PropertyMap.ContainsKey(gid) && PropertyMap[gid].ContainsKey(propertyName))
+            {
+                var property = PropertyMap[gid][propertyName];
+                return (T)Convert.ChangeType(property.value, typeof(T));
+            }
+            return defaultValue;
         }
 
         /**
