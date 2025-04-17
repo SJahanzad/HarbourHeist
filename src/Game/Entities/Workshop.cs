@@ -75,8 +75,10 @@ namespace GameLab
             GameLabGame game,
             int squareX,
             int squareY,
+            int width,
+            int height,
             WorkshopConfig config
-        ) : base(game, squareX, squareY, config.Width, config.Height)
+        ) : base(game, squareX, squareY, width, height)
         {
             _config = config;
 

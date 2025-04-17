@@ -74,6 +74,12 @@ namespace GameLab
                 {
                     int gid = firstGID + tile.id;
 
+                    // Skip empty tiles
+                    if (gid == 0)
+                    {
+                        continue;
+                    }
+
                     var properties = tile.properties;
                     PropertyMap[gid] = new Dictionary<string, TiledProperty>();
 
@@ -82,7 +88,6 @@ namespace GameLab
                         PropertyMap[gid][property.name] = property;
                     }
                 }
-
             }
         }
 
@@ -333,9 +338,15 @@ namespace GameLab
             // TODO: Hanlde buildings that can be more than 1 tile big
             foreach (var tile in buildingLayer.Tiles)
             {
-                var x = tile.X;
-                var y = tile.Y;
+                int x = tile.X;
+                int y = tile.Y;
                 var gid = tile.GlobalIdentifier;
+
+                if (Map[y, x] != null)
+                {
+                    // Building already exists
+                    continue;
+                }
 
                 if (gid == 0)
                 {
@@ -345,63 +356,105 @@ namespace GameLab
 
                 var properties = PropertyMap[gid];
 
+                // Get tile name
                 if (!properties.ContainsKey("Name"))
                 {
                     System.Console.WriteLine("WARNING: No property \"Name\" for tile at " + x + ", " + y);
                     continue;
                 }
-
                 var tileName = properties["Name"].value;
+
+                // Get width and height
+                var width = GetBuildingPropertyOrDefault(gid, "Width", 1);
+                var height = GetBuildingPropertyOrDefault(gid, "Height", 1);
+
+                // y -= height - 1; // The y coordinate is the bottom left corner of the building
+
+                // Get buliding
+                Building building = null;
                 switch (tileName)
                 {
                     case "cooper":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
                         break;
                     case "well":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Well));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Well));
                         break;
                     case "smith":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
                         break;
                     case "carpenter":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter));
                         break;
                     case "market":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Market));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Market));
                         break;
                     case "mine":
-                        Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Iron);
+                        building = new ItemSourceBuilding(_game, x, y, width, height, Item.Iron);
                         break;
                     case "forest":
-                        Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Wood);
+                        building = new ItemSourceBuilding(_game, x, y, width, height, Item.Wood);
                         break;
                     case "lobby_dark":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
+                        building = new LobbyShip(_game, x, y, width, height, _game.Team0);
                         break;
                     case "ship_dark":
-                        Ship shipDark = new Ship(_game, x, y, 0, mapName);
-                        Map[y, x] = shipDark;
+                        Ship shipDark = new Ship(_game, x, y, width, height, 0, mapName);
+                        building = shipDark;
                         Ship0 = shipDark;
                         break;
                     case "lobby_light":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
+                        building = new LobbyShip(_game, x, y, width, height, _game.Team1);
                         break;
                     case "ship_light":
-                        Ship shipLight = new Ship(_game, x, y, 1, mapName);
-                        Map[y, x] = shipLight;
+                        Ship shipLight = new Ship(_game, x, y, width, height, 1, mapName);
+                        building = shipLight;
                         Ship1 = shipLight;
                         break;
                     case "tutorial":
-                        Map[y, x] = new TutorialBuilding(_game, x, y);
+                        building = new TutorialBuilding(_game, x, y, width, height);
                         break;
                     case "changing_room":
-                        Map[y, x] = new ChangingRoom(_game, x, y);
+                        building = new ChangingRoom(_game, x, y, width, height);
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);
                         break;
                 }
+
+                AddBuildingToMap(building, x, y, width, height);
             }
+
+            // Go through generic buildings layer
+            var genericBuildingsLayer = _tiledMap.GetLayer<TiledMapTileLayer>("generic-buildings");
+            foreach (var tile in genericBuildingsLayer.Tiles)
+            {
+                var x = (int)tile.X;
+                var y = (int)tile.Y;
+                var gid = tile.GlobalIdentifier;
+
+                if (Map[y, x] != null)
+                {
+                    // Building already exists
+                    continue;
+                }
+
+                if (gid == 0)
+                {
+                    // Empty tile
+                    continue;
+                }
+
+                var width = GetBuildingPropertyOrDefault(gid, "Width", 1);
+                var height = GetBuildingPropertyOrDefault(gid, "Height", 1);
+            
+                y -= height - 1; // The y coordinate is the bottom left corner of the building
+
+                var building = new GenericBuilding(_game, x, y, width, height);
+
+                AddBuildingToMap(building, x, y, width, height);
+            }
+
 
             // Go through protoype layer to add paths, water, ...
             foreach (var tile in prototypeLayer.Tiles)
@@ -432,11 +485,17 @@ namespace GameLab
                 var tileName = PropertyMap[gid]["Name"].value;
                 switch (tileName)
                 {
-                    case "path":
+                    case "pier":
                         Map[y, x] = new Path(_game, x, y, 1, 1);
                         break;
                     case "water":
                         Map[y, x] = new Water(_game, x, y, 1, 1);
+                        break;
+                    case "sand":
+                        Map[y, x] = new Path(_game, x, y, 1, 1);
+                        break;
+                    case "grass":
+                        Map[y, x] = new Path(_game, x, y, 1, 1);
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown tile type: " + tileName + " at " + x + ", " + y + "(assuming water)");
@@ -446,6 +505,28 @@ namespace GameLab
                         break;
                 }
             }
+        }
+
+        private void AddBuildingToMap(Building building, int x, int y, int width, int height)
+        {
+            // The x and y coordinates are the bottom left corner of the building
+            for (int deltaX = 0; deltaX < width; deltaX++)
+            {
+                for (int deltaY = 0; deltaY < height; deltaY++)
+                {
+                    Map[y + deltaY, x + deltaX] = building;
+                }
+            }
+        }
+
+        private T GetBuildingPropertyOrDefault<T>(int gid, string propertyName, T defaultValue)
+        {
+            if (PropertyMap.ContainsKey(gid) && PropertyMap[gid].ContainsKey(propertyName))
+            {
+                var property = PropertyMap[gid][propertyName];
+                return (T)Convert.ChangeType(property.value, typeof(T));
+            }
+            return defaultValue;
         }
 
         /**
