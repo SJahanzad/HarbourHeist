@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="14" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="23" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -99,5 +99,32 @@
    <property name="Width" type="int" value="2"/>
   </properties>
   <image source="../Art/Buildings/BigBuilding.png" width="64" height="64"/>
+ </tile>
+ <tile id="14">
+  <image source="../Art/Buildings/Wall/Wall0.png" width="32" height="32"/>
+ </tile>
+ <tile id="15">
+  <image source="../Art/Buildings/Wall/Wall1.png" width="32" height="32"/>
+ </tile>
+ <tile id="16">
+  <image source="../Art/Buildings/Wall/Wall2.png" width="32" height="32"/>
+ </tile>
+ <tile id="17">
+  <image source="../Art/Buildings/Wall/Wall3.png" width="32" height="32"/>
+ </tile>
+ <tile id="18">
+  <image source="../Art/Buildings/Wall/Wall4.png" width="32" height="32"/>
+ </tile>
+ <tile id="19">
+  <image source="../Art/Buildings/Wall/Wall5.png" width="32" height="32"/>
+ </tile>
+ <tile id="20">
+  <image source="../Art/Buildings/Wall/Wall6.png" width="32" height="32"/>
+ </tile>
+ <tile id="21">
+  <image source="../Art/Buildings/Wall/Wall7.png" width="32" height="32"/>
+ </tile>
+ <tile id="22">
+  <image source="../Art/Buildings/Wall/Wall8.png" width="32" height="32"/>
  </tile>
 </tileset>
