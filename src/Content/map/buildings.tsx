@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="23" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="30" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -126,5 +126,26 @@
  </tile>
  <tile id="22">
   <image source="../Art/Buildings/Wall/Wall8.png" width="32" height="32"/>
+ </tile>
+ <tile id="23">
+  <image source="../Art/Buildings/Extras/Lilypads.ase" width="32" height="32"/>
+ </tile>
+ <tile id="24">
+  <image source="../Art/Buildings/Extras/Rock1.ase" width="32" height="32"/>
+ </tile>
+ <tile id="25">
+  <image source="../Art/Buildings/Generic/Boxes.png" width="32" height="32"/>
+ </tile>
+ <tile id="26">
+  <image source="../Art/Buildings/Generic/Forest2.png" width="32" height="32"/>
+ </tile>
+ <tile id="27">
+  <image source="../Art/Buildings/Generic/House1.png" width="32" height="32"/>
+ </tile>
+ <tile id="28">
+  <image source="../Art/Buildings/Generic/House2.png" width="32" height="32"/>
+ </tile>
+ <tile id="29">
+  <image source="../Art/Buildings/Generic/House3.png" width="32" height="32"/>
  </tile>
 </tileset>
