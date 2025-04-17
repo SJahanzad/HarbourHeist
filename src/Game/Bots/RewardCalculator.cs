@@ -16,13 +16,15 @@ namespace GameLab
         private int _positionTrackingIndex;
         private int _positionTrackingWindowSize;
         private int _distanceThreshold;
+        private int _gotItemThreshold;
         public RewardCalculator(Player player) {
             _player = player;
             _positionTrackingWindowSize = 20;
             _oldX = new float[_positionTrackingWindowSize];
             _oldY = new float[_positionTrackingWindowSize];
             _positionTrackingIndex = 0;
-            _distanceThreshold = 8; //a bit more than 5 in x and y direction
+            _distanceThreshold = 12; //a bit more than 5 in x and y direction
+            _gotItemThreshold = 0;
         }
 
         public void UpdateState(BotState botState) {
@@ -59,21 +61,75 @@ namespace GameLab
             return false;
         }
 
+        private bool WonGame(GameState gameState) {
+            return gameState == GameState.GameOver && _player.GetShip().IsReady;
+        }
 
-        public float CalculateReward()  {
+        /*
+        Work in progress: 
+        
+        private bool GotRelevantItem() {
+            return _player.GotItem && this.IsRelevantItem( (int) _player.GottenItem);
+        }
+
+        // returns true if the item was relevant for the current delta-orderlist
+        private bool IsRelevantItem(int item) {
+            foreach (var orderItem in _currentState.OrderList) { //remember this OrderList is an int array
+                if(item == orderItem) {
+                    return true;
+                } 
+                else if (this.IsRequiredItem(item, orderItem)) {
+                    return true;
+                }
+            }
+        }
+
+        private bool IsRequiredItem(int subItem, int item) {
+            switch(item)
+            {
+                case 4:
+                    if (subItem == 3 || subItem == 2 || subItem == 1) {
+                    return true;
+                }
+                    break;
+                case 5:
+                    break;
+            }
+            return false;
+        }
+        */
+
+        private bool GotItem() {
+            _gotItemThreshold += 1;
+            if(_gotItemThreshold > 200 && _player.GotItem) {
+                _gotItemThreshold = 0;
+                return true;
+            }
+            return false;
+        }
+
+
+        public float CalculateReward(GameState gameState)  {
+            
             if(_currentInputs is null) { 
                 return 0f;
             }
+
             float total_reward = 0f;
-            if(!(_currentInputs.Up || _currentInputs.Down || _currentInputs.Left || _currentInputs.Right)) {
-                total_reward -= 0.1f; // punish not moving
-            }
-            if(OrderlistProgress()) {
-                total_reward += 10; //reward progress on main goal
-            }
-            if(MinDistanceNotCovered()) {
-                total_reward -= 0.2f; // punish inefficient paths
-            }
+            // punish not moving 
+            // if(!(_currentInputs.Up || _currentInputs.Down || _currentInputs.Left || _currentInputs.Right)) { total_reward -= 0.1f; }
+            
+            //reward progress on main goal
+            if(OrderlistProgress()) { total_reward += 12; }
+
+            // punish inefficient paths
+            if(MinDistanceNotCovered()) { total_reward -= 0.1f; }
+
+            // reward picking up items (only every 200 timesteps)
+            if(GotItem()) { total_reward += 2;}
+
+            if(WonGame(gameState)) { total_reward += 200f; }
+            
             return total_reward;
         }
     }

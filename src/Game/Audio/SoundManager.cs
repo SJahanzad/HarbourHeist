@@ -14,10 +14,14 @@ public static class SoundManager
     public static bool MenuMusicPlaying { get; set; } = false;
     public static bool GameMusicPlaying { get; set; } = false;
 
-    public static void LoadContent(ContentManager content)
+    public static void LoadContent(ContentManager content, bool mute)
     {
         // Load sound effects
+        
         float soundFxVolume = ConfigurationManager.GetConfig().Audio.SoundEffectVolume;
+        if(mute) {
+            soundFxVolume = 0f;
+        }
 
         _PirateSounds = new List<string> { "arr1", "arr2", "pirateVocal", 
             "pirateGibberish1", "pirateGibberish2", "pirateGibberish3", "pirateGibberish4", "pirateGibberish5", "pirateGibberish6"};
@@ -48,9 +52,13 @@ public static class SoundManager
         // Load songs
         _Songs["menu_theme"] = content.Load<Song>("Audio/Music/menuSong1");
         _Songs["inGame_theme"] = content.Load<Song>("Audio/Music/gameSong1");
-        MediaPlayer.Volume = ConfigurationManager.GetConfig().Audio.MusicVolume;
+        if(mute) {
+            MediaPlayer.Volume = 0f;
+        } 
+        else {
+            MediaPlayer.Volume = ConfigurationManager.GetConfig().Audio.MusicVolume;
+        }
     }
-
     public static void PlaySound(string name, float x, float width)
     {
         if (_SoundEffectInstanceDict.ContainsKey(name))

@@ -51,7 +51,6 @@ namespace GameLab
         private Player[] _players;
         private RewardCalculator[] _rewards;
         public bool Connected;
-        private string _resetMessage;
 
         public RLServer(int port, Player[] players)
         {
@@ -74,10 +73,10 @@ namespace GameLab
             }
         }
 
-        public float GetCumulativeReward() {
+        public float GetCumulativeReward(GameState gameState) {
             float cumulativeReward = 0f;
             foreach(var reward in _rewards) {
-                cumulativeReward += reward.CalculateReward();
+                cumulativeReward += reward.CalculateReward(gameState);
             }
             return cumulativeReward/_rewards.Length;
         }
@@ -102,41 +101,28 @@ namespace GameLab
             _server.Stop();
         }
 
-        public BotState GetBotStateForPlayer(Player player) 
-        {
+        public BotState GetBotStateForPlayer(Player player) {
             return player.CreateBotState();
         }
 
-        public void UpdateBots(GameState gameState) {
+        public void UpdateBotMovement(GameState gameState) {
             string input = Receive();
             Console.WriteLine(input);
-            if(input.Contains("reset")) {
-                return;
-            }
-            bool doneCondition = gameState == GameState.GameOver;
-            if (input != null)
-            {
-                string states = "";
-                if(gameState == GameState.InGame) {
-                    BotState botState1 = GetBotStateForPlayer(_players[0]);
-                    _rewards[0].UpdateState(botState1);
-                    BotState botState2 = GetBotStateForPlayer(_players[1]);
-                    _rewards[1].UpdateState(botState2);
-                    states = JsonConvert.SerializeObject(new[] { botState1, botState2 });
-                } else {
-                    states = "";
-                }
+            while(input.Contains("reset") || input == "" || input == null) {
                 var response = new RLResponse
                 {
-                    state = states,
-                    reward = GetCumulativeReward(),
-                    done = doneCondition
+                    state = "",
+                    reward = 0f,
+                    done = false
                 };
                 string json = JsonConvert.SerializeObject(response);
                 Send(json);
+                input = Receive();
+                Console.WriteLine(input);
             }
             Dictionary<string, BotResponse> botActions = 
                 JsonConvert.DeserializeObject<Dictionary<string, BotResponse>>(input);
+            Console.WriteLine($"input: {input}");
             BotResponse botResponse1 = botActions["action1"];
             BotResponse botResponse2 = botActions["action2"];
             AllPlayerInput.AcceptBotResponses(botResponse1, botResponse2);
@@ -145,8 +131,27 @@ namespace GameLab
             _rewards[0].UpdateInputs(botResponse1);
             _players[1].AcceptBotResponse(botResponse2);
             _rewards[1].UpdateInputs(botResponse2);
-            Console.WriteLine(botResponse1.ToString());
-            Console.WriteLine("");
+        }
+        public void SendBotStates(GameState gameState) {
+            bool doneCondition = gameState == GameState.GameOver;
+            string states = "";
+            if(gameState == GameState.InGame) {
+                BotState botState1 = GetBotStateForPlayer(_players[0]);
+                _rewards[0].UpdateState(botState1);
+                BotState botState2 = GetBotStateForPlayer(_players[1]);
+                _rewards[1].UpdateState(botState2);
+                states = JsonConvert.SerializeObject(new[] { botState1, botState2 });
+            } else {
+                states = "";
+            }
+            var response = new RLResponse
+            {
+                state = states,
+                reward = GetCumulativeReward(gameState),
+                done = doneCondition
+            };
+            string json = JsonConvert.SerializeObject(response);
+            Send(json);
         }
     }
 

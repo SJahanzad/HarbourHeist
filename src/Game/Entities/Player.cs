@@ -17,6 +17,9 @@ namespace GameLab
 
         private string _character;
 
+        public bool GotItem;
+        public Item GottenItem;
+
         protected string Character {
             get
             {
@@ -269,6 +272,7 @@ namespace GameLab
          */
         public void Update(GameTime gameTime)
         {
+            GotItem = false; 
             _playerInput.Update(gameTime);
 
             base.Update(gameTime, _playerInput.MovementDirection);
@@ -762,6 +766,8 @@ namespace GameLab
                 {
                     Inventory[index] = item;
                     _inventoryIndex = index;
+                    GotItem = true;
+                    GottenItem = item;
                     return;
                 }
             }

@@ -8,7 +8,7 @@ import time
 from typing import Dict
 
 class MonoGameEnv(gym.Env):
-    def __init__(self, host="127.0.0.1", port=1337):
+    def __init__(self, host="127.0.0.1", port=1338):
         super().__init__()
         self.host = host
         self.port = port
@@ -97,7 +97,8 @@ class MonoGameEnv(gym.Env):
         state = self.parseState( response["state"] )
         reward = response["reward"]
         done = response["done"]
-        return state, reward, done, {}
+        print(f"Step -> Action: {action}, Reward: {reward}")
+        return state, reward, done, {}, {}
 
     def close(self):
         self.sock.close()
@@ -148,9 +149,7 @@ class MonoGameEnv(gym.Env):
         if state == "":
             return np.zeros((15 + 4 + 3 + 4 + 1 + 4 + 3 + 4 + 1))
 
-        
         state = json.loads(state) 
-        print(f"state: {state}")
         
         orderlist = self.paddedOrderList(state[0]["OrderList"])
         
@@ -263,49 +262,68 @@ class MonoGameEnv(gym.Env):
         return  self.parseAction(action)
 
 
-"""
+
 from stable_baselines3 import PPO
 
 if __name__ == "__main__":
+    trainmodel = True
     # Initialize environment
     env = MonoGameEnv()
 
-    # Initialize PPO model with the environment
-    model = PPO("MlpPolicy", env, verbose=1)
+    if trainmodel:
+        # Initialize PPO model with the environment
+        # model = PPO("MlpPolicy", env, verbose=1)
+        model = PPO.load("ppo_monogame_model", env)
 
-    # Train the model
-    model.learn(total_timesteps=100_000)
 
-    # Optionally: save the trained model
-    model.save("ppo_monogame_model")
+        # Train the model
+        model.learn(total_timesteps=200_000)
 
-    # Test the trained model
-    obs = env.reset()
-    done = False
-    total_reward = 0
-    while not done:
-        action, _states = model.predict(obs, deterministic=True)
-        obs, reward, done, info = env.step(action)
-        total_reward += reward
-        print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
+        # Optionally: save the trained model
+        model.save("ppo_monogame_model")
 
-    print(f"Total reward: {total_reward}")
-    env.close()
-"""
+        # Test the trained model
+        obs = env.reset()
+        done = False
+        total_reward = 0
+        while not done:
+            action = model.predict(obs, deterministic=True)
+            obs, reward, done, info = env.step(action)
+            total_reward += reward
+            print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
 
-if __name__ == "__main__":
-    env = MonoGameEnv()
-    # obs = env.reset()
+        print(f"Total reward: {total_reward}")
 
-    done = False
-    total_reward = 0
+    else:
+        model = PPO.load("ppo_monogame_model")
 
-    while not done:
-        action = env.action_space.sample()
+        # Test the trained model
+        obs, metadata = env.reset()
+        done = False
+        total_reward = 0
+        while not done:
+            action, other = model.predict(obs, deterministic=True)
+            print(action)
+            obs, reward, done, info, other = env.step(action)
+            total_reward += reward
+            print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
 
-        state, reward, done, _ = env.step(action)
-        total_reward += reward
-        print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
+        print(f"Total reward: {total_reward}")
 
-    print(f"Total reward: {total_reward}")
+    """
+    else:
+        # obs = env.reset()
+
+        done = False
+        total_reward = 0
+
+        while not done:
+            action = env.action_space.sample()
+
+            state, reward, done, _ = env.step(action)
+            total_reward += reward
+            print(f"Step -> Action: {action}, Reward: {reward}, Done: {done}")
+
+        print(f"Total reward: {total_reward}")
+    """
     env.close()

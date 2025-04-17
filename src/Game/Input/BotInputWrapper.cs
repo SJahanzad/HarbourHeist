@@ -54,8 +54,13 @@ namespace GameLab
         }
 
         public void UpdateState(BotResponse botResponse) {
-            _oldState = _currentState;
-            _currentState = botResponse;
+            if(_currentState is null) {
+                _oldState = botResponse;
+                _currentState = botResponse;
+            } else {
+                _oldState = _currentState;
+                _currentState = botResponse;
+            }
         }
         public void Update(GameTime gameTime)
         {
@@ -80,7 +85,7 @@ namespace GameLab
         
         public bool DropOffPressed()
         {
-            return _currentState.DropItem && !_currentState.DropItem;
+            return _currentState.DropItem && !_oldState.DropItem;
         }
         public bool DropOffDown()
         {
@@ -88,7 +93,7 @@ namespace GameLab
         }
         public bool PickUpPressed()
         {
-            return _currentState.PickupItem && !_currentState.PickupItem;
+            return _currentState.PickupItem && !_oldState.PickupItem;
         }
         public bool PickUpDown()
         {

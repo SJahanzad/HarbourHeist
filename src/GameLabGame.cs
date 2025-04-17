@@ -139,6 +139,12 @@ namespace GameLab
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
 
+            if(_rlMode) {
+                // speedup game
+                IsFixedTimeStep = true;
+                TargetElapsedTime = TimeSpan.FromMilliseconds(64); // ~15 FPS
+            }
+
             // State management
             _previousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
@@ -185,7 +191,7 @@ namespace GameLab
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
 
             // Sound
-            SoundManager.LoadContent(Content);
+            SoundManager.LoadContent(Content, _rlMode);
 
             // Render targets
             int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
@@ -204,9 +210,11 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-            if(_rlMode) {
-                _rlServer.UpdateBots(GameState);
+
+            if(_rlMode) { // has to be the last thing to observe
+                _rlServer.UpdateBotMovement(GameState);
             }
+
             // Static stuff
             AllPlayerInput.Update(gameTime);
             ConfigurationManager.Update(gameTime);
@@ -234,6 +242,12 @@ namespace GameLab
 
                 World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
                 UpdateWin(gameTime);
+            }
+            if(_rlMode) { // has to be the last thing to observe
+                _rlServer.SendBotStates(GameState);
+            }
+            if(_rlMode && GameState == GameState.GameOver) {
+                NextGameState = GameState.InGame;
             }
         }
 
@@ -352,6 +366,9 @@ namespace GameLab
 
         protected override void Draw(GameTime gameTime)
         {
+            
+            // if(_rlMode) { return; } // don't render for training
+
             GraphicsDevice.Clear(Color.Black);
 
             if(CurrentMapManager == null)
