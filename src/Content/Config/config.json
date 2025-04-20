@@ -109,6 +109,6 @@
     "fishFrameDuration": 0.6
   },
   "RLServer" : {
-    "port" : 1338
+    "port" : 1339
   }
 }

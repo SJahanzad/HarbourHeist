@@ -126,7 +126,7 @@ namespace GameLab
             if(MinDistanceNotCovered()) { total_reward -= 0.1f; }
 
             // reward picking up items (only every 200 timesteps)
-            if(GotItem()) { total_reward += 2;}
+            // if(GotItem()) { total_reward += 2;}
 
             if(WonGame(gameState)) { total_reward += 200f; }
             

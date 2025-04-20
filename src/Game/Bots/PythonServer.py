@@ -8,7 +8,7 @@ import time
 from typing import Dict
 
 class MonoGameEnv(gym.Env):
-    def __init__(self, host="127.0.0.1", port=1338):
+    def __init__(self, host="127.0.0.1", port=1339):
         super().__init__()
         self.host = host
         self.port = port
@@ -266,7 +266,7 @@ class MonoGameEnv(gym.Env):
 from stable_baselines3 import PPO
 
 if __name__ == "__main__":
-    trainmodel = True
+    trainmodel = False
     # Initialize environment
     env = MonoGameEnv()
 
