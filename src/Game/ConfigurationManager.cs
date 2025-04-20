@@ -55,6 +55,11 @@ namespace GameLab
                 public float SoundEffectVolume { get; set; }
             }
 
+            public class RLServerConfig 
+            {
+                public int Port { get; set; }
+            }
+
             public class PlayerConfig
             {
                 public float MaxSpeed { get; set; }
@@ -87,7 +92,7 @@ namespace GameLab
             }
 
             // Order list configuration
-            public Dictionary<String, int> OrderList; //convert upon load, otherwise the json load gets messy
+            public Dictionary<string, int> OrderList; //convert upon load, otherwise the json load gets messy
 
             public class NPCConfig {
                 public int NumNPCs { get; set; }
@@ -146,6 +151,7 @@ namespace GameLab
 
             public UIConfig UI { get; set; }
             public AudioConfig Audio { get; set; }
+            public RLServerConfig RLServer { get; set; }
             public PlayerConfig Player { get; set; }
             public NPCConfig NPC { get; set; }
             public PowerUpConfig PowerUp { get; set; }

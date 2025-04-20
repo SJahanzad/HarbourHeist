@@ -107,5 +107,8 @@
     "fishSpawnRate": 0.001,
     "bubblesFrameDuration": 0.1,
     "fishFrameDuration": 0.6
+  },
+  "RLServer" : {
+    "port" : 1341
   }
 }

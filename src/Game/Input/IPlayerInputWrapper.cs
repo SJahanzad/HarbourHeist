@@ -10,6 +10,8 @@ namespace GameLab
 
         public Vector2 MovementDirection { get; }
 
+        public void UpdateState(BotResponse botResponse);
+
         public Direction GetMovementDirection();
 
         public bool DropOffPressed();
