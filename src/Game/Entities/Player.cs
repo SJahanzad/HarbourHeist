@@ -857,15 +857,6 @@ namespace GameLab
             PowerUpManager.RemovePowerUp();
         }
 
-        public Player GetTeammate() {
-            foreach (var player in Team.Players) {
-                if(!(this.Equals(player))) {
-                    return player;
-                }
-            }
-            return this;
-        }
-
         public Ship GetShip() {
             if(Team.TeamNumber == 0) {
                 return _game.CurrentMapManager.Ship0;
@@ -896,7 +887,7 @@ namespace GameLab
         }
 
         public BotState CreateBotState() {
-            Player teammate = this.GetTeammate();
+            Player teammate = this.Team.GetTeamMate(this);
             BotState botState = new BotState
             {
                 OrderList = this.GetFlatDeltaOrderList(),

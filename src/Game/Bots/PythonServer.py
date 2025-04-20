@@ -8,7 +8,7 @@ import time
 from typing import Dict
 
 class MonoGameEnv(gym.Env):
-    def __init__(self, host="127.0.0.1", port=1339):
+    def __init__(self, host="127.0.0.1", port=1341):
         super().__init__()
         self.host = host
         self.port = port
