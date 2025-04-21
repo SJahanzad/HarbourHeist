@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -16,6 +17,9 @@ namespace GameLab
 
         private string _character;
 
+        public bool GotItem;
+        public Item GottenItem;
+
         protected string Character {
             get
             {
@@ -32,6 +36,14 @@ namespace GameLab
                     _character = config.Player.PlayerCharacters[1];
                 }
                 return _character;
+            }
+        }
+
+        protected float DashCooldown 
+        {
+            get
+            {
+                return ConfigurationManager.GetConfig().Player.Dash.Cooldown;
             }
         }
 
@@ -181,7 +193,7 @@ namespace GameLab
         /**
          * Create a new player
          */
-        public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics)
+        public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics, bool rlMode)
             : base(game)
         {
             AnimationState = AnimationState.Idle;
@@ -217,13 +229,21 @@ namespace GameLab
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
             }
+            else if (rlMode && (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four)) {
+                _playerInput = new BotInputWrapper();
+            }
             else
             {
                 _playerInput = new KeyboardInputWrapper();
             }
 
+
             AnimatedSprite = GetPlayerSprite("front");
             AnimatedSprite.Controller.Speed = 0.2;
+        }
+
+        public void AcceptBotResponse(BotResponse botResponse) {
+            _playerInput.UpdateState(botResponse);
         }
 
         private AnimatedSprite GetPlayerSprite(string startAnimation)
@@ -254,6 +274,7 @@ namespace GameLab
          */
         public void Update(GameTime gameTime)
         {
+            GotItem = false; 
             _playerInput.Update(gameTime);
 
             base.Update(gameTime, _playerInput.MovementDirection);
@@ -748,6 +769,8 @@ namespace GameLab
                 {
                     Inventory[index] = item;
                     _inventoryIndex = index;
+                    GotItem = true;
+                    GottenItem = item;
                     return;
                 }
             }
@@ -835,6 +858,62 @@ namespace GameLab
 
         public void ClearPowerUp() {
             PowerUpManager.RemovePowerUp();
+        }
+
+        public Ship GetShip() {
+            if(Team.TeamNumber == 0) {
+                return _game.CurrentMapManager.Ship0;
+            } else {
+                return _game.CurrentMapManager.Ship1;
+            }
+        }
+
+        public int[] GetFlatDeltaOrderList() {
+            Dictionary<Item, int> storage = this.GetShip().deltaOrderList;
+            List<int> flatStorage = new List<int>();
+            foreach(var item in storage) {
+                for (int i = 0; i < item.Value; i++) {
+                    flatStorage.Add( (int) item.Key );
+                }
+            }
+            return flatStorage.ToArray();
+
+        }
+
+        public int[] InventoryToInt() {
+            int len = this.Inventory.Length;
+            int[] intInventory = new int[len];
+            for (int i = 0; i < len; i++) {
+                intInventory[i] = (int) this.Inventory[i];
+            }
+            return intInventory;
+        }
+
+        public BotState CreateBotState() {
+            Player teammate = this.Team.GetTeamMate(this);
+            BotState botState = new BotState
+            {
+                OrderList = this.GetFlatDeltaOrderList(),
+                X = Position.X,
+                Y = Position.X,
+                VelocityX = _body.LinearVelocity.X,
+                VelocityY = _body.LinearVelocity.Y,
+                Items = this.InventoryToInt(),
+                SelectedItem = _inventoryIndex,
+                PowerupInventory = (int) PowerUpManager.CollectedPowerUp,
+                ActivePowerup = 0, // TODO
+                DashReload = Math.Min(DashCooldown - _dashStartTime, 0),
+                ShopDistances = new float[] { 0f},  // TODO
+                ShipDistance = 0f, // TODO
+                PowerUpDistances = new float[] { 0f },  // TODO
+                DroppedItemDistances = new float[] { 0f }, // TODO
+                TeammateX = teammate.Position.X,
+                TeammateY = teammate.Position.Y,
+                TeammateVelocityX = teammate._body.LinearVelocity.X,
+                TeammateVelocityY = teammate._body.LinearVelocity.Y,
+                TeammateItems = teammate.InventoryToInt()
+            };
+            return botState;
         }
 
         public override string ToString()

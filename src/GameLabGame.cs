@@ -5,13 +5,18 @@ using AetherPhysics = nkast.Aether.Physics2D.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Mail;
+using Newtonsoft.Json;
 
 
 namespace GameLab
 {
     public class GameLabGame : Game
     {
+
+        //RL Server:
+        private RLServer _rlServer { get; set; }
+        private bool _rlMode; //skip everything not required for bot training
+
         // Graphics
         private GraphicsDeviceManager _graphics { get; set; }
         public SpriteBatchWrapper? SpriteBatchWrapper { 
@@ -101,12 +106,14 @@ namespace GameLab
 
         protected override void Initialize()
         {
+            _rlMode = false;
+            
             // Initialize the physics world
             World = new World();
             World.Gravity = AetherPhysics.Vector2.Zero;
 
             Console.WriteLine("Game.Initialize");
-            
+
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
@@ -118,18 +125,36 @@ namespace GameLab
             );
 
             // Set screen size
-            _graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
-            _graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
-            _graphics.IsFullScreen = true;
+            if(true) {
+                _graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
+                _graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+                _graphics.IsFullScreen = true;
+            } else {
+                _graphics.PreferredBackBufferWidth = 960;
+                _graphics.PreferredBackBufferHeight = 540;
+                _graphics.IsFullScreen = false;
+            }
+            _graphics.HardwareModeSwitch = false;
+            _graphics.ApplyChanges();
             _graphics.HardwareModeSwitch = true;
             _graphics.ApplyChanges();
+
+            if(_rlMode) {
+                // speedup game
+                IsFixedTimeStep = true;
+                TargetElapsedTime = TimeSpan.FromMilliseconds(64); // ~15 FPS
+            }
 
             // State management
             _previousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
-            NextGameState = GameState.MainMenu;
+            if(_rlMode) {
+                NextGameState = GameState.InGame;
+            } else {
+                NextGameState = GameState.MainMenu;
+            }
 
-            AllPlayerInput.Initialize();
+            AllPlayerInput.Initialize(_rlMode);
             base.Initialize();
         }
 
@@ -145,10 +170,14 @@ namespace GameLab
             Team1 = new Team(1);
             Players = new Player[4];
             // please do not change these following 4 lines, otherwise powerups start breaking:
-            Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice);
-            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice);
-            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice);
-            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
+            Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice, _rlMode);
+            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice, _rlMode);
+            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice, _rlMode);
+            Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice, _rlMode);
+
+            if(_rlMode) {
+                _rlServer = new RLServer(ConfigurationManager.GetConfig().RLServer.Port, new[] { Players[2], Players[3]});
+            }
 
             // Create and load maps
             MainMapManager = new MapManager(this, "map");
@@ -162,7 +191,7 @@ namespace GameLab
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
 
             // Sound
-            SoundManager.LoadContent(Content);
+            SoundManager.LoadContent(Content, _rlMode);
 
             // Render targets
             int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
@@ -181,6 +210,11 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
+
+            if(_rlMode) { // has to be the last thing to observe
+                _rlServer.UpdateBotMovement(GameState);
+            }
+
             // Static stuff
             AllPlayerInput.Update(gameTime);
             ConfigurationManager.Update(gameTime);
@@ -209,6 +243,12 @@ namespace GameLab
 
                 World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
                 UpdateWin(gameTime);
+            }
+            if(_rlMode) { // has to be the last thing to observe
+                _rlServer.SendBotStates(GameState);
+            }
+            if(_rlMode && GameState == GameState.GameOver) {
+                NextGameState = GameState.InGame;
             }
         }
 
@@ -327,6 +367,9 @@ namespace GameLab
 
         protected override void Draw(GameTime gameTime)
         {
+            
+            // if(_rlMode) { return; } // don't render for training
+
             GraphicsDevice.Clear(Color.Black);
 
             if(CurrentMapManager == null)
