@@ -34,7 +34,7 @@ namespace GameLab
         {
             CurrentState = State.OnFloor;
             _spawnTime = (float) gameTime.TotalGameTime.TotalSeconds;
-            layer = 0.5f;
+            
             Random random = new Random();
             if (location == null) {
                 // Generate random location
@@ -53,7 +53,7 @@ namespace GameLab
             } else {
                 Location = location.Value;
             }
-            
+            layer = 0.3f+Location.Y/1000; 
             AnimatedSprite = new AnimatedSprite(Art.PowerUpToCollect, "default");
             
             PowerUp = GetRandomPowerup();
@@ -67,7 +67,8 @@ namespace GameLab
                 Location - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
                 new Vector2(0.5f, 0.5f),
                 Color.White,
-                layer:layer
+                layer
+  
             );
         }
 

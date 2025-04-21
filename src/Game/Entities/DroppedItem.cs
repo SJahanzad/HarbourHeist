@@ -23,7 +23,7 @@ namespace GameLab
             var config = ConfigurationManager.GetConfig();
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
             _despawnTime = currentTime + config.DroppedItem.DespawnTime;
-            layer = 0.5f;
+            layer = 0.2f+Position.Y/1000;
         }
 
         public float layer;
