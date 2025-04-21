@@ -23,8 +23,10 @@ namespace GameLab
             var config = ConfigurationManager.GetConfig();
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
             _despawnTime = currentTime + config.DroppedItem.DespawnTime;
+            layer = 0.5f;
         }
 
+        public float layer;
         public Vector2 Position { get; }
         public Item Item { get; }
         public State CurrentState { get; private set; } = State.Present;
@@ -45,7 +47,8 @@ namespace GameLab
                 Utils.GetItemTexture(Item),
                 Position,
                 Color.White,
-                config.DroppedItem.TextureScale
+                config.DroppedItem.TextureScale,
+                layer:layer
             );
         }
 

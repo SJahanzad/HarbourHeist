@@ -18,6 +18,7 @@ namespace GameLab
         public State CurrentState { get; set; }
         private float StartOpenAnimationTime { get; set; }
 
+        public float layer;
         // Location on map
         public Vector2 Location { get; }
 
@@ -33,7 +34,7 @@ namespace GameLab
         {
             CurrentState = State.OnFloor;
             _spawnTime = (float) gameTime.TotalGameTime.TotalSeconds;
-
+            layer = 0.5f;
             Random random = new Random();
             if (location == null) {
                 // Generate random location
@@ -65,7 +66,8 @@ namespace GameLab
                 AnimatedSprite, 
                 Location - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
                 new Vector2(0.5f, 0.5f),
-                Color.White
+                Color.White,
+                layer:layer
             );
         }
 
