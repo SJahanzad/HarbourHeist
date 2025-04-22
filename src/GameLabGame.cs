@@ -394,7 +394,9 @@ namespace GameLab
             spriteBatch.End();
 
             spriteBatch.EndDrawing();
-
+            spriteBatch.Begin();
+            PlayerInfo.Draw(spriteBatch, gameTime); 
+            spriteBatch.End();
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();

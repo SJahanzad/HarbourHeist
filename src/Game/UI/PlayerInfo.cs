@@ -26,7 +26,7 @@ namespace GameLab
          {
             // Background
             Rectangle dest = new Rectangle((int)backgroundPosition.X, (int)backgroundPosition.Y, 80, 100);
-            spriteBatch.Draw(Art.UI, dest, Color.White);
+            spriteBatch.Draw(Art.UI, dest, Color.White*0.5f);
 
             // Team text
             Vector2 textPosition = new Vector2(
