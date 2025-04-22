@@ -188,7 +188,7 @@ namespace GameLab
         // Animation
         private AnimationState AnimationState { get; set; }
         private AnimatedSprite AnimatedSprite {get; set; }
-
+        public float layer;
 
         /**
          * Create a new player
@@ -217,6 +217,8 @@ namespace GameLab
                     _playerNumber = 4;
                     break;
             }
+
+            layer = 0.5f;
 
             for (int i = 0; i < Inventory.Length; i++)
             {
@@ -297,7 +299,8 @@ namespace GameLab
                     Position.Y - (_character == "runner" ? 2*Constants.TileSize : Constants.TileSize)
                 ),
                 Vector2.One,
-                Color.White
+                Color.White,
+                layer:layer
             );
 
             DrawNametag(spriteBatch);

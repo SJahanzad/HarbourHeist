@@ -289,8 +289,8 @@ namespace GameLab
                 }
             }
 
-            DrawPowerups(gameTime);
-            DrawDropped(gameTime);
+            //DrawPowerups(gameTime);
+            //DrawDropped(gameTime);
             AnimationManager.DrawAnimations(SpriteBatch, gameTime);
 
             for (int i = 0; i < Texts.Count; i++) {
@@ -300,7 +300,7 @@ namespace GameLab
             SpriteBatch.End();
         }
 
-        private void DrawPowerups(GameTime gameTime)
+        public void DrawPowerups(GameTime gameTime)
         {
             // Draw power-ups
             foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
@@ -308,8 +308,7 @@ namespace GameLab
                 powerUp.Draw(gameTime, SpriteBatch);
             }
         }
-
-        private void DrawDropped(GameTime gameTime)
+        public void DrawDropped(GameTime gameTime)
         {
             // Draw dropped items
             foreach (DroppedItem droppedItem in DroppedItems)
