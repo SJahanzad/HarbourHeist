@@ -18,7 +18,7 @@ namespace GameLab
         private const Buttons MENU_UP_KEY = Buttons.DPadUp;
         private const Buttons MENU_DOWN_KEY = Buttons.DPadDown;
         private const Buttons MENU_SELECT_KEY = Buttons.A;
-        private const Buttons MENU_BACK_KEY = Buttons.B;
+        private const Buttons MENU_BACK_KEY = Buttons.Start;
         
         // State variables
         private GamePadState _currentState;
