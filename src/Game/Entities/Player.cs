@@ -225,7 +225,7 @@ namespace GameLab
                 Inventory[i] = Item.None;
             }
 
-            if (GamePad.GetState(_playerIndex).IsConnected || _playerIndex == PlayerIndex.Two)
+            if (GamePad.GetState(_playerIndex).IsConnected)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
             }
