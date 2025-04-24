@@ -226,7 +226,7 @@ namespace GameLab
             UI.Update(gameTime);
 
             // Update music
-            UpdateMusic(gameTime);
+            UpdateMusic(gameTime, GameState);
 
             // In game stuff
             if (
@@ -321,32 +321,9 @@ namespace GameLab
             }
         }
 
-        private void UpdateMusic(GameTime gameTime)
+        private void UpdateMusic(GameTime gameTime, GameState gameState)
         {
-            bool shouldPlayMenuMusic = (
-                GameState == GameState.MainMenu ||
-                GameState == GameState.Lobby ||
-                GameState == GameState.Tutorial
-            );
-
-            bool shouldPlayGameMusic = (
-                GameState == GameState.InGame ||
-                GameState == GameState.GameOver
-            );
-
-            if (shouldPlayGameMusic && !SoundManager.GameMusicPlaying)
-            {
-                SoundManager.StopMusic();
-                SoundManager.PlayMusic("menu_theme");
-                SoundManager.GameMusicPlaying = true;
-            }
-            
-            if (shouldPlayMenuMusic && !SoundManager.MenuMusicPlaying)
-            {
-                SoundManager.StopMusic();
-                SoundManager.PlayMusic("inGame_theme");
-                SoundManager.MenuMusicPlaying = true;
-            }
+            SoundManager.PlayMusic(gameState);
         }
 
         private void UpdateWin(GameTime gameTime) {

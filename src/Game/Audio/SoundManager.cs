@@ -58,6 +58,7 @@ public static class SoundManager
         else {
             MediaPlayer.Volume = ConfigurationManager.GetConfig().Audio.MusicVolume;
         }
+        MediaPlayer.IsRepeating = true;
     }
     public static void PlaySound(string name, float x, float width)
     {
@@ -88,13 +89,33 @@ public static class SoundManager
         curSoundEffectInstance.Play();
     }
 
-    public static void PlayMusic(string name, bool isRepeating = true)
+    public static void PlayMusic(GameState gameState)
     {
-        if (_Songs.ContainsKey(name))
-        {
-            MediaPlayer.IsRepeating = isRepeating;
-            MediaPlayer.Play(_Songs[name]);
+        if(gameState == GameState.MainMenu || gameState == GameState.Lobby || gameState == GameState.Tutorial) {
+            PlayMenuMusic();
         }
+        else if (gameState == GameState.InGame || gameState == GameState.GameOver) 
+        {
+            PlayGameMusic();
+        }
+    }
+
+    private static void PlayGameMusic() 
+    {
+        if(GameMusicPlaying) { return; }
+        StopMusic();
+        MediaPlayer.Play(_Songs["inGame_theme"]);
+        GameMusicPlaying = true;
+        MenuMusicPlaying = false;
+    }
+
+    private static void PlayMenuMusic() 
+    {
+        if(MenuMusicPlaying) { return; }
+        StopMusic();
+        MediaPlayer.Play(_Songs["menu_theme"]);
+        MenuMusicPlaying = true;
+        GameMusicPlaying = false;
     }
 
     public static void StopMusic()
