@@ -46,6 +46,7 @@ public static class SoundManager
                                             "rumBarrelCrafted"
                                             } },
             { "Pirates", _PirateSounds },
+            { "GameState", new List<string> { "GameBegin", "GameOver" } },
             { "PowerUps", new List<string> { "PowerUpPickUp", 
                                             "InventoryUnion", 
                                             "SpeedUpOver", 
@@ -136,6 +137,20 @@ public static class SoundManager
         MediaPlayer.Play(_Songs["menu_theme"]);
         MenuMusicPlaying = true;
         GameMusicPlaying = false;
+    }
+
+    public static void PlayGameOverSound() {
+        SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict["InventoryUnion"];
+
+        Console.WriteLine("GAMEOVER SOUND");
+        StopMusic();
+        // Check if the sound is already playing
+        if (curSoundEffectInstance.State == SoundState.Playing)
+        {
+            curSoundEffectInstance.Stop();  // Stop the current sound if it's still playing
+        }
+
+        curSoundEffectInstance.Play();
     }
 
     public static void StopMusic()
