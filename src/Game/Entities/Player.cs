@@ -430,9 +430,10 @@ namespace GameLab
 
                 if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
                 {
-                    double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
-                    if (Vector2.DistanceSquared(Position, powerUp.Location) < collectionRadiusSq)
-                    {
+                   
+                    if(pickUp(Position,powerUp.Location)){
+                    
+                  
                         bool wasAbleToCollect = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
                         if (wasAbleToCollect)
                         {
@@ -658,8 +659,7 @@ namespace GameLab
             // Check if player is close enough to a dropped item to pick it up
             var droppedItems = _game.CurrentMapManager.DroppedItems;
 
-            var droppedItemHitboxRadius = GetConfig().DroppedItem.HitboxRadius;
-            var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);
+
 
             if (!_playerInput.PickUpDown())
             {
@@ -670,7 +670,7 @@ namespace GameLab
             {
                 if (item.CurrentState == DroppedItem.State.Present)
                 {
-                    if (Vector2.DistanceSquared(Position, item.Position) < collectionRadiusSq)
+                    if (pickUp(Position,item.Position))
                     {
                         if (!InventoryFull() && item.Collect())
                         {
@@ -883,6 +883,33 @@ namespace GameLab
 
         }
 
+        public bool pickUpHands(Vector2 position, Vector2 position2)
+        {
+          double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
+            position.Y -= 10;
+            position.X -= 5;
+            bool ret=Vector2.DistanceSquared(position, position2) < collectionRadiusSq;
+            position.X += 10;
+            ret = ret | (Vector2.DistanceSquared(position, position2) < collectionRadiusSq); 
+           return ret;
+
+
+        }
+        public bool pickUp(Vector2 position, Vector2 position2)
+        {
+           double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
+            position.Y -= 5;
+            bool ret=Vector2.DistanceSquared(position, position2) < collectionRadiusSq;
+            
+            position.Y -=10; 
+           
+            ret = ret | (Vector2.DistanceSquared(position, position2) < collectionRadiusSq);
+            position.Y -=10;
+            ret = ret | (Vector2.DistanceSquared(position, position2) < collectionRadiusSq); 
+            return ret;
+
+
+        }
         public int[] InventoryToInt() {
             int len = this.Inventory.Length;
             int[] intInventory = new int[len];
