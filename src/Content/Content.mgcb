@@ -926,11 +926,11 @@
 /processorParam:Quality=Best
 /build:Audio/PowerUps/ItemWildCard.wav
 
-#begin Audio/PowerUps/PowerupPickUp.wav
+#begin Audio/PowerUps/PowerUpPickUp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PowerUps/PowerupPickUp.wav
+/build:Audio/PowerUps/PowerUpPickUp.wav
 
 #begin Audio/PowerUps/SpeedupOver.wav
 /importer:WavImporter
