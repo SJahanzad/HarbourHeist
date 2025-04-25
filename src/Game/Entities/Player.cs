@@ -739,6 +739,9 @@ namespace GameLab
                 case Item.Weapon:
                     name = "swordPickUp";
                     break;
+                case Item.Rope:
+                    name = "ropePickUp";
+                    break;
                 default:
                     name = "itemPickUp";
                     break;

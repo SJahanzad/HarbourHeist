@@ -734,6 +734,12 @@
 /processorParam:TextureFormat=Color
 /build:Art/UI/UI.png
 
+#begin Audio/Crafted/anchorCrafted.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Crafted/anchorCrafted.wav
+
 #begin Audio/Crafted/barrelCrafted.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -746,11 +752,23 @@
 /processorParam:Quality=Best
 /build:Audio/Crafted/compassCrafted.wav
 
+#begin Audio/Crafted/fishingRodCrafted.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Crafted/fishingRodCrafted.wav
+
 #begin Audio/Crafted/pegLegCrafted.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/Crafted/pegLegCrafted.wav
+
+#begin Audio/Crafted/rumBarrelCrafted.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Crafted/rumBarrelCrafted.wav
 
 #begin Audio/Crafted/swordCrafted.wav
 /importer:WavImporter
@@ -776,6 +794,18 @@
 /processorParam:Quality=Best
 /build:Audio/Drop/mapDrop.wav
 
+#begin Audio/Gamestate/GameBegin.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Gamestate/GameBegin.wav
+
+#begin Audio/Gamestate/GameOver.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/Gamestate/GameOver.wav
+
 #begin Audio/Music/gameSong1.mp3
 /importer:Mp3Importer
 /processor:SongProcessor
@@ -794,17 +824,23 @@
 /processorParam:Quality=Best
 /build:Audio/PickUp/ironPickUp.wav
 
-#begin Audio/PickUp/itemPickUp.wav
+#begin Audio/PickUp/itemPickup.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PickUp/itemPickUp.wav
+/build:Audio/PickUp/itemPickup.wav
 
 #begin Audio/PickUp/mapPickUp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/PickUp/mapPickUp.wav
+
+#begin Audio/PickUp/ropePickUp.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PickUp/ropePickUp.wav
 
 #begin Audio/PickUp/swordPickUp.wav
 /importer:WavImporter
@@ -872,29 +908,47 @@
 /processorParam:Quality=Best
 /build:Audio/Pirates/pirateVocal.wav
 
+#begin Audio/PowerUps/DestroyItem.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/DestroyItem.wav
+
 #begin Audio/PowerUps/InventoryUnion.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/PowerUps/InventoryUnion.wav
 
-#begin Audio/PowerUps/PowerUpPickUp.wav
+#begin Audio/PowerUps/ItemWildCard.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PowerUps/PowerUpPickUp.wav
+/build:Audio/PowerUps/ItemWildCard.wav
 
-#begin Audio/PowerUps/SpeedUpOver.wav
+#begin Audio/PowerUps/PowerupPickUp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PowerUps/SpeedUpOver.wav
+/build:Audio/PowerUps/PowerupPickUp.wav
+
+#begin Audio/PowerUps/SpeedupOver.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/SpeedupOver.wav
 
 #begin Audio/PowerUps/SpeedUpStart.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Audio/PowerUps/SpeedUpStart.wav
+
+#begin Audio/PowerUps/StealReadyItem.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/StealReadyItem.wav
 
 #begin Font/Font.spritefont
 /importer:FontDescriptionImporter

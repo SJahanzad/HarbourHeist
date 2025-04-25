@@ -320,6 +320,15 @@ namespace GameLab
                 case Item.FilledBarrel:
                     name = "waterBarrelCrafted";
                     break;
+                case Item.RumBarrel:
+                    name = "rumBarrelCrafted";
+                    break;
+                case Item.FishingRod:
+                    name = "fishingRodCrafted";
+                    break;
+                case Item.Anchor:
+                    name = "anchorCrafted";
+                    break;
                 default:
                     name = "itemPickUp";
                     break;

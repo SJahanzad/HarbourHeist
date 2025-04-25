@@ -8,13 +8,13 @@ namespace GameLab
         AnimatedSprite AnimatedSprite { get; set; }
         private Player AttachedPlayer { get; set; }
 
-        public SpeedAnimation(Player attachedPlayer, GameTime gameTime)
+        public SpeedAnimation(Player attachedPlayer, GameTime gameTime, float duration)
         {
             
             AttachedPlayer = attachedPlayer;
             AnimatedSprite = new AnimatedSprite(Art.SpeedAnimation, "default");
             StartTime = (float)gameTime.TotalGameTime.TotalSeconds;
-            LifeTime = 20f;
+            LifeTime = duration;
         }
 
         public override void Update(GameTime gameTime)

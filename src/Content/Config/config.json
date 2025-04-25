@@ -53,7 +53,7 @@
       "duration": 5
     },
     "inventoryUnion": {
-      "uses": 3
+      "uses": 1
     },
     "itemDestroy": {
       "uses": 1

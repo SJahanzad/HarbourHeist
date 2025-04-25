@@ -28,13 +28,33 @@ public static class SoundManager
 
         var groupedSoundEffects = new Dictionary<string, List<string>>()
         {
-            { "PickUp", new List<string> { "itemPickUp", "mapPickUp", "woodPickUp", "ironPickUp", "swordPickUp" } },
+            { "PickUp", new List<string> { "itemPickUp", 
+                                            "mapPickUp", 
+                                            "woodPickUp", 
+                                            "ironPickUp", 
+                                            "swordPickUp",
+                                            "ropePickUp" 
+                                            } },
             { "Drop", new List<string> { "itemDrop", "mapDrop" } },
-            { "Crafted", new List<string> { "barrelCrafted", "compassCrafted", "pegLegCrafted", "swordCrafted", "waterBarrelCrafted"} },
+            { "Crafted", new List<string> { "barrelCrafted", 
+                                            "compassCrafted", 
+                                            "pegLegCrafted", 
+                                            "swordCrafted", 
+                                            "waterBarrelCrafted",
+                                            "anchorCrafted",
+                                            "fishingRodCrafted",
+                                            "rumBarrelCrafted"
+                                            } },
             { "Pirates", _PirateSounds },
-            { "PowerUps", new List<string> { "PowerUpPickUp", "InventoryUnion", "SpeedUpOver", "SpeedUpStart"} },
+            { "PowerUps", new List<string> { "PowerUpPickUp", 
+                                            "InventoryUnion", 
+                                            "SpeedUpOver", 
+                                            "SpeedUpStart",
+                                            "StealReadyItem",
+                                            "ItemWildCard",
+                                            "DestroyItem"
+                                            } },
         };
-
     
 
         // Load all sounds into a dict

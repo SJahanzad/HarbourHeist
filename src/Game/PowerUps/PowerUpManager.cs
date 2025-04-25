@@ -65,7 +65,6 @@ namespace GameLab
             }
 
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
-            var config = ConfigurationManager.GetConfig();
 
             // Handle time-based power-ups
             if (HaveActivePowerUp && PowerUpInfos.IsTimeBased(CollectedPowerUp))
@@ -135,7 +134,7 @@ namespace GameLab
                 }
                 else if (this.CollectedPowerUp == PowerUp.Speed)
                 {
-                    SpeedAnimation anim = new(player, gameTime);
+                    SpeedAnimation anim = new(player, gameTime, ConfigurationManager.GetConfig().PowerUp.Speed.Duration);
                     game.CurrentMapManager.AnimationManager.Animations.Add(anim);
                     var powerUpUsed = this.UsePowerUp(gameTime);
                     PlayPowerUpSound(PowerUp.Speed, game, player.Position.X);
@@ -164,7 +163,7 @@ namespace GameLab
             {
                 this.UsePowerUp(gameTime);
                 workshop.SwitchReadyItem(gameTime, player);
-                PlayPowerUpSound(PowerUp.ItemDestroy, game, player.Position.X); 
+                PlayPowerUpSound(PowerUp.StealReadyItem, game, player.Position.X); 
             }
         }
 
@@ -246,6 +245,15 @@ namespace GameLab
                     break;
                 case PowerUp.InventoryUnion:
                     name = "InventoryUnion";
+                    break;
+                case PowerUp.ItemWildcard:
+                    name = "ItemWildCard";
+                    break;
+                case PowerUp.StealReadyItem:
+                    name = "StealReadyItem";
+                    break;
+                case PowerUp.ItemDestroy:
+                    name = "DestroyItem";
                     break;
                 default:
                     name = "PowerUpPickUp";
