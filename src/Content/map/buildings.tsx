@@ -155,10 +155,10 @@
   <image source="../Art/Buildings/Wall/Wall8.png" width="32" height="32"/>
  </tile>
  <tile id="23">
-  <image source="../Art/Buildings/Extras/Lilypads.ase" width="32" height="32"/>
+  <image source="../Art/Buildings/Extras/Lilypads.png" width="32" height="32"/>
  </tile>
  <tile id="24">
-  <image source="../Art/Buildings/Extras/Rock1.ase" width="32" height="32"/>
+  <image source="../Art/Buildings/Extras/Rock1.png" width="32" height="32"/>
  </tile>
  <tile id="25">
   <properties>
