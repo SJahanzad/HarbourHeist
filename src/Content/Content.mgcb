@@ -932,11 +932,11 @@
 /processorParam:Quality=Best
 /build:Audio/PowerUps/PowerUpPickUp.wav
 
-#begin Audio/PowerUps/SpeedupOver.wav
+#begin Audio/PowerUps/SpeedUpOver.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PowerUps/SpeedupOver.wav
+/build:Audio/PowerUps/SpeedUpOver.wav
 
 #begin Audio/PowerUps/SpeedUpStart.wav
 /importer:WavImporter
