@@ -132,6 +132,10 @@ namespace GameLab
                 {
                     UseDestroyPowerUp(player, game, gameTime);
                 }
+                else if (this.CollectedPowerUp == PowerUp.Brawl)
+                {
+                    UseBrawlPowerUp(player, game, gameTime);
+                }
                 else if (this.CollectedPowerUp == PowerUp.Speed)
                 {
                     SpeedAnimation anim = new(player, gameTime, ConfigurationManager.GetConfig().PowerUp.Speed.Duration);
@@ -200,6 +204,24 @@ namespace GameLab
             PlayPowerUpSound(PowerUp.ItemDestroy, game, player.Position.X); 
         }
 
+        public void UseBrawlPowerUp(Player player, GameLabGame game, GameTime gameTime) {
+            double minDistance = 1000000;
+            Player closestPlayer = null;
+            foreach (Player p in game.Players) {
+                if (p.Team != player.Team) {
+                    double distance = Vector2.Distance(player.Position / Constants.TileSize, p.Position / Constants.TileSize);
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestPlayer = p;
+                    }
+                }
+            }
+            if (closestPlayer != null && minDistance <= 2) {
+                closestPlayer.Stun(gameTime, 5);
+            }
+            // TODO: PlayPowerUpSound(PowerUp.Brawl, game, player.Position.X); 
+        }
+
         // Remove the powerup
         public void RemovePowerUp()
         {
@@ -251,6 +273,9 @@ namespace GameLab
                     break;
                 case PowerUp.StealReadyItem:
                     name = "StealReadyItem";
+                    break;
+                case PowerUp.Brawl:
+                    name = "Brawl";
                     break;
                 case PowerUp.ItemDestroy:
                     name = "DestroyItem";

@@ -169,7 +169,7 @@ namespace GameLab
             PowerUpItemDestroy = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemDestroy");
             PowerUpItemWildcard = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemWildcard");
             PowerUpStealReadyItem = content.Load<Texture2D>("Art/PowerUps/Placeholder/StealReadyItem");
-            // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
+            PowerUpBrawler = content.Load<Texture2D>("Art/PowerUps/Brawler");
 
             // Generic Animations
             var config = ConfigurationManager.GetConfig();

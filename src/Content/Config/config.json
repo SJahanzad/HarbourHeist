@@ -64,12 +64,16 @@
     "stealReadyItem": {
       "uses": 1
     },
+    "brawl": {
+      "uses": 1
+    },
     "distribution": {
-      "speed": 0.2,
-      "inventoryUnion": 0.2,
-      "itemDestroy": 0.2,
-      "itemWildcard" : 0.2,
-      "stealReadyItem" : 0.2
+      "speed": 1,
+      "inventoryUnion": 1,
+      "itemDestroy": 1,
+      "itemWildcard" : 1,
+      "stealReadyItem" : 1,
+      "brawl" : 1
       }
   },
   "ui": {

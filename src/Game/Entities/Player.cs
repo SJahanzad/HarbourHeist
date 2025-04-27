@@ -179,6 +179,10 @@ namespace GameLab
         private float _dashStartTime = 0;
         private bool _dashing = false;
 
+        // Manage stun
+        private float _stunStartTime = 0;
+        private int _stunDuration = 0;
+
         // Collected power-up
         public PowerUpManager PowerUpManager { get; } = new PowerUpManager();
 
@@ -277,7 +281,19 @@ namespace GameLab
             GotItem = false; 
             _playerInput.Update(gameTime);
 
-            base.Update(gameTime, _playerInput.MovementDirection);
+            Vector2 movementDirection = _playerInput.MovementDirection;
+
+            if (_stunStartTime != 0) {
+                if (gameTime.TotalGameTime.TotalSeconds - _stunStartTime > _stunDuration) {
+                    _stunStartTime = 0;
+                    _stunDuration = 0;
+                }
+                else {
+                    movementDirection = Vector2.Zero;
+                }
+            }
+            
+            base.Update(gameTime, movementDirection);
             UpdateInventoryIndex(gameTime);
             UpdateDash(gameTime);
             UpdateBuildingInteraction(gameTime);
@@ -869,6 +885,11 @@ namespace GameLab
             } else {
                 return _game.CurrentMapManager.Ship1;
             }
+        }
+
+        public void Stun(GameTime gameTime, int duration) {
+            _stunStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+            _stunDuration = duration;
         }
 
         public int[] GetFlatDeltaOrderList() {
