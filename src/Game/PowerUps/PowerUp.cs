@@ -7,7 +7,8 @@ namespace GameLab
         InventoryUnion,
         ItemDestroy,
         ItemWildcard,
-        StealReadyItem
+        StealReadyItem,
+        Stealing
     }
 
     public class PowerUpInfos
@@ -56,6 +57,8 @@ namespace GameLab
                     return true;
                 case PowerUp.StealReadyItem:
                     return true;
+                case PowerUp.Stealing:
+                    return true;
                 default:
                     return false;
             }
@@ -77,6 +80,8 @@ namespace GameLab
                     return config.PowerUp.ItemWildcard.Uses;
                 case PowerUp.StealReadyItem:
                     return config.PowerUp.StealReadyItem.Uses;
+                case PowerUp.Stealing:
+                    return config.PowerUp.Stealing.Uses;
                 default:
                     throw new System.Exception("Power-up is not uses-based.");
             }

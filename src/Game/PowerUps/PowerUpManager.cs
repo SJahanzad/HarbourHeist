@@ -132,6 +132,10 @@ namespace GameLab
                 {
                     UseDestroyPowerUp(player, game, gameTime);
                 }
+                else if (this.CollectedPowerUp == PowerUp.Stealing)
+                {
+                    UseStealingPowerUp(gameTime, player, game);
+                }
                 else if (this.CollectedPowerUp == PowerUp.Speed)
                 {
                     SpeedAnimation anim = new(player, gameTime, ConfigurationManager.GetConfig().PowerUp.Speed.Duration);
@@ -200,6 +204,25 @@ namespace GameLab
             PlayPowerUpSound(PowerUp.ItemDestroy, game, player.Position.X); 
         }
 
+        public void UseStealingPowerUp(GameTime gameTime, Player player, GameLabGame game) {
+            Random random = new Random();
+            int r = random.Next(0, 1); 
+            int randomizedOpponentIndex = (((player.Team.TeamNumber + 1) % 2) * 2 + r) % 4;
+            Player randomizedOpponent = game.Players[randomizedOpponentIndex];
+            int itemIndex = randomizedOpponent.GetRandomItemIndex(random);
+            if (itemIndex == -1) {
+                randomizedOpponent = randomizedOpponent.Team.GetTeamMate(randomizedOpponent);
+                itemIndex = randomizedOpponent.GetRandomItemIndex(random);
+            }
+            if (itemIndex != -1) {
+                Item item = randomizedOpponent.Inventory[itemIndex];
+                randomizedOpponent.RemoveItemByIndex(itemIndex);
+                player.GiveItem(gameTime, item);
+                this.UsePowerUp(gameTime);
+                // TODO: PlayPowerUpSound(PowerUp.Stealing, game, player.Position.X);
+            }
+        }
+
         // Remove the powerup
         public void RemovePowerUp()
         {
@@ -251,6 +274,9 @@ namespace GameLab
                     break;
                 case PowerUp.StealReadyItem:
                     name = "StealReadyItem";
+                    break;
+                case PowerUp.Stealing:
+                    name = "Stealing";
                     break;
                 case PowerUp.ItemDestroy:
                     name = "DestroyItem";
