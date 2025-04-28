@@ -632,7 +632,7 @@ namespace GameLab
         {
             if (GameState != GameState.MainMenu && GameState != GameState.Lobby)
             {
-                throw new InvalidOperationException("Game can only be started from MainMenu state.");
+                throw new InvalidOperationException("Invalid state transition to Tutorial.");
             }
 
             NextGameState = GameState.Tutorial;
@@ -675,6 +675,14 @@ namespace GameLab
             }
 
             NextGameState = GameState.MainMenu;
+        }
+
+        /*
+         * Go to the previous game state.
+         */
+        public void GoToPreviousGameState()
+        {
+            NextGameState = _previousGameState;
         }
 
         /*
