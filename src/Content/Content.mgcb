@@ -836,11 +836,11 @@
 /processorParam:Quality=Best
 /build:Audio/PickUp/ironPickUp.wav
 
-#begin Audio/PickUp/itemPickup.wav
+#begin Audio/PickUp/itemPickUp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PickUp/itemPickup.wav
+/build:Audio/PickUp/itemPickUp.wav
 
 #begin Audio/PickUp/mapPickUp.wav
 /importer:WavImporter
