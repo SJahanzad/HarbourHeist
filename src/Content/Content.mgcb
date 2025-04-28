@@ -967,6 +967,11 @@
 /processor:TiledMapProcessor
 /build:map/map.tmx
 
+#begin map/port-gamui.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/port-gamui.tmx
+
 #begin map/tutorial.tmx
 /importer:TiledMapImporter
 /processor:TiledMapProcessor

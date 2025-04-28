@@ -17,7 +17,6 @@ namespace GameLab
         public bool Focused { get; set; }
         public override bool Solid => true;
 
-
         protected InteractiveBuilding(
             GameLabGame game,
             int squareX, 

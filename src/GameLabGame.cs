@@ -180,7 +180,7 @@ namespace GameLab
             }
 
             // Create and load maps
-            MainMapManager = new MapManager(this, "map");
+            MainMapManager = new MapManager(this, "port-gamui");
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
