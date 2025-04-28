@@ -5,7 +5,7 @@
  </properties>
  <tileset firstgid="1" source="../tiles.tsx"/>
  <tileset firstgid="401" source="../prototype-tilesheet.tsx"/>
- <layer id="1" name="regions" width="30" height="60" opacity="0.35">
+ <layer id="1" name="regions" width="30" height="60" visible="0" opacity="0.35">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,405,405,0,405,405,0,405,405,0,405,405,0,0,0,0,0,0,405,405,0,405,405,0,405,405,0,0,0,0,
@@ -69,7 +69,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="2" name="input_prototype" width="30" height="60" opacity="0.44">
+ <layer id="2" name="input_prototype" width="30" height="60" opacity="0.79">
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,401,401,0,402,401,0,401,402,0,402,402,0,0,0,0,0,0,403,401,0,401,403,0,403,403,0,0,0,0,

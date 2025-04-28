@@ -149,7 +149,7 @@ namespace GameLab
             Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice);
 
             // Create and load maps
-            MainMapManager = new MapManager(this, "map");
+            MainMapManager = new MapManager(this, "port-gamui");
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
