@@ -46,7 +46,7 @@ public static class SoundManager
                                             "rumBarrelCrafted"
                                             } },
             { "Pirates", _PirateSounds },
-            { "GameState", new List<string> { "GameBegin", "GameOver" } },
+            { "Gamestate", new List<string> { "GameBegin", "GameOver" } },
             { "PowerUps", new List<string> { "PowerUpPickUp", 
                                             "InventoryUnion", 
                                             "SpeedUpOver", 
