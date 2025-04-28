@@ -8,7 +8,7 @@ rm -rf bin/Release
 dotnet publish -c Release -r win-x64 /p:PublishSingleFile=true --self-contained
 
 # Propagate Content files (such as map, fonts etc) not using MGCB to the Release folder
-cp -r Content/* bin/Release/net8.0/win-x64/Content/
+cp -r Content/* bin/Release/net8.0/win-x64/publish/Content/
 
 rm -rf /tmp/$name
 cp -r bin/Release/net8.0/win-x64/publish /tmp/$name
