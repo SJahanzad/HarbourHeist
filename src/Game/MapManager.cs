@@ -287,12 +287,13 @@ namespace GameLab
          * Draw the map and all the buildings on it.
          * @param gameTime The game time.
          */
-        public void Draw(GameTime gameTime)
+        public void DrawMap(GameTime gameTime)
         {
             _tiledMapRenderer.Draw(Camera.GetViewMatrix());
+        }
 
-            SpriteBatch.Begin();
-
+        public void Draw(GameTime gameTime)
+        {
             // Draw buildings
             for (int i = 0; i < Map.GetLength(0); i++)
             {
@@ -302,15 +303,14 @@ namespace GameLab
                 }
             }
 
-            //DrawPowerups(gameTime);
-            //DrawDropped(gameTime);
             AnimationManager.DrawAnimations(SpriteBatch, gameTime);
 
             for (int i = 0; i < Texts.Count; i++) {
                 SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, TextSizes[i]);
             }
 
-            SpriteBatch.End();
+            DrawPowerups(gameTime);
+            DrawDropped(gameTime);
         }
 
         public void DrawPowerups(GameTime gameTime)

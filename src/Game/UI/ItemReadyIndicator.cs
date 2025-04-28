@@ -40,7 +40,8 @@ namespace GameLab
                 _texture,
                 middlePoint,
                 team.Color,
-                scale
+                scale,
+                layer: LayerManager.GetItemReadyIndicatorLayer()
             );
         }
 

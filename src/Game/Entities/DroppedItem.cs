@@ -23,10 +23,8 @@ namespace GameLab
             var config = ConfigurationManager.GetConfig();
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
             _despawnTime = currentTime + config.DroppedItem.DespawnTime;
-            layer = 0.2f+Position.Y/1000;
         }
 
-        public float layer;
         public Vector2 Position { get; }
         public Item Item { get; }
         public State CurrentState { get; private set; } = State.Present;
@@ -42,13 +40,16 @@ namespace GameLab
 
             var texture = Utils.GetItemTexture(Item);
             var config = ConfigurationManager.GetConfig();
+            var scale = config.DroppedItem.TextureScale;
+
+            var bottomPosition = Position + Vector2.UnitY * texture.Height * scale;
 
             spriteBatch.DrawCenter(
-                Utils.GetItemTexture(Item),
+                texture,
                 Position,
                 Color.White,
-                config.DroppedItem.TextureScale,
-                layer:layer
+                scale,
+                layer: LayerManager.GetEntityLayer(bottomPosition)
             );
         }
 

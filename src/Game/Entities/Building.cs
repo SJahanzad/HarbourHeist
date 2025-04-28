@@ -63,7 +63,8 @@ namespace GameLab
                 (textSize) => Position + (Vector2.UnitX * Width * 0.5f - Vector2.UnitY) * Constants.TileSize,
                 text,
                 1f,
-                Color.White
+                Color.White,
+                LayerManager.GetBuildingLabelLayer()
             );
         }
     }
