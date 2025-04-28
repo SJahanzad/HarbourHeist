@@ -1,6 +1,6 @@
 {
   "player": {
-    "maxSpeed": 3,
+    "maxSpeed": 5,
     "maxForce": 8,
     "coefficientOfRestitution": 0.2,
     "stoppingTime": 0.01,
