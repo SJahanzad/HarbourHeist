@@ -9,6 +9,7 @@ using MonoGame.Extended.Tiled.Renderers;
 using MonoGame.Extended.ViewportAdapters;
 using TiledCS;
 using TiledMap = MonoGame.Extended.Tiled.TiledMap;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
@@ -554,6 +555,24 @@ namespace GameLab
         public void ActivateMap(GameTime gameTime)
         {
             _game.World.Clear();
+
+            // Add world boundary
+            _game.World.CreateEdge(
+                new Physics.Vector2(0.5f, 0),
+                new Physics.Vector2(0.5f, Map.GetLength(0))
+            ); // Left edge
+            _game.World.CreateEdge(
+                new Physics.Vector2(Map.GetLength(1) - 0.5f, 0),
+                new Physics.Vector2(Map.GetLength(1) - 0.5f, Map.GetLength(0))
+            ); // Right edge
+            _game.World.CreateEdge(
+                new Physics.Vector2(0, Map.GetLength(0) - 0.5f),
+                new Physics.Vector2(Map.GetLength(1), Map.GetLength(0) - 0.5f)
+            ); // Bottom edge
+            _game.World.CreateEdge(
+                new Physics.Vector2(0, 0.5f),
+                new Physics.Vector2(Map.GetLength(1), 0.5f)
+            ); // Top edge
 
             DroppedItems.Clear();
             FixedPowerUps.Clear();
