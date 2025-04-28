@@ -186,7 +186,7 @@ namespace GameLab
         {
             
             _spriteBatch.Begin(
-                sortMode: SpriteSortMode.Immediate,
+                sortMode: SpriteSortMode.FrontToBack,
                 samplerState: SamplerState.PointClamp,
                 blendState: BlendState.AlphaBlend,
                 transformMatrix: _camera.GetViewMatrix(),
@@ -195,18 +195,6 @@ namespace GameLab
         }
         
         
-        public void DepthBegin(Effect effect = null)
-        {
-            
-            _spriteBatch.Begin(
-                sortMode: SpriteSortMode.BackToFront,
-                samplerState: SamplerState.PointClamp,
-                blendState: BlendState.AlphaBlend,
-                transformMatrix: _camera.GetViewMatrix(),
-                effect: effect
-            );
-        }
-
         public void End()
         {
             _spriteBatch.End();

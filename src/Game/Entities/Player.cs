@@ -229,14 +229,14 @@ namespace GameLab
                 Inventory[i] = Item.None;
             }
 
-            if (GamePad.GetState(_playerIndex).IsConnected)
+            if (GamePad.GetState(_playerIndex).IsConnected || _playerIndex == PlayerIndex.Two)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
             }
             else if (rlMode && (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four)) {
                 _playerInput = new BotInputWrapper();
             }
-            else
+            else 
             {
                 _playerInput = new KeyboardInputWrapper();
             }
@@ -316,7 +316,7 @@ namespace GameLab
                 ),
                 Vector2.One,
                 Color.White,
-                layer:layer
+                layer: LayerManager.GetEntityLayer(Position)
             );
 
             DrawNametag(spriteBatch);

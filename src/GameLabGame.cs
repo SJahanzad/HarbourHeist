@@ -117,6 +117,7 @@ namespace GameLab
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
+            LayerManager.Initialize(this);
 
             SharedOrderList = Utils.GenerateRandomOrderList();
             ConfigurationManager.GetConfig().OrderList = SharedOrderList.ToDictionary(
@@ -239,7 +240,6 @@ namespace GameLab
 
                 UpdatePlayers(gameTime);
                 UpdateNPCs(gameTime);
-                DrawOrder(gameTime);
 
                 World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
                 UpdateWin(gameTime);
@@ -358,22 +358,19 @@ namespace GameLab
             var spriteBatch = CurrentMapManager.SpriteBatch;
 
             spriteBatch.BeginDrawing(GameState == GameState.GameOver);
-            CurrentMapManager.Draw(gameTime);
+            CurrentMapManager.DrawMap(gameTime);
 
-            spriteBatch.DepthBegin();
-            
+            spriteBatch.Begin();
+
+            CurrentMapManager.Draw(gameTime); 
             DrawNPCs(spriteBatch, gameTime);
             DrawPlayers(spriteBatch, gameTime);
-            CurrentMapManager.DrawPowerups(gameTime);
-            CurrentMapManager.DrawDropped(gameTime); 
             PlayerInfo.Draw(spriteBatch, gameTime);
              
             spriteBatch.End();
 
             spriteBatch.EndDrawing();
-            spriteBatch.Begin();
-            PlayerInfo.Draw(spriteBatch, gameTime); 
-            spriteBatch.End();
+
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
@@ -386,8 +383,6 @@ namespace GameLab
             foreach (Player player in Players)
             {
                 player.Draw(spriteBatch, gameTime);
-
-                
             }
         }
 
@@ -397,39 +392,6 @@ namespace GameLab
             {
                 NPCs[i].Draw(spriteBatch);
             }
-        }
-        private void DrawOrder(GameTime gameTime)
-        {
-            List<object> rawList= new List<object>();
-            foreach (var player in Players)
-            {
-                rawList.Add(player);
-
-                foreach (var item in (CurrentMapManager.DroppedItems))
-                {
-                    if (System.Numerics.Vector2.Distance(player.Position.ToNumerics(), item.Position.ToNumerics()) < 10)
-                    {
-
-                        rawList.Add(item);
-                    }
-                }
-                
-                foreach (var item in CurrentMapManager.PowerUpsToCollect)
-                {
-                    
-                    if (Vector2.Distance(player.Position.ToNumerics(), item.Location.ToNumerics())<10)
-                    {
-
-                        rawList.Add(item);
-                    }
-                }
-
-                
-                Sort(rawList);
-                rawList.Clear();
-            }
-
-             return ;
         }
         
         private void Sort(List<object> list)
