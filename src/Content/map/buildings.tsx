@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="35" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="36" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -218,5 +218,11 @@
    <property name="Name" value="brewery"/>
   </properties>
   <image source="../Art/Buildings/Brewery.png" width="32" height="32"/>
+ </tile>
+ <tile id="35">
+  <properties>
+   <property name="Name" value="rope_maker"/>
+  </properties>
+  <image source="../Art/Buildings/RopeMaker.png" width="32" height="32"/>
  </tile>
 </tileset>
