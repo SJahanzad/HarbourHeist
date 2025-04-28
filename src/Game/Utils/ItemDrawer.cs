@@ -163,7 +163,7 @@ namespace GameLab
 
             // Draw the item background
             spriteBatch.Draw(
-                Art.Selected, 
+                Art.PowerUpBackground, 
                 new Rectangle(
                     (int) position.X,
                     (int) position.Y,
