@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="14" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="6">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="14" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="10">
  <tileset firstgid="1" source="tiles.tsx"/>
- <tileset firstgid="51" source="buildings.tsx"/>
+ <tileset firstgid="401" source="buildings.tsx"/>
  <layer id="1" name="prototype" width="20" height="14">
   <data encoding="csv">
 5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,
@@ -60,20 +60,43 @@
   <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,51,0,0,58,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,401,0,0,408,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,62,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,412,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,63,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,413,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,52,0,0,54,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,56,0,0,57,0,0,0,0,0,0,0,0,
+0,402,0,0,404,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,406,0,0,407,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
+ <objectgroup id="6" name="texts">
+  <object id="6" x="519.824" y="132.858" width="80.2344" height="18.8438">
+   <properties>
+    <property name="Size" value="1.5"/>
+    <property name="Text" value="Tutorial"/>
+   </properties>
+   <text wrap="1" halign="center">Tutorial</text>
+  </object>
+  <object id="7" x="524.578" y="232.913" width="80.2344" height="18.8438">
+   <properties>
+    <property name="Size" value="1.5"/>
+    <property name="Text" value="Change"/>
+   </properties>
+   <text wrap="1">Change</text>
+  </object>
+  <object id="8" x="515.66" y="290.743" width="80.2344" height="18.8438">
+   <properties>
+    <property name="Size" value="1.5"/>
+    <property name="Text" value="Character"/>
+   </properties>
+   <text wrap="1" halign="center">Character</text>
+  </object>
+ </objectgroup>
  <objectgroup id="3" name="objects">
   <object id="1" x="291.642" y="326.1">
    <properties>
