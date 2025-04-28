@@ -184,6 +184,9 @@ namespace GameLab
                 case PowerUp.Brawl:
                     texture = Art.PowerUpBrawler;
                     break;
+                case PowerUp.Stealing:
+                    texture = Art.PowerUpStealing;
+                    break;
                 default:
                     //No powerups currently
                     texture = null;

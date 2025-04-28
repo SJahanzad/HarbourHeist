@@ -852,6 +852,10 @@ namespace GameLab
             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
         }
 
+        public void RemoveItemByIndex(int index) {
+            Inventory[index] = Item.None;
+        }
+
         public void ClearInventory() {
             for (int i = 0; i < Inventory.Length; i++)  {
                 Inventory[i] = Item.None;
@@ -911,6 +915,25 @@ namespace GameLab
                 intInventory[i] = (int) this.Inventory[i];
             }
             return intInventory;
+        }
+
+        public int GetRandomItemIndex(Random random) {
+            int availableItems = 0;
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    availableItems++;
+                }
+            }
+            int randomItemIndex = random.Next(0, availableItems);
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    if (randomItemIndex == 0) {
+                        return i;
+                    }
+                    randomItemIndex--;
+                }
+            }
+            return -1;
         }
 
         public BotState CreateBotState() {

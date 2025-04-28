@@ -67,14 +67,18 @@
     "brawl": {
       "uses": 1
     },
+    "stealing": {
+      "uses": 1
+    },
     "distribution": {
       "speed": 1,
       "inventoryUnion": 1,
       "itemDestroy": 1,
       "itemWildcard" : 1,
       "stealReadyItem" : 1,
-      "brawl" : 1
-      }
+      "brawl" : 1,
+      "stealing" : 1
+    }
   },
   "ui": {
     "itemIconSize": 24,

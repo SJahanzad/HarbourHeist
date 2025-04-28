@@ -126,12 +126,14 @@ namespace GameLab
                 public class ItemWildcardConfig : UsesBasedPowerUpConfig { }
                 public class StealReadyItemConfig : UsesBasedPowerUpConfig { }
                 public class BrawlConfig : UsesBasedPowerUpConfig { }
+                public class StealingConfig : UsesBasedPowerUpConfig { }
                 public SpeedConfig Speed { get; set; }
                 public InventoryUnionConfig InventoryUnion { get; set; }
                 public ItemDestroyConfig ItemDestroy { get; set; }
                 public ItemWildcardConfig ItemWildcard { get; set; }
                 public StealReadyItemConfig StealReadyItem { get; set; }
                 public BrawlConfig Brawl { get; set; }
+                public StealingConfig Stealing { get; set; }
                 public Dictionary<PowerUp, double> Distribution { get; set; }
 
             }

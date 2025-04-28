@@ -79,7 +79,7 @@ namespace GameLab
         public static Texture2D PowerUpItemWildcard { get; private set; }
         public static Texture2D PowerUpStealReadyItem { get; private set; }
         public static Texture2D PowerUpBrawler { get; private set; }
-
+        public static Texture2D PowerUpStealing { get; private set; }
         // Effect Animation
         public static SpriteSheet SpeedAnimation { get; private set; }
         public static SpriteSheet BubblesAnimation { get; private set; }
@@ -170,6 +170,7 @@ namespace GameLab
             PowerUpItemWildcard = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemWildcard");
             PowerUpStealReadyItem = content.Load<Texture2D>("Art/PowerUps/Placeholder/StealReadyItem");
             PowerUpBrawler = content.Load<Texture2D>("Art/PowerUps/Brawler");
+            PowerUpStealing = content.Load<Texture2D>("Art/PowerUps/Placeholder/Stealing");
 
             // Generic Animations
             var config = ConfigurationManager.GetConfig();
