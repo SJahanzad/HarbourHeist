@@ -137,7 +137,8 @@ namespace GameLab
             Func<Vector2, Vector2> centerLocation,
             string text,
             float scale,
-            Color textColour
+            Color textColour,
+            float layer
         )
         {
             Vector2 textSize = Art.Font.MeasureString(text) * scale;
@@ -154,11 +155,12 @@ namespace GameLab
                     (int)backgroundSize.X,
                     (int)backgroundSize.Y
                 ),
-                new Color(0, 0, 0, 180)
+                new Color(0, 0, 0, 180),
+                layer: layer
             );
 
             // Draw name
-            this.DrawString(Art.Font, text, topLeftCorner, textColour, scale);
+            this.DrawString(Art.Font, text, topLeftCorner, textColour, scale, layer: layer + 0.001f);
         }
 
         public Vector2 ToIsometric(Vector2 position)
@@ -178,7 +180,7 @@ namespace GameLab
             else
             {
                 GraphicsDevice.SetRenderTarget(null);
-                GraphicsDevice.Clear(Color.Blue);
+                GraphicsDevice.Clear(Color.Black);
             }
         }
 

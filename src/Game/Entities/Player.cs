@@ -353,7 +353,8 @@ namespace GameLab
                 textSize => Position - Vector2.UnitY * (Constants.TileSize + textSize.Y),
                 playerName,
                 fontScale,
-                nameColor
+                nameColor,
+                LayerManager.GetPlayerNameTagLayer(Position)
             );
         }
 

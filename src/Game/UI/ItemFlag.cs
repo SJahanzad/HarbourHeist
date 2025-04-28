@@ -56,7 +56,8 @@ namespace GameLab
                 texture, 
                 position + animationOffset,
                 Color.White, 
-                Scale
+                Scale,
+                layer: LayerManager.GetItemFlagBackgroundLayer()
             );
 
             // Calculate scale to fit into the indicator
@@ -71,7 +72,8 @@ namespace GameLab
                 itemTexture,
                 position + new Vector2(Width / 2, Height / 2) + animationOffset,
                 Color.White,
-                itemScale
+                itemScale,
+                layer: LayerManager.GetItemFlagLayer()
             );
         }
     }

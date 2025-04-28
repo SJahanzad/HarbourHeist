@@ -78,6 +78,8 @@ namespace GameLab
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
+            var layer = LayerManager.GetPlayerInventoryLayer(position);
+
             // Draw the item background
             spriteBatch.Draw(
                 selected ? Art.Selected : Art.Unselected, 
@@ -87,7 +89,8 @@ namespace GameLab
                     itemIconSize,
                     itemIconSize
                 ),
-                Color.White
+                Color.White,
+                layer: layer
             );
 
             Texture2D texture = null;
@@ -142,12 +145,19 @@ namespace GameLab
                         itemIconSize,
                         itemIconSize
                     ),
-                    Color.White
+                    Color.White,
+                    layer: layer + 0.001f
                 );
             }
         }
 
-        public static void DrawForPowerUp(SpriteBatchWrapper spriteBatch, PowerUp? powerUp, Vector2 position, float percent)
+        public static void DrawForPowerUp(
+            SpriteBatchWrapper spriteBatch,
+            PowerUp? powerUp,
+            Vector2 position,
+            float percent,
+            float backgroundLayer
+        )
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
@@ -160,7 +170,8 @@ namespace GameLab
                     itemIconSize,
                     itemIconSize
                 ),
-                Color.White
+                Color.White,
+                layer: backgroundLayer
             );
 
             Texture2D texture = null;
@@ -204,7 +215,8 @@ namespace GameLab
                         itemIconSize
                     ),
                     Color.White,
-                    percent
+                    percent,
+                    layer: backgroundLayer + 0.001f
                 );
             }
         }
