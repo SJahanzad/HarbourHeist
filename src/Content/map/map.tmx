@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="32" height="21" tilewidth="32" tileheight="32" infinite="0" nextlayerid="21" nextobjectid="15">
  <editorsettings>
-  <export target="map." format="tmx"/>
+  <export target="map.out" format="tmx"/>
  </editorsettings>
  <tileset firstgid="1" source="tiles.tsx"/>
  <tileset firstgid="401" source="buildings.tsx"/>
