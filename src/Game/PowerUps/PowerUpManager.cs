@@ -216,8 +216,12 @@ namespace GameLab
             }
             if (itemIndex != -1) {
                 Item item = randomizedOpponent.Inventory[itemIndex];
+
+                // TODO: remove adding the item from the animation file?
+                InventoryUnionAnimation anim = new(randomizedOpponent, player, item);
+                game.CurrentMapManager.AnimationManager.Animations.Add(anim);
+
                 randomizedOpponent.RemoveItemByIndex(itemIndex);
-                player.GiveItem(gameTime, item);
                 this.UsePowerUp(gameTime);
                 // TODO: PlayPowerUpSound(PowerUp.Stealing, game, player.Position.X);
             }
