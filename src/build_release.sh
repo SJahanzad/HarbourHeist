@@ -11,7 +11,7 @@ dotnet publish -c Release -r win-x64 /p:PublishSingleFile=true --self-contained
 cp -r Content/* bin/Release/net8.0/win-x64/Content/
 
 rm -rf /tmp/$name
-cp -r bin/Release /tmp/$name
+cp -r bin/Release/net8.0/win-x64/publish /tmp/$name
 cp ../README.md /tmp/$name
 
 rm -f /tmp/$name.zip
