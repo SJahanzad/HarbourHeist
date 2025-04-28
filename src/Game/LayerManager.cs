@@ -2,35 +2,35 @@ using Microsoft.Xna.Framework;
 
 namespace GameLab
 {
-    // Map
-    // Entities: 
-    // 	Layer 1
-    // 	Players
-    // 	Buildings
-    // 	Powerups
-    // 	Items
-    // Embedded UI
-    // 	Background
-    // 	Main
-    // Overlay UI
-    // 	Background
-    // 	Main
-    
     public class LayerManager
     {
+        // Map layer: where the map is drawn
         private readonly static float MapLayer = 0f;
 
+        // Item ready indicators are between map and entities
         private readonly static float ItemReadyIndicatorLayer = 0.1f;
 
+        // Entity layers: all entities are mapped to a layer between
+        // EntityMinLayer and EntityMaxLayer, depending on the lowest
+        // Y coordinate of their hitbox.
         private readonly static float EntityMinLayer = 0.2f;
         private readonly static float EntityMaxLayer = 0.5f;
 
+        // Embedded UI: all of the UI components that are tied to the
+        // map or entities, e.g. item flags, player inventory, etc.
         private readonly static float EmbeddedUILayer1 = 0.5f;
         private readonly static float EmbeddedUILayer2 = 0.51f;
         private readonly static float EmbeddedUILayer3 = 0.52f;
         private readonly static float EmbeddedUILayer4 = 0.54f;
 
+        // Overlay UI: all of the UI components that are layered on top
+        // of the map and entities, e.g. player info
         private readonly static float OverlayUILayer = 0.9f;
+
+        // Important: layers should always be at leats 0.001f apart.
+        // This means that to draw things with a background such as 
+        // labels with a background, the text can be drawn at 0.001f
+        // higher than the background layer.
 
         private static GameLabGame _game;
 
