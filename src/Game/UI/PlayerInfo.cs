@@ -27,20 +27,23 @@ namespace GameLab
             spriteBatch.Draw(Art.UI, dest, Color.White, layer: baseLayer);
 
             // Team text
+            string teamString = $"Team {teamIndex}";
+            Vector2 teamStringSize = Art.Font.MeasureString(teamString);
             Vector2 textPosition = new Vector2(
-                backgroundPosition.X + 10,
+                backgroundPosition.X + (80 - teamStringSize.X) / 2,
                 backgroundPosition.Y + 10
             );
+            
             spriteBatch.DrawString(
                 Art.Font,
-                $"Team {teamIndex}",
+                teamString,
                 textPosition,
-                Color.White,
+                Color.BurlyWood,
                 layer: baseLayer + 0.001f
             );
 
             Vector2 currentPlayerPosition = new Vector2(
-                backgroundPosition.X + 10,
+                backgroundPosition.X + 20,
                 backgroundPosition.Y + 30
             );
             foreach (Player player in Game.Players)
@@ -53,13 +56,13 @@ namespace GameLab
                     Art.Font,
                     $"P{player._playerNumber}",
                     currentPlayerPosition,
-                    Color.White,
+                    Color.BurlyWood,
                     0.75f,
                     layer: baseLayer + 0.001f
                 );
 
                 Vector2 powerUpPosition = new Vector2(
-                    currentPlayerPosition.X + 30,
+                    currentPlayerPosition.X + 15,
                     currentPlayerPosition.Y
                 );
                 ItemDrawer.DrawForPowerUp(
