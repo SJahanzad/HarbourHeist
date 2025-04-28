@@ -59,6 +59,7 @@ namespace GameLab
         private WorkshopProgressBar _progressBar;
         private List<ItemFlag> _requiredIngredientIndicators;
         private ItemReadyIndicator _itemReadyIndicator;
+        private ItemFlag _outputIndicator;
 
         // Queue of items ready for pickup 
         private Team? _readyItem;
@@ -84,6 +85,7 @@ namespace GameLab
 
             _currentRequiredIngredients = new List<Item>();
             _requiredIngredientIndicators = new List<ItemFlag>();
+            _outputIndicator = new ItemFlag(config.Output, Art.PickUpFlag);
 
             foreach (Item ingredient in _config.Ingredients)
             {
@@ -185,19 +187,29 @@ namespace GameLab
             Vector2 screenPosition = new Vector2(SquareX, SquareY) * Constants.TileSize;
 
             // Draw required ingredient indicators
-            var numIndicators = _requiredIngredientIndicators.Count;
+            var numIndicators = _requiredIngredientIndicators.Count + 1;
             var totalIndicatorWidth = numIndicators * ItemFlag.Width;
 
-            var margin = (Constants.TileSize * Width - totalIndicatorWidth) / (numIndicators + 1);
+            var margin = Math.Max((Constants.TileSize * Width - totalIndicatorWidth) / (numIndicators + 1), 2);
+            var allIndicatorsWidth = margin * (numIndicators + 1) + ItemFlag.Width * numIndicators;
 
-            for (int i = 0; i < _requiredIngredientIndicators.Count; i++) {
-                var indicator = _requiredIngredientIndicators[i];
-                var position = screenPosition + new Vector2(
-                    margin * (i + 1) + ItemFlag.Width * i,
-                    - ItemFlag.Height / 2
+            var buildingMiddleX = screenPosition.X + Constants.TileSize * Width / 2;
+
+            for (int i = 0; i < numIndicators; i++) {
+                var indicator = _outputIndicator;
+                if (i < _requiredIngredientIndicators.Count)
+                {
+                    indicator = _requiredIngredientIndicators[i];
+                }
+
+                var position = new Vector2(
+                    buildingMiddleX - allIndicatorsWidth / 2 + margin * (i + 1) + ItemFlag.Width * i,
+                    screenPosition.Y - ItemFlag.Height / 2
                 );
                 indicator.Draw(gameTime, spriteBatch, position);
             }
+
+
 
             // Draw progress bar
             if (orders.Count > 0)
@@ -295,6 +307,7 @@ namespace GameLab
             _readyItem = null;
             return _config.Output;
         }
+
         public bool SwitchReadyItem(GameTime gameTime, Player player) {
             if (_readyItem != null)
             {
