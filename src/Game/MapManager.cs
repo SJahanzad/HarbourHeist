@@ -47,7 +47,7 @@ namespace GameLab
 
         public List<TiledMapPropertyValue> Texts { get; private set; }
         public List<Vector2> TextPositions { get; private set; }
-
+        public List<float> TextSizes { get; private set; }
         public MapManager(GameLabGame game, string mapName)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
@@ -63,7 +63,8 @@ namespace GameLab
 
             Texts = new List<TiledMapPropertyValue>();
             TextPositions = new List<Vector2>();
-
+            TextSizes = new List<float>();
+            
             Dictionary<string, int> firstGIDs = new Dictionary<string, int>();
             foreach (var pair in tilesets)
             {
@@ -189,6 +190,12 @@ namespace GameLab
                     if (obj.Properties.ContainsKey("Text")) {
                         Texts.Add(obj.Properties["Text"]);
                         TextPositions.Add(new Vector2(obj.Position.X, obj.Position.Y));
+                        if (obj.Properties.ContainsKey("Size")) {
+                            TextSizes.Add(float.Parse(obj.Properties["Size"]));
+                        }
+                        else {
+                            TextSizes.Add(2.0f);
+                        }
                     }
                 }
             }
@@ -294,7 +301,7 @@ namespace GameLab
             AnimationManager.DrawAnimations(SpriteBatch, gameTime);
 
             for (int i = 0; i < Texts.Count; i++) {
-                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, 2f);
+                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, TextSizes[i]);
             }
 
             SpriteBatch.End();

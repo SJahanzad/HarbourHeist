@@ -22,7 +22,6 @@ namespace GameLab
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             base.Draw(spriteBatch, texture);
-            base.DrawLabel(spriteBatch, "Change character");
         }
     }
 }
