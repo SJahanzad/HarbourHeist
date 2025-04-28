@@ -105,7 +105,18 @@ namespace GameLab
             // Compute the cumulative probability
             double cumulativeProbability = 0.0;
             double totalProbability = 0;
+            Dictionary<PowerUp, double> powerupProbabilities = new Dictionary<PowerUp, double>();
             foreach (KeyValuePair<PowerUp, double> powerup in config.PowerUp.Distribution)
+            {
+                powerupProbabilities.Add(powerup.Key, powerup.Value);
+                totalProbability += powerup.Value;
+            }
+            // Normalize the probabilities
+            foreach (KeyValuePair<PowerUp, double> powerup in powerupProbabilities)
+            {
+                powerupProbabilities[powerup.Key] = powerup.Value / totalProbability;
+            }
+            foreach (KeyValuePair<PowerUp, double> powerup in powerupProbabilities)
             {
                 cumulativeProbability += powerup.Value;
                 // If the random number is less than the cumulative probability, return the corresponding value

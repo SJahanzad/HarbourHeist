@@ -179,6 +179,10 @@ namespace GameLab
         private float _dashStartTime = 0;
         private bool _dashing = false;
 
+        // Manage stun
+        private float _stunStartTime = 0;
+        private int _stunDuration = 0;
+
         // Collected power-up
         public PowerUpManager PowerUpManager { get; } = new PowerUpManager();
 
@@ -277,7 +281,19 @@ namespace GameLab
             GotItem = false; 
             _playerInput.Update(gameTime);
 
-            base.Update(gameTime, _playerInput.MovementDirection);
+            Vector2 movementDirection = _playerInput.MovementDirection;
+
+            if (_stunStartTime != 0) {
+                if (gameTime.TotalGameTime.TotalSeconds - _stunStartTime > _stunDuration) {
+                    _stunStartTime = 0;
+                    _stunDuration = 0;
+                }
+                else {
+                    movementDirection = Vector2.Zero;
+                }
+            }
+            
+            base.Update(gameTime, movementDirection);
             UpdateInventoryIndex(gameTime);
             UpdateDash(gameTime);
             UpdateBuildingInteraction(gameTime);
@@ -836,6 +852,10 @@ namespace GameLab
             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
         }
 
+        public void RemoveItemByIndex(int index) {
+            Inventory[index] = Item.None;
+        }
+
         public void ClearInventory() {
             for (int i = 0; i < Inventory.Length; i++)  {
                 Inventory[i] = Item.None;
@@ -871,6 +891,11 @@ namespace GameLab
             }
         }
 
+        public void Stun(GameTime gameTime, int duration) {
+            _stunStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+            _stunDuration = duration;
+        }
+
         public int[] GetFlatDeltaOrderList() {
             Dictionary<Item, int> storage = this.GetShip().deltaOrderList;
             List<int> flatStorage = new List<int>();
@@ -890,6 +915,25 @@ namespace GameLab
                 intInventory[i] = (int) this.Inventory[i];
             }
             return intInventory;
+        }
+
+        public int GetRandomItemIndex(Random random) {
+            int availableItems = 0;
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    availableItems++;
+                }
+            }
+            int randomItemIndex = random.Next(0, availableItems);
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    if (randomItemIndex == 0) {
+                        return i;
+                    }
+                    randomItemIndex--;
+                }
+            }
+            return -1;
         }
 
         public BotState CreateBotState() {
