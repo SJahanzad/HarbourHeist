@@ -49,6 +49,8 @@ namespace GameLab
         public List<TiledMapPropertyValue> Texts { get; private set; }
         public List<Vector2> TextPositions { get; private set; }
         public List<float> TextSizes { get; private set; }
+        public CollisionLoader CollisionLoader { get; private set; }
+
         public MapManager(GameLabGame game, string mapName)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
@@ -61,6 +63,8 @@ namespace GameLab
 
             _tiledMapCS = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
             var tilesets = _tiledMapCS.GetTiledTilesets("Content/map/");
+
+            CollisionLoader = new CollisionLoader(_game.World, Constants.TileSize, _tiledMapCS);
 
             Texts = new List<TiledMapPropertyValue>();
             TextPositions = new List<Vector2>();
@@ -615,6 +619,8 @@ namespace GameLab
                 FixedPowerUps.Add(powerUp);
                 PowerUpsToCollect.Add(powerUp);
             }
+
+            CollisionLoader.LoadCollisions();
         }
 
         public void DeactivateMap()
