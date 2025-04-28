@@ -24,19 +24,19 @@ namespace GameLab
             // Background
             Rectangle dest = new Rectangle((int)backgroundPosition.X, (int)backgroundPosition.Y, 80, 100);
             var baseLayer = LayerManager.GetOverlayUILayer();
-            spriteBatch.Draw(Art.UI, dest, Color.White * 0.5f, layer: baseLayer);
+            spriteBatch.Draw(Art.UI, dest, Color.White, layer: baseLayer);
 
             // Team text
             Vector2 textPosition = new Vector2(
                 backgroundPosition.X + 10,
-                backgroundPosition.Y + 0
+                backgroundPosition.Y + 10
             );
             spriteBatch.DrawString(
                 Art.Font,
                 $"Team {teamIndex}",
                 textPosition,
                 Color.White,
-                baseLayer + 0.001f
+                layer: baseLayer + 0.001f
             );
 
             Vector2 currentPlayerPosition = new Vector2(
