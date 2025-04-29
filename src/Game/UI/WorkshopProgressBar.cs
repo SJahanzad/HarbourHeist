@@ -27,6 +27,8 @@ namespace GameLab
 
         public void Draw(SpriteBatchWrapper spriteBatch, float percentage)
         {
+            var layer = LayerManager.GetWorkshopProgressBarLayer();
+
             // Draw border
             spriteBatch.Draw(
                 Art.Pixel,
@@ -36,7 +38,8 @@ namespace GameLab
                     (int) _width,
                     (int) Height
                 ),
-                Color.Black
+                Color.Black,
+                layer: layer
             );
 
             // Draw progress
@@ -50,7 +53,8 @@ namespace GameLab
                     (int) progressWidth,
                     (int) Height - 2 * (int) _borderWidth
                 ),
-                Color
+                Color,
+                layer: layer + 0.001f
             );
         }
     }

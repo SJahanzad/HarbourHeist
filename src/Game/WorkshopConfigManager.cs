@@ -16,7 +16,10 @@ namespace GameLab
         Well,
         Smith,
         Carpenter,
-        Market
+        Market,
+        FishingShop,
+        AnchorSmith,
+        Brewery
     }
 
     /**

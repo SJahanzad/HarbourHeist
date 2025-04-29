@@ -10,7 +10,9 @@ namespace GameLab
 
         public Vector2 MovementDirection { get; }
 
-        public bool IsMoving();
+        public void UpdateState(BotResponse botResponse);
+
+        public Direction GetMovementDirection();
 
         public bool DropOffPressed();
         public bool DropOffDown();
@@ -30,5 +32,11 @@ namespace GameLab
         public bool UsePowerUpPressed();
 
         public void Rumble(GameTime gameTime, float duration);
+
+        // Menu navigation
+        public bool MenuUpPressed();
+        public bool MenuDownPressed();
+        public bool MenuSelectPressed();
+        public bool MenuBackPressed();
     }
 }

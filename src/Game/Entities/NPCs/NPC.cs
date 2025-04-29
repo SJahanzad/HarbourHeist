@@ -140,7 +140,8 @@ namespace GameLab
                     Position.X - Art.NPC.Width / 2, 
                     Position.Y - Art.NPC.Height / 2
                 ),
-                Color.White
+                Color.White,
+                layer: LayerManager.GetEntityLayer(Position)
             );
 
             // Draw distances

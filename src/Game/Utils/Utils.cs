@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended.Graphics;
 using Newtonsoft.Json.Linq;
 using Physics = nkast.Aether.Physics2D.Common;
 
@@ -120,6 +122,16 @@ namespace GameLab
                     return Art.ItemWeapon;
                 case Item.Compass:
                     return Art.ItemCompass;
+                case Item.PegLeg:
+                    return Art.ItemPegLeg;
+                case Item.Rope:
+                    return Art.ItemRope;
+                case Item.FishingRod:
+                    return Art.ItemFishingRod;
+                case Item.Anchor:
+                    return Art.ItemAnchor;
+                case Item.RumBarrel:
+                    return Art.ItemRumBarrel;
                 default:
                     return Art.Unselected;
             }
@@ -180,9 +192,9 @@ namespace GameLab
                 texture,
                 start,
                 Color.White,
-                angle,
-                origin,
-                1.0f
+                rotation: angle,
+                origin: origin,
+                scale: 1.0f
             );
         }
 
@@ -217,6 +229,72 @@ namespace GameLab
                 return Vector2.Normalize(vector) * magnitude;
             }
             return vector;
+        }
+
+        public static Dictionary<Item, int> GenerateRandomOrderList()
+        {
+            var itemNames = ConfigurationManager.GetConfig().OrderList.Keys.ToList(); // Get keys from config to define available items
+            var result = new Dictionary<Item, int>();
+
+            int minTotal = 6;
+            int maxTotal = 10;
+            int minPerItem = 1;
+            int maxPerItem = 3;
+
+            Random random = new Random();
+
+            // Start with 1 of each item
+            foreach (var name in itemNames)
+            {
+                if (Enum.TryParse(name, out Item item))
+                {
+                    result[item] = 1;
+                }
+            }
+
+            int total = result.Values.Sum();
+
+            // Add more items until total is within range
+            while (total < maxTotal)
+            {
+                string name = itemNames[random.Next(itemNames.Count)];
+
+                if (Enum.TryParse(name, out Item item))
+                {
+                    if (result[item] < maxPerItem)
+                    {
+                        result[item]++;
+                        total++;
+                    }
+                }
+
+                // If we already hit min total, randomly stop early
+                if (total >= minTotal && random.NextDouble() < 0.2) break;
+            }
+
+            return result;
+        }
+
+        public static void SetAnimationImmediate(AnimatedSprite animatedSprite, string animationName, GameTime gameTime)
+        {
+            animatedSprite.SetAnimation(animationName);
+            animatedSprite.Controller.Speed = 100;
+            animatedSprite.Update(gameTime);
+            animatedSprite.Controller.Speed = 1;
+        }
+
+        public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
+        {
+            var result = new Dictionary<Item, int>();
+
+            foreach (var kvp in input)
+            {
+                if (Enum.TryParse(kvp.Key, out Item item))
+                {
+                    result[item] = kvp.Value;
+                }
+            }
+            return result;
         }
     }
 }

@@ -9,35 +9,42 @@ using MonoGame.Extended.Tiled.Renderers;
 using MonoGame.Extended.ViewportAdapters;
 using TiledCS;
 using TiledMap = MonoGame.Extended.Tiled.TiledMap;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
     public class MapManager
     {
         private TiledMap _tiledMap;
+        private TiledCS.TiledMap _tiledMapCS;
         private TiledMapRenderer _tiledMapRenderer;
-
         public OrthographicCamera Camera { get; private set; }
         public SpriteBatchWrapper SpriteBatch { get; private set; }
-
-        public Vector2[] SpawnLocations { get; private set; }
-
+        public Vector2[] SpawnLocationsLight { get; private set; }
+        public Vector2[] SpawnLocationsDark { get; private set; }
         public Vector2[] OrderListLocations { get; private set; }
-
-        public Vector2[] FixedPowerupLocations { get; private set; }
-
+        public List<Vector2> FixedPowerupLocations { get; private set; }
         public Building[,] Map { get; private set; }
-        public int Width { get; private set; }
-        public int Height { get; private set; }    
 
         public int NumSquaresX { get; private set; }
         public int NumSquaresY { get; private set; }
 
+        public NPC[] NPCs { get; private set; } 
+        public int NumNPCs { get; private set; }
+
+        public int PixelWidth { get; private set; }
+        public int PixelHeight { get; private set; }    
         public Ship Ship0 { get; private set; }
         public Ship Ship1 { get; private set; }
 
-        public NPC[] NPCs { get; private set; } 
-        public int NumNPCs { get; private set; }
+        // Dropped items
+        public List<DroppedItem> DroppedItems { get; set; } = new List<DroppedItem>();
+        
+        // Power-ups
+        public List<PowerUpToCollect> PowerUpsToCollect { get; set; }
+        public HashSet<PowerUpToCollect> FixedPowerUps;
+
+        public AnimationManager AnimationManager { get; private set; }
 
         private string _mapName;
 
@@ -46,17 +53,27 @@ namespace GameLab
         // Map from GID to tile properties
         public Dictionary<int, Dictionary<string, TiledProperty>> PropertyMap { get; private set; }
 
+        public List<TiledMapPropertyValue> Texts { get; private set; }
+        public List<Vector2> TextPositions { get; private set; }
+        public List<float> TextSizes { get; private set; }
         public MapManager(GameLabGame game, string mapName, int numNPCs = 0)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
+            FixedPowerUps = new HashSet<PowerUpToCollect>();
+            PowerUpsToCollect = new List<PowerUpToCollect>();
+            AnimationManager = new AnimationManager();
 
             NumNPCs = numNPCs;
             _mapName = mapName;
             _game = game;
 
-            var Map = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
-            var tilesets = Map.GetTiledTilesets("Content/map/");
+            _tiledMapCS = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
+            var tilesets = _tiledMapCS.GetTiledTilesets("Content/map/");
 
+            Texts = new List<TiledMapPropertyValue>();
+            TextPositions = new List<Vector2>();
+            TextSizes = new List<float>();
+            
             Dictionary<string, int> firstGIDs = new Dictionary<string, int>();
             foreach (var pair in tilesets)
             {
@@ -66,6 +83,12 @@ namespace GameLab
                 foreach (var tile in tileset.Tiles)
                 {
                     int gid = firstGID + tile.id;
+
+                    // Skip empty tiles
+                    if (gid == 0)
+                    {
+                        continue;
+                    }
 
                     var properties = tile.properties;
                     PropertyMap[gid] = new Dictionary<string, TiledProperty>();
@@ -98,13 +121,11 @@ namespace GameLab
 
             var mapWidth = (mapLayer.Width - 1) * mapLayer.TileWidth;
             var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
-            Width = mapWidth;// * Constants.TileSize;
-            Height = mapHeight;// * Constants.TileSize;
+            PixelWidth = mapWidth;
+            PixelHeight = mapHeight;
 
             NumSquaresX = prototypeLayer.Width;
             NumSquaresY = prototypeLayer.Height;
-            Console.WriteLine($"{NumSquaresX}, {NumSquaresY}");
-
 
             // Set camera zoom and position
             var viewportAdapter = new BoxingViewportAdapter(
@@ -121,13 +142,20 @@ namespace GameLab
             ));
 
             SpriteBatch = new SpriteBatchWrapper(_game, graphics, Camera);
+            SpriteBatch.LoadContent();
 
             // Read in object layer
             var objectLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("objects");
+            var textLayer = _tiledMap.GetLayer<TiledMapObjectLayer>("texts");
 
-            SpawnLocations = new Vector2[4];
+            SpawnLocationsLight = new Vector2[2];
+            SpawnLocationsDark = new Vector2[2];
+            int indexLight = 0;
+            int indexDark = 0;
+
+            FixedPowerupLocations = new List<Vector2>();
+
             OrderListLocations = new Vector2[2];
-            FixedPowerupLocations = new Vector2[2];
 
             foreach (var obj in objectLayer.Objects)
             {
@@ -139,17 +167,21 @@ namespace GameLab
 
                     switch (name)
                     {
-                        case "spawn1":
-                            SpawnLocations[0] = location;
-                            break;
-                        case "spawn2":
-                            SpawnLocations[1] = location;
-                            break;
-                        case "spawn3":
-                            SpawnLocations[2] = location;
-                            break;
-                        case "spawn4":
-                            SpawnLocations[3] = location;
+                        case "spawn":
+                            var team = obj.Properties["Team"];
+                            
+                            if (team == "light")
+                            {
+                                SpawnLocationsLight[indexLight++] = location;
+                            }
+                            else if (team == "dark")
+                            {
+                                SpawnLocationsDark[indexDark++] = location;
+                            }
+                            else
+                            {
+                                throw new Exception($"Found spawn location with invalid team name {team}");
+                            }
                             break;
                         case "orderlist0":
                             OrderListLocations[0] = location;
@@ -157,12 +189,27 @@ namespace GameLab
                         case "orderlist1":
                             OrderListLocations[1] = location;
                             break;
-                        case "powerup1":
-                            FixedPowerupLocations[0] = location;
+                        case "powerup":
+                            FixedPowerupLocations.Add(location);
                             break;
-                        case "powerup2":
-                            FixedPowerupLocations[1] = location;
-                            break;
+                        default:
+                            throw new Exception($"Found unknown object type '{name}' in map {_mapName}");
+                    }
+                }
+            }
+
+            if (textLayer != null) {
+                Console.WriteLine("Text layer found");
+                foreach (var obj in textLayer.Objects) {
+                    if (obj.Properties.ContainsKey("Text")) {
+                        Texts.Add(obj.Properties["Text"]);
+                        TextPositions.Add(new Vector2(obj.Position.X, obj.Position.Y));
+                        if (obj.Properties.ContainsKey("Size")) {
+                            TextSizes.Add(float.Parse(obj.Properties["Size"]));
+                        }
+                        else {
+                            TextSizes.Add(2.0f);
+                        }
                     }
                 }
             }
@@ -187,6 +234,14 @@ namespace GameLab
                 }
             }
 
+            UpdatePowerups(gameTime);
+            UpdateDropped(gameTime);
+            AnimationManager.GenerateMapAnimation(Map, gameTime);
+            AnimationManager.UpdateAnimations(gameTime);
+        }
+
+        private void UpdateNPCs(GameTime gameTime)
+        {
             // Update NPCs
             for (int i = 0; i < NumNPCs; i++)
             {
@@ -195,18 +250,71 @@ namespace GameLab
                     NPCs[i].Update(gameTime);
                 }
             }
+
+        }
+
+        private void UpdatePowerups(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            
+            // Manage power-ups: remove despawned power-ups, add new power-ups
+            PowerUpsToCollect.RemoveAll(p => p.CurrentState == PowerUpToCollect.State.Despawned || p.CurrentState == PowerUpToCollect.State.Collected);
+            if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
+            {
+                Random random = new Random();
+
+                if (random.NextDouble() < config.PowerUp.SpawnsPerSecond * gameTime.ElapsedGameTime.TotalSeconds)
+                {
+                    PowerUpsToCollect.Add(new PowerUpToCollect(Map, gameTime));
+                }
+            }
+
+            // Update power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+            {
+                powerUp.Update(gameTime);
+            }
+
+            // Update fixed power-ups
+            var newFixedPowerUps = new List<PowerUpToCollect>();
+            foreach (PowerUpToCollect powerUp in FixedPowerUps)
+            {
+                if (powerUp.CurrentState != PowerUpToCollect.State.OnFloor)
+                {
+                    // Replace powerup
+                    var newPowerUp = new PowerUpToCollect(Map, gameTime, powerUp.Location);
+                    newFixedPowerUps.Add(newPowerUp);
+                    PowerUpsToCollect.Add(newPowerUp);
+                }
+            }
+            FixedPowerUps.UnionWith(newFixedPowerUps); 
+
+            // Remove collected or despawned fixed power-ups
+            FixedPowerUps.RemoveWhere(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
+        }
+        private void UpdateDropped(GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            // Update dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Update(gameTime);
+            }
+            // Manage dropped items: remove despawned and picked up items
+            DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
         }
 
         /**
          * Draw the map and all the buildings on it.
          * @param gameTime The game time.
          */
-        public void Draw(GameTime gameTime)
+        public void DrawMap(GameTime gameTime)
         {
             _tiledMapRenderer.Draw(Camera.GetViewMatrix());
+        }
 
-            SpriteBatch.Begin();
-
+        public void Draw(GameTime gameTime)
+        {
             // Draw buildings
             for (int i = 0; i < Map.GetLength(0); i++)
             {
@@ -225,9 +333,32 @@ namespace GameLab
                 }
             }
 
-            SpriteBatch.End();
+            AnimationManager.DrawAnimations(SpriteBatch, gameTime);
+
+            for (int i = 0; i < Texts.Count; i++) {
+                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, TextSizes[i]);
+            }
+
+            DrawPowerups(gameTime);
+            DrawDropped(gameTime);
         }
 
+        public void DrawPowerups(GameTime gameTime)
+        {
+            // Draw power-ups
+            foreach (PowerUpToCollect powerUp in PowerUpsToCollect)
+            {
+                powerUp.Draw(gameTime, SpriteBatch);
+            }
+        }
+        public void DrawDropped(GameTime gameTime)
+        {
+            // Draw dropped items
+            foreach (DroppedItem droppedItem in DroppedItems)
+            {
+                droppedItem.Draw(SpriteBatch);
+            }
+        }
 
         public void ComputeMap(string mapName)
         {
@@ -245,9 +376,15 @@ namespace GameLab
             // TODO: Hanlde buildings that can be more than 1 tile big
             foreach (var tile in buildingLayer.Tiles)
             {
-                var x = tile.X;
-                var y = tile.Y;
+                int x = tile.X;
+                int y = tile.Y;
                 var gid = tile.GlobalIdentifier;
+
+                if (Map[y, x] != null)
+                {
+                    // Building already exists
+                    continue;
+                }
 
                 if (gid == 0)
                 {
@@ -255,65 +392,119 @@ namespace GameLab
                     continue;
                 }
 
-                var properties = this.PropertyMap[gid];
+                var properties = PropertyMap[gid];
 
+                // Get tile name
                 if (!properties.ContainsKey("Name"))
                 {
                     System.Console.WriteLine("WARNING: No property \"Name\" for tile at " + x + ", " + y);
                     continue;
                 }
-
                 var tileName = properties["Name"].value;
+
+                // Get width and height
+                var width = GetBuildingPropertyOrDefault(gid, "Width", 1);
+                var height = GetBuildingPropertyOrDefault(gid, "Height", 1);
+
+                // y -= height - 1; // The y coordinate is the bottom left corner of the building
+
+                // Get buliding
+                Building building = null;
                 switch (tileName)
                 {
                     case "cooper":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
                         break;
                     case "well":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Well));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Well));
                         break;
                     case "smith":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
                         break;
                     case "carpenter":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter));
                         break;
                     case "market":
-                        Map[y, x] = new Workshop(_game, x, y, WorkshopConfigManager.GetConfig(WorkshopType.Market));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Market));
+                        break;
+                    case "fishing_shop":
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.FishingShop));
+                        break;
+                    case "anchor_smith":
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.AnchorSmith));
+                        break;
+                    case "brewery":
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Brewery));
                         break;
                     case "mine":
-                        Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Iron);
+                        building = new ItemSourceBuilding(_game, x, y, width, height, Item.Iron);
                         break;
                     case "forest":
-                        Map[y, x] = new ItemSourceBuilding(_game, x, y, 1, 1, Item.Wood);
+                        building = new ItemSourceBuilding(_game, x, y, width, height, Item.Wood);
+                        break;
+                    case "rope_maker":
+                        building = new ItemSourceBuilding(_game, x, y, width, height, Item.Rope);
                         break;
                     case "lobby_dark":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team0);
+                        building = new LobbyShip(_game, x, y, width, height, _game.Team0);
                         break;
                     case "ship_dark":
-                        Ship shipDark = new Ship(_game, x, y, 0, mapName);
-                        Map[y, x] = shipDark;
+                        Ship shipDark = new Ship(_game, x, y, width, height, 0, mapName);
+                        building = shipDark;
                         Ship0 = shipDark;
                         break;
                     case "lobby_light":
-                        Map[y, x] = new LobbyShip(_game, x, y, _game.Team1);
+                        building = new LobbyShip(_game, x, y, width, height, _game.Team1);
                         break;
                     case "ship_light":
-                        Ship shipLight = new Ship(_game, x, y, 1, mapName);
-                        Map[y, x] = shipLight;
+                        Ship shipLight = new Ship(_game, x, y, width, height, 1, mapName);
+                        building = shipLight;
                         Ship1 = shipLight;
                         break;
                     case "tutorial":
-                        Map[y, x] = new TutorialBuilding(_game, x, y);
+                        building = new TutorialBuilding(_game, x, y, width, height);
                         break;
                     case "changing_room":
-                        Map[y, x] = new ChangingRoom(_game, x, y);
+                        building = new ChangingRoom(_game, x, y, width, height);
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown building type: " + tileName);
                         break;
                 }
+
+                AddBuildingToMap(building, x, y, width, height);
             }
+
+            // Go through generic buildings layer
+            var genericBuildingsLayer = _tiledMap.GetLayer<TiledMapTileLayer>("generic-buildings");
+            foreach (var tile in genericBuildingsLayer.Tiles)
+            {
+                var x = (int)tile.X;
+                var y = (int)tile.Y;
+                var gid = tile.GlobalIdentifier;
+
+                if (Map[y, x] != null)
+                {
+                    // Building already exists
+                    continue;
+                }
+
+                if (gid == 0)
+                {
+                    // Empty tile
+                    continue;
+                }
+
+                var width = GetBuildingPropertyOrDefault(gid, "Width", 1);
+                var height = GetBuildingPropertyOrDefault(gid, "Height", 1);
+            
+                y -= height - 1; // The y coordinate is the bottom left corner of the building
+
+                var building = new GenericBuilding(_game, x, y, width, height);
+
+                AddBuildingToMap(building, x, y, width, height);
+            }
+
 
             // Go through protoype layer to add paths, water, ...
             foreach (var tile in prototypeLayer.Tiles)
@@ -334,21 +525,27 @@ namespace GameLab
                     continue;
                 }
 
-                var properties = this.PropertyMap[gid];
+                var properties = PropertyMap[gid];
                 if (!properties.ContainsKey("Name"))
                 {
                     System.Console.WriteLine("WARNING: No name property for tile at " + x + ", " + y);
                     continue;
                 }
 
-                var tileName = this.PropertyMap[gid]["Name"].value;
+                var tileName = PropertyMap[gid]["Name"].value;
                 switch (tileName)
                 {
-                    case "path":
+                    case "pier":
                         Map[y, x] = new Path(_game, x, y, 1, 1);
                         break;
                     case "water":
                         Map[y, x] = new Water(_game, x, y, 1, 1);
+                        break;
+                    case "sand":
+                        Map[y, x] = new Path(_game, x, y, 1, 1);
+                        break;
+                    case "grass":
+                        Map[y, x] = new Path(_game, x, y, 1, 1);
                         break;
                     default:
                         System.Console.WriteLine("WARNING: Unknown tile type: " + tileName + " at " + x + ", " + y + "(assuming water)");
@@ -360,20 +557,77 @@ namespace GameLab
             }
         }
 
+        private void AddBuildingToMap(Building building, int x, int y, int width, int height)
+        {
+            // The x and y coordinates are the bottom left corner of the building
+            for (int deltaX = 0; deltaX < width; deltaX++)
+            {
+                for (int deltaY = 0; deltaY < height; deltaY++)
+                {
+                    Map[y + deltaY, x + deltaX] = building;
+                }
+            }
+        }
+
+        private T GetBuildingPropertyOrDefault<T>(int gid, string propertyName, T defaultValue)
+        {
+            if (PropertyMap.ContainsKey(gid) && PropertyMap[gid].ContainsKey(propertyName))
+            {
+                var property = PropertyMap[gid][propertyName];
+                return (T)Convert.ChangeType(property.value, typeof(T));
+            }
+            return defaultValue;
+        }
+
         /**
          * Call this function before players start to use this map.
          */
-        public void ActivateMap()
+        public void ActivateMap(GameTime gameTime)
         {
             _game.World.Clear();
 
-            // Add the players to the world
+            // Add world boundary
+            _game.World.CreateEdge(
+                new Physics.Vector2(0.5f, 0),
+                new Physics.Vector2(0.5f, Map.GetLength(0))
+            ); // Left edge
+            _game.World.CreateEdge(
+                new Physics.Vector2(Map.GetLength(1) - 0.5f, 0),
+                new Physics.Vector2(Map.GetLength(1) - 0.5f, Map.GetLength(0))
+            ); // Right edge
+            _game.World.CreateEdge(
+                new Physics.Vector2(0, Map.GetLength(0) - 0.5f),
+                new Physics.Vector2(Map.GetLength(1), Map.GetLength(0) - 0.5f)
+            ); // Bottom edge
+            _game.World.CreateEdge(
+                new Physics.Vector2(0, 0.5f),
+                new Physics.Vector2(Map.GetLength(1), 0.5f)
+            ); // Top edge
+
+            DroppedItems.Clear();
+            FixedPowerUps.Clear();
+            PowerUpsToCollect.Clear();
+
+            int indexLight = 0;
+            int indexDark = 0;
+
             for (int i = 0; i < _game.Players.Length; i++)
             {
-                _game.Players[i].AddToWorld(SpawnLocations[i] / Constants.TileSize);
+                var player = _game.Players[i];
+                
+                Vector2 location;
+                if (player.Team.IsDarkTeam) {
+                    location = SpawnLocationsDark[indexDark++];
+                }
+                else
+                {
+                    location = SpawnLocationsLight[indexLight++];
+                }
+
+                _game.Players[i].AddToWorld(location / Constants.TileSize);
             }
 
-            // Add the buildings to the world
+            // Place players
             for (int i = 0; i < Map.GetLength(0); i++)
             {
                 for (int j = 0; j < Map.GetLength(1); j++)
@@ -402,6 +656,14 @@ namespace GameLab
 
                 NPCs[i] = new NPC(_game, Map);
                 NPCs[i].AddToWorld(new Vector2(x, y));
+            }
+
+            // Add fixed powerups
+            foreach (var location in FixedPowerupLocations)
+            {
+                var powerUp = new PowerUpToCollect(Map, gameTime, location);
+                FixedPowerUps.Add(powerUp);
+                PowerUpsToCollect.Add(powerUp);
             }
         }
 

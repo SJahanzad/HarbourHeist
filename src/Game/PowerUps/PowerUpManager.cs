@@ -13,8 +13,7 @@ namespace GameLab
      */
     public class PowerUpManager
     {
-        public PowerUp? CollectedPowerUp { get; private set; }
-        public SpeedAnimation Animation { get; set; }
+        public PowerUp CollectedPowerUp { get; private set; }
 
         // Used to track time-based power-ups (e.g. speed)
         private float _powerUpActivationTime;
@@ -33,7 +32,7 @@ namespace GameLab
         // uses up all the uses.
         public bool HaveActivePowerUp { get; private set; }
 
-        public PowerUp? ActivePowerUp
+        public PowerUp ActivePowerUp
         {
             get
             {
@@ -43,14 +42,14 @@ namespace GameLab
                 }
                 else
                 {
-                    return null;
+                    return PowerUp.None;
                 }
             }
         }
 
         public PowerUpManager()
         {
-            CollectedPowerUp = null;
+            CollectedPowerUp = PowerUp.None;
             HaveActivePowerUp = false;
         }
 
@@ -60,18 +59,17 @@ namespace GameLab
          */
         public void Update(GameTime gameTime)
         {
-            if (CollectedPowerUp == null)
+            if (CollectedPowerUp == PowerUp.None)
             {
                 return;
             }
 
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
-            var config = ConfigurationManager.GetConfig();
 
             // Handle time-based power-ups
-            if (HaveActivePowerUp && PowerUpInfos.IsTimeBased(CollectedPowerUp.Value))
+            if (HaveActivePowerUp && PowerUpInfos.IsTimeBased(CollectedPowerUp))
             {
-                var effectDuration = PowerUpInfos.GetEffectDuration(CollectedPowerUp.Value);
+                var effectDuration = PowerUpInfos.GetEffectDuration(CollectedPowerUp);
 
                 PercentRemaining = 1 - ((currentTime - _powerUpActivationTime) / effectDuration);
 
@@ -80,77 +78,190 @@ namespace GameLab
                 {
                     RemovePowerUp();
                 }
-                
-                Console.WriteLine(PercentRemaining);
             }
         }
 
         /**
          * Activate/use the collected power-up.
          */
-        public PowerUp? UsePowerUp(GameTime gameTime)
+        public PowerUp UsePowerUp(GameTime gameTime)
         {
-            if (CollectedPowerUp == null)
+            if (CollectedPowerUp == PowerUp.None) return PowerUp.None;;
+
+            var currentTime = (float) gameTime.TotalGameTime.TotalSeconds;
+
+            if (PowerUpInfos.IsTimeBased(CollectedPowerUp))
             {
-                return null;
+                if (HaveActivePowerUp) return PowerUp.None;;
+
+                _powerUpActivationTime = currentTime;
+                HaveActivePowerUp = true;
+                
+                return CollectedPowerUp;
             }
 
-            var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
-
-            if (PowerUpInfos.IsTimeBased(CollectedPowerUp.Value))
-            {
-                if (!HaveActivePowerUp)
-                {
-                    // Activate the power-up
-                    _powerUpActivationTime = currentTime;
-                    HaveActivePowerUp = true;
-
-                    Animation.Start();
-
-                    return CollectedPowerUp;
-                }
-                else
-                {
-                    // Power-up is already active
-                    return null;
-                }
-            }
-
-            if (PowerUpInfos.IsUsesBased(CollectedPowerUp.Value))
+            if (PowerUpInfos.IsUsesBased(CollectedPowerUp))
             {
                 // Assumption: _powerUpUsesLeft > 0 
                 PowerUpUsesLeft--;
                 var result = CollectedPowerUp;
-
-                PercentRemaining = PowerUpUsesLeft / PowerUpInfos.GetNumberOfUses(CollectedPowerUp.Value);
+                PercentRemaining = PowerUpUsesLeft / PowerUpInfos.GetNumberOfUses(CollectedPowerUp);
 
                 if (PowerUpUsesLeft <= 0)
                 {
                     Debug.Assert(PowerUpUsesLeft == 0);
-
-                    // Power-up has been used up
                     RemovePowerUp();
                 }
                 
                 return result;
             }
 
-            return null;
+            return PowerUp.None;
+        }
+
+        // handle all building independent powerups
+        // builiding dependent handlers below
+        public void PossiblyUsePowerUp(GameTime gameTime, bool powerUpPressed, Player player, GameLabGame game, Item itemSelected, IPlayerInputWrapper playerInput) {
+            if (powerUpPressed)
+            {
+                if (this.CollectedPowerUp == PowerUp.InventoryUnion)
+                {
+                    UseInventoryUnionPowerUp(player, game, itemSelected, playerInput, gameTime);
+                }
+                else if (this.CollectedPowerUp == PowerUp.ItemDestroy)
+                {
+                    UseDestroyPowerUp(player, game, gameTime);
+                }
+                else if (this.CollectedPowerUp == PowerUp.Brawl)
+                {
+                    UseBrawlPowerUp(player, game, gameTime);
+                }
+                else if (this.CollectedPowerUp == PowerUp.Stealing)
+                {
+                    UseStealingPowerUp(gameTime, player, game);
+                }
+                else if (this.CollectedPowerUp == PowerUp.Speed)
+                {
+                    SpeedAnimation anim = new(player, gameTime, ConfigurationManager.GetConfig().PowerUp.Speed.Duration);
+                    game.CurrentMapManager.AnimationManager.Animations.Add(anim);
+                    var powerUpUsed = this.UsePowerUp(gameTime);
+                    PlayPowerUpSound(PowerUp.Speed, game, player.Position.X);
+                }
+            }
+        }
+
+        public void PossiblyUseItemWildCard(GameTime gameTime, bool powerUpPressed, Workshop workshop, Player player, GameLabGame game) {
+            // handle wildcard powerup
+            if (powerUpPressed && this.CollectedPowerUp == PowerUp.ItemWildcard)
+            {
+                this.UsePowerUp(gameTime);
+
+                // workshop.DropOff(gameTime, this, Inventory[_inventoryIndex]);
+                bool droppedOff = workshop.AcceptItemWildcard(gameTime, player);
+                if (droppedOff)
+                {
+                    player.PlayerSound("itemDrop");
+                    PlayPowerUpSound(PowerUp.ItemWildcard, game, player.Position.X); 
+                }
+            }
+        }
+
+        public void PossiblyUseStealReadyItem(GameTime gameTime, bool powerUpPressed, Workshop workshop, Player player, GameLabGame game) {
+            if (powerUpPressed && this.CollectedPowerUp == PowerUp.StealReadyItem)
+            {
+                this.UsePowerUp(gameTime);
+                workshop.SwitchReadyItem(gameTime, player);
+                PlayPowerUpSound(PowerUp.StealReadyItem, game, player.Position.X); 
+            }
+        }
+
+
+        public void UseInventoryUnionPowerUp(Player player, GameLabGame game, Item itemSelected, IPlayerInputWrapper playerInput, GameTime gameTime)
+        {
+            var config = ConfigurationManager.GetConfig();
+            if(itemSelected == Item.None)
+            {
+                playerInput.Rumble(gameTime, config.UI.RumbleDuration);
+                return;
+            }
+
+            InventoryUnionAnimation anim = new(player, player.Team.GetTeamMate(player), itemSelected);
+            game.CurrentMapManager.AnimationManager.Animations.Add(anim);
+            player.PowerUpManager.UsePowerUp(gameTime);
+            player.RemoveSelectedItem();
+            PlayPowerUpSound(PowerUp.InventoryUnion, game, player.Position.X);
+        }
+
+        public void UseDestroyPowerUp(Player player, GameLabGame game, GameTime gameTime)
+        {
+            // select random pirate from opposing team
+            Random random = new Random();
+            int randomizeOpponent = random.Next(0, 1); 
+            player.PowerUpManager.UsePowerUp(gameTime);
+            for (int i = 0; i < 4; i++) {
+                if (player.Team != game.Players[i].Team) {
+                    if(!game.Players[(i + randomizeOpponent)].DestroyRandomItem()) {
+                        game.Players[i].DestroyRandomItem(); //take other player if first didn't have items
+                    }
+                }
+            }
+            PlayPowerUpSound(PowerUp.ItemDestroy, game, player.Position.X); 
+        }
+
+        public void UseBrawlPowerUp(Player player, GameLabGame game, GameTime gameTime) {
+            double minDistance = 1000000;
+            Player closestPlayer = null;
+            foreach (Player p in game.Players) {
+                if (p.Team != player.Team) {
+                    double distance = Vector2.Distance(player.Position / Constants.TileSize, p.Position / Constants.TileSize);
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestPlayer = p;
+                    }
+                }
+            }
+            if (closestPlayer != null && minDistance <= 2) {
+                closestPlayer.Stun(gameTime, 5);
+                this.UsePowerUp(gameTime);
+            }
+            // TODO: PlayPowerUpSound(PowerUp.Brawl, game, player.Position.X); 
+        }
+
+        public void UseStealingPowerUp(GameTime gameTime, Player player, GameLabGame game) {
+            Random random = new Random();
+            int r = random.Next(0, 1); 
+            int randomizedOpponentIndex = (((player.Team.TeamNumber + 1) % 2) * 2 + r) % 4;
+            Player randomizedOpponent = game.Players[randomizedOpponentIndex];
+            int itemIndex = randomizedOpponent.GetRandomItemIndex(random);
+            if (itemIndex == -1) {
+                randomizedOpponent = randomizedOpponent.Team.GetTeamMate(randomizedOpponent);
+                itemIndex = randomizedOpponent.GetRandomItemIndex(random);
+            }
+            if (itemIndex != -1) {
+                Item item = randomizedOpponent.Inventory[itemIndex];
+
+                // TODO: remove adding the item from the animation file?
+                InventoryUnionAnimation anim = new(randomizedOpponent, player, item);
+                game.CurrentMapManager.AnimationManager.Animations.Add(anim);
+
+                randomizedOpponent.RemoveItemByIndex(itemIndex);
+                this.UsePowerUp(gameTime);
+                // TODO: PlayPowerUpSound(PowerUp.Stealing, game, player.Position.X);
+            }
         }
 
         // Remove the powerup
         public void RemovePowerUp()
         {
             HaveActivePowerUp = false;
-            CollectedPowerUp = null;
-            Animation.Stop();
+            CollectedPowerUp = PowerUp.None;
         }
 
         /**
          * Returns whether the player can collect a power-up.
          */
         public bool CanCollectPowerUp() { 
-            return CollectedPowerUp == null; 
+            return CollectedPowerUp == PowerUp.None; 
         }
 
         /**
@@ -159,7 +270,7 @@ namespace GameLab
          */
         public bool CollectPowerUp(PowerUp powerUp, GameTime gameTime)
         {
-            if (CollectedPowerUp == null)
+            if (CollectedPowerUp == PowerUp.None)
             {
                 CollectedPowerUp = powerUp;
                 PickUpTime = (float) gameTime.TotalGameTime.TotalSeconds;
@@ -174,6 +285,41 @@ namespace GameLab
                 return true;
             }
             return false;
+        }
+
+        public static void PlayPowerUpSound(PowerUp powerUp, GameLabGame game, float X) {
+            string name = "";
+            switch (powerUp) {
+                case PowerUp.Speed:
+                    name = "SpeedupStart";
+                    break;
+                case PowerUp.InventoryUnion:
+                    name = "InventoryUnion";
+                    break;
+                case PowerUp.ItemWildcard:
+                    name = "ItemWildCard";
+                    break;
+                case PowerUp.StealReadyItem:
+                    name = "StealReadyItem";
+                    break;
+                case PowerUp.Brawl:
+                    name = "Brawl";
+                    break;
+                case PowerUp.Stealing:
+                    name = "Stealing";
+                    break;
+                case PowerUp.ItemDestroy:
+                    name = "DestroyItem";
+                    break;
+                default:
+                    name = "PowerUpPickUp";
+                    break;
+            }
+            // pass relevant values for sound panning
+            float squareX = (X / Constants.TileSize);
+            float mapWidth = game.Map.GetLength(1);
+
+            SoundManager.PlaySound(name, squareX, mapWidth);
         }
     }
 }

@@ -5,10 +5,14 @@ namespace GameLab
         None,
         Wood,
         Iron,
+        Rope,
         EmptyBarrel,
         FilledBarrel,
         Weapon,
         Compass,
-        PegLeg
+        PegLeg,
+        FishingRod,
+        Anchor,
+        RumBarrel
     }
 }

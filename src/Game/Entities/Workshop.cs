@@ -57,8 +57,9 @@ namespace GameLab
 
         // UI elements
         private WorkshopProgressBar _progressBar;
-        private List<RequiredIngredientIndicator> _requiredIngredientIndicators;
+        private List<ItemFlag> _requiredIngredientIndicators;
         private ItemReadyIndicator _itemReadyIndicator;
+        private ItemFlag _outputIndicator;
 
         // Queue of items ready for pickup 
         private Team? _readyItem;
@@ -75,18 +76,21 @@ namespace GameLab
             GameLabGame game,
             int squareX,
             int squareY,
+            int width,
+            int height,
             WorkshopConfig config
-        ) : base(game, squareX, squareY, config.Width, config.Height)
+        ) : base(game, squareX, squareY, width, height)
         {
             _config = config;
 
             _currentRequiredIngredients = new List<Item>();
-            _requiredIngredientIndicators = new List<RequiredIngredientIndicator>();
+            _requiredIngredientIndicators = new List<ItemFlag>();
+            _outputIndicator = new ItemFlag(config.Output, Art.PickUpFlag);
 
             foreach (Item ingredient in _config.Ingredients)
             {
                 _currentRequiredIngredients.Add(ingredient);
-                _requiredIngredientIndicators.Add(new RequiredIngredientIndicator(ingredient));
+                _requiredIngredientIndicators.Add(new ItemFlag(ingredient, Art.DropOffFlag));
             }
             
             _readyItem = null;
@@ -132,7 +136,7 @@ namespace GameLab
                         foreach (Item ingredient in _config.Ingredients)
                         {
                             _currentRequiredIngredients.Add(ingredient);
-                            _requiredIngredientIndicators.Add(new RequiredIngredientIndicator(ingredient));
+                            _requiredIngredientIndicators.Add(new ItemFlag(ingredient, Art.DropOffFlag));
                         }
                     }
                 }
@@ -166,27 +170,46 @@ namespace GameLab
                 case WorkshopType.Market:
                     texture = Art.Market;
                     break;
+                case WorkshopType.AnchorSmith:
+                    texture = Art.AnchorSmith;
+                    break;
+                case WorkshopType.FishingShop:
+                    texture = Art.FishingShop;
+                    break;
+                case WorkshopType.Brewery:
+                    texture = Art.Brewery;
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException("Unknown workshop type");
             }
-            Draw(spriteBatch, texture);
+            base.Draw(spriteBatch, texture);
 
             Vector2 screenPosition = new Vector2(SquareX, SquareY) * Constants.TileSize;
 
             // Draw required ingredient indicators
-            var numIndicators = _requiredIngredientIndicators.Count;
-            var totalIndicatorWidth = numIndicators * RequiredIngredientIndicator.Width;
+            var numIndicators = _requiredIngredientIndicators.Count + 1;
+            var totalIndicatorWidth = numIndicators * ItemFlag.Width;
 
-            var margin = (Constants.TileSize * Width - totalIndicatorWidth) / (numIndicators + 1);
+            var margin = Math.Max((Constants.TileSize * Width - totalIndicatorWidth) / (numIndicators + 1), 2);
+            var allIndicatorsWidth = margin * (numIndicators + 1) + ItemFlag.Width * numIndicators;
 
-            for (int i = 0; i < _requiredIngredientIndicators.Count; i++) {
-                var indicator = _requiredIngredientIndicators[i];
-                var position = screenPosition + new Vector2(
-                    margin * (i + 1) + RequiredIngredientIndicator.Width * i,
-                    - RequiredIngredientIndicator.Height / 2
+            var buildingMiddleX = screenPosition.X + Constants.TileSize * Width / 2;
+
+            for (int i = 0; i < numIndicators; i++) {
+                var indicator = _outputIndicator;
+                if (i < _requiredIngredientIndicators.Count)
+                {
+                    indicator = _requiredIngredientIndicators[i];
+                }
+
+                var position = new Vector2(
+                    buildingMiddleX - allIndicatorsWidth / 2 + margin * (i + 1) + ItemFlag.Width * i,
+                    screenPosition.Y - ItemFlag.Height / 2
                 );
                 indicator.Draw(gameTime, spriteBatch, position);
             }
+
+
 
             // Draw progress bar
             if (orders.Count > 0)
@@ -216,7 +239,30 @@ namespace GameLab
             {
                 return false;
             }
-            
+
+            AcceptItem(gameTime, player, item);
+
+            return true;
+        }
+
+        public bool AcceptItemWildcard(GameTime gameTime, Player player)
+        {   
+            if (orders.Count > 0)
+            {
+                return false;
+            }
+            // pick random item that's still available
+            Random random = new Random();
+            int missingItems = _currentRequiredIngredients.Count;
+            Item item = _currentRequiredIngredients[random.Next(0, missingItems)];
+
+            AcceptItem(gameTime, player, item);
+
+            return true;
+        }
+
+        public void AcceptItem(GameTime gameTime, Player player, Item item) {
+
             // Workshop can store the item
             _currentRequiredIngredients.Remove(item); // Only removes the first instance of the item
 
@@ -241,7 +287,6 @@ namespace GameLab
                 );
             }
 
-            return true;
         }
 
         /**
@@ -263,6 +308,15 @@ namespace GameLab
             return _config.Output;
         }
 
+        public bool SwitchReadyItem(GameTime gameTime, Player player) {
+            if (_readyItem != null)
+            {
+                _readyItem = player.Team;
+                return true;
+            }
+            return false;
+        }
+
         public void CraftingCompleteSound(Item item) {
             string name = "";
             switch (item) {
@@ -280,6 +334,15 @@ namespace GameLab
                     break;
                 case Item.FilledBarrel:
                     name = "waterBarrelCrafted";
+                    break;
+                case Item.RumBarrel:
+                    name = "rumBarrelCrafted";
+                    break;
+                case Item.FishingRod:
+                    name = "fishingRodCrafted";
+                    break;
+                case Item.Anchor:
+                    name = "anchorCrafted";
                     break;
                 default:
                     name = "itemPickUp";

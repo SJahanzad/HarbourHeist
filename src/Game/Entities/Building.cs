@@ -10,6 +10,8 @@ namespace GameLab
         public int SquareX { get; }
         public int SquareY { get; }
 
+        public Vector2 Position => new Vector2(SquareX, SquareY) * Constants.TileSize;
+
         // Whether the building is solid (does the player collide with it)
         public abstract bool Solid { get; }
 
@@ -53,6 +55,17 @@ namespace GameLab
 
             Width = width;
             Height = height;
+        }
+
+        public void DrawLabel(SpriteBatchWrapper spriteBatch, string text)
+        {
+            spriteBatch.DrawText(
+                (textSize) => Position + (Vector2.UnitX * Width * 0.5f - Vector2.UnitY) * Constants.TileSize,
+                text,
+                1f,
+                Color.White,
+                LayerManager.GetBuildingLabelLayer()
+            );
         }
     }
 }

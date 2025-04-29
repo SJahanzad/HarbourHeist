@@ -40,12 +40,16 @@ namespace GameLab
 
             var texture = Utils.GetItemTexture(Item);
             var config = ConfigurationManager.GetConfig();
+            var scale = config.DroppedItem.TextureScale;
+
+            var bottomPosition = Position + Vector2.UnitY * texture.Height * scale;
 
             spriteBatch.DrawCenter(
-                Utils.GetItemTexture(Item),
+                texture,
                 Position,
                 Color.White,
-                config.DroppedItem.TextureScale
+                scale,
+                layer: LayerManager.GetEntityLayer(bottomPosition)
             );
         }
 

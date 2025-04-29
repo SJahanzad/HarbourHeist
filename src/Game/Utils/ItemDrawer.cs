@@ -41,6 +41,18 @@ namespace GameLab
                 case Item.PegLeg:
                     texture = Art.ItemPegLeg;
                     break;
+                case Item.Rope:
+                    texture = Art.ItemRope;
+                    break;
+                case Item.FishingRod:
+                    texture = Art.ItemFishingRod;
+                    break;
+                case Item.Anchor:
+                    texture = Art.ItemAnchor;
+                    break;
+                case Item.RumBarrel:
+                    texture = Art.ItemRumBarrel;
+                    break;
                 case Item.None:
                     break;
                 default:
@@ -66,6 +78,8 @@ namespace GameLab
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
+            var layer = LayerManager.GetPlayerInventoryLayer(position);
+
             // Draw the item background
             spriteBatch.Draw(
                 selected ? Art.Selected : Art.Unselected, 
@@ -75,7 +89,8 @@ namespace GameLab
                     itemIconSize,
                     itemIconSize
                 ),
-                Color.White
+                Color.White,
+                layer: layer
             );
 
             Texture2D texture = null;
@@ -102,6 +117,18 @@ namespace GameLab
                 case Item.PegLeg:
                     texture = Art.ItemPegLeg;
                     break;
+                case Item.Rope:
+                    texture = Art.ItemRope;
+                    break;
+                case Item.FishingRod:
+                    texture = Art.ItemFishingRod;
+                    break;
+                case Item.Anchor:
+                    texture = Art.ItemAnchor;
+                    break;
+                case Item.RumBarrel:
+                    texture = Art.ItemRumBarrel;
+                    break;
                 case Item.None:
                     break;
                 default:
@@ -118,26 +145,33 @@ namespace GameLab
                         itemIconSize,
                         itemIconSize
                     ),
-                    Color.White
+                    Color.White,
+                    layer: layer + 0.001f
                 );
             }
         }
 
-        // PowerUp inv drawing
-        public static void DrawForPowerUp(SpriteBatchWrapper spriteBatch, PowerUp? powerUp, Vector2 position, float percent)
+        public static void DrawForPowerUp(
+            SpriteBatchWrapper spriteBatch,
+            PowerUp? powerUp,
+            Vector2 position,
+            float percent,
+            float backgroundLayer
+        )
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
             // Draw the item background
             spriteBatch.Draw(
-                Art.Selected, 
+                Art.PowerUpBackground, 
                 new Rectangle(
                     (int) position.X,
                     (int) position.Y,
                     itemIconSize,
                     itemIconSize
                 ),
-                Color.White
+                Color.White,
+                layer: backgroundLayer
             );
 
             Texture2D texture = null;
@@ -149,6 +183,21 @@ namespace GameLab
                 case PowerUp.InventoryUnion:
                     texture = Art.PowerUpInventoryUnion;
                     break;
+                case PowerUp.ItemDestroy:
+                    texture = Art.PowerUpItemDestroy;
+                    break;
+                case PowerUp.ItemWildcard:
+                    texture = Art.PowerUpItemWildcard;
+                    break;
+                case PowerUp.StealReadyItem:
+                    texture = Art.PowerUpStealReadyItem;
+                    break;
+                case PowerUp.Brawl:
+                    texture = Art.PowerUpBrawler;
+                    break;
+                case PowerUp.Stealing:
+                    texture = Art.PowerUpStealing;
+                    break;
                 default:
                     //No powerups currently
                     texture = null;
@@ -157,7 +206,7 @@ namespace GameLab
 
             if (texture != null)
             {
-                spriteBatch.DrawPartial(
+                spriteBatch.DrawPartialOverlaid(
                     texture, 
                     new Rectangle(
                         (int) position.X,
@@ -166,7 +215,8 @@ namespace GameLab
                         itemIconSize
                     ),
                     Color.White,
-                    percent
+                    percent,
+                    layer: backgroundLayer + 0.001f
                 );
             }
         }

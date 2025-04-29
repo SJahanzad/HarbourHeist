@@ -1,4 +1,3 @@
-using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -8,8 +7,8 @@ namespace GameLab
     {
         private Texture2D texture { get; set; }
 
-        public TutorialBuilding(GameLabGame game, int squareX, int squareY) 
-            : base(game, squareX, squareY, 1, 1)
+        public TutorialBuilding(GameLabGame game, int squareX, int squareY, int width, int height) 
+            : base(game, squareX, squareY, width, height)
         {
             texture = Art.Tutorial;
         }

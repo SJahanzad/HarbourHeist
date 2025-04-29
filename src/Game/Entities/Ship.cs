@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended.Graphics;
+using nkast.Aether.Physics2D.Dynamics;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
@@ -11,9 +12,10 @@ namespace GameLab
     {
 
         // items stored in the ship
-        private Dictionary<Item, int> storage;
+        public Dictionary<Item, int> Storage;
 
         private Dictionary<Item, int> _orderList;
+        public Dictionary<Item, int> deltaOrderList;
         public int TeamIndex { get; private set;}
         public bool IsReady { get; set; }
         private AnimatedSprite AnimatedSprite { get; set; }
@@ -22,57 +24,45 @@ namespace GameLab
             GameLabGame game,
             int squareX,
             int squareY,
+            int width, 
+            int height,
             int teamIndex,
             string? mapName
         ) : base(
                 game, 
                 squareX, 
                 squareY, 
-                2,
-                2
+                width,
+                height
             )
         {
 
-            _orderList = ConvertToEnumDictionary(
+            _orderList = Utils.ConvertToEnumDictionary(
                 ConfigurationManager.GetConfig().OrderList
             );
+            deltaOrderList = _orderList; //track progress on orderlist in both ways
             
             if (mapName == "tutorial") {
                 _orderList = new Dictionary<Item, int>();
                 _orderList[Item.EmptyBarrel] = 2;
             }
             
-            storage = new Dictionary<Item, int>();
+            Storage = new Dictionary<Item, int>();
 
             foreach (Item item in _orderList.Keys)
             {
-                storage[item] = 0;
+                Storage[item] = 0;
             }
 
             TeamIndex = teamIndex;
 
             AnimatedSprite = new AnimatedSprite(TeamIndex == 0 ? Art.ShipDark : Art.ShipLight, "idle");
-
-        }
-
-        public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
-        {
-            var result = new Dictionary<Item, int>();
-
-            foreach (var kvp in input)
-            {
-                if (Enum.TryParse(kvp.Key, out Item item))
-                {
-                    result[item] = kvp.Value;
-                }
-            }
-            return result;
         }
 
         public override void Update(GameTime gameTime) {
             
             //Check if all orders are satisfied
-            IsReady = _orderList.All(kvp => storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
+            IsReady = _orderList.All(kvp => Storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
             AnimatedSprite.Update(gameTime);
         }
 
@@ -102,7 +92,7 @@ namespace GameLab
             {
                 Item item = entry.Key;
                 int requiredCount = entry.Value;
-                int currentCount = storage.TryGetValue(item, out int count) ? count : 0;
+                int currentCount = Storage.TryGetValue(item, out int count) ? count : 0;
 
                 // Draw item
                 ItemDrawer.Draw(
@@ -132,6 +122,16 @@ namespace GameLab
             }
         }
 
+        //returns the distance of the ship to a position on the map
+        public float GetDistance(Vector2 vec) {
+            Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
+
+            float dX = vec.X - position.X;
+            float dY = vec.Y - position.Y;
+            return (float)Math.Sqrt(dX * dX + dY * dY);
+
+        }
+
         /**
          * Drop off an item at the ship.
          */
@@ -144,7 +144,7 @@ namespace GameLab
             }
 
             // Check if the ship can store the item
-            if (!storage.ContainsKey(item))
+            if (!Storage.ContainsKey(item))
             {
                 return false;
             }
@@ -154,9 +154,27 @@ namespace GameLab
             // TODO: do not allow dropoff of items not on the orderlist or more than on the orderlist
             
             // Workshop can store the item
-            storage[item]++;
+            Storage[item]++;
+            deltaOrderList[item]--;
 
             return true;
+        }
+        
+        public void AddToWorld()
+        {
+            var tileSize = Constants.TileSize;
+
+            var body = _game.World.CreateRectangle(
+                Width,
+                1,
+                1f,
+                new Physics.Vector2(
+                    SquareX + Width * 0.5f,
+                    SquareY + 0.5f
+                ),
+                0f,
+                BodyType.Static
+            );
         }
     }
 }

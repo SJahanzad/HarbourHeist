@@ -17,7 +17,6 @@ namespace GameLab
         public bool Focused { get; set; }
         public override bool Solid => true;
 
-
         protected InteractiveBuilding(
             GameLabGame game,
             int squareX, 
@@ -37,6 +36,8 @@ namespace GameLab
             Color normalTint = Color.White;
             Color focusedTint = new Color(255, 255, 255, 128);
 
+            var layer = LayerManager.GetEntityLayer(position + Vector2.UnitY * Constants.TileSize * Height);
+
             // Draw the building
             spriteBatch.Draw(
                 texture,
@@ -46,7 +47,8 @@ namespace GameLab
                     Constants.TileSize * Width,
                     Constants.TileSize * Height
                 ),
-                normalTint
+                normalTint,
+                layer: layer
             );
             spriteBatch.Draw(
                 texture,
@@ -56,7 +58,8 @@ namespace GameLab
                     Constants.TileSize * Width,
                     Constants.TileSize * Height
                 ),
-                Focused ? focusedTint : normalTint
+                Focused ? focusedTint : normalTint,
+                layer: layer + 0.001f
             );
 
             Focused = false;

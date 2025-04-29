@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -15,6 +17,9 @@ namespace GameLab
 
         private string _character;
 
+        public bool GotItem;
+        public Item GottenItem;
+
         protected string Character {
             get
             {
@@ -31,6 +36,14 @@ namespace GameLab
                     _character = config.Player.PlayerCharacters[1];
                 }
                 return _character;
+            }
+        }
+
+        protected float DashCooldown 
+        {
+            get
+            {
+                return ConfigurationManager.GetConfig().Player.Dash.Cooldown;
             }
         }
 
@@ -166,6 +179,10 @@ namespace GameLab
         private float _dashStartTime = 0;
         private bool _dashing = false;
 
+        // Manage stun
+        private float _stunStartTime = 0;
+        private int _stunDuration = 0;
+
         // Collected power-up
         public PowerUpManager PowerUpManager { get; } = new PowerUpManager();
 
@@ -175,12 +192,12 @@ namespace GameLab
         // Animation
         private AnimationState AnimationState { get; set; }
         private AnimatedSprite AnimatedSprite {get; set; }
-
+        public float layer;
 
         /**
          * Create a new player
          */
-        public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics)
+        public Player(PlayerIndex playerIndex, Team team, GameLabGame game, GraphicsDevice graphics, bool rlMode)
             : base(game)
         {
             AnimationState = AnimationState.Idle;
@@ -205,6 +222,8 @@ namespace GameLab
                     break;
             }
 
+            layer = 0.5f;
+
             for (int i = 0; i < Inventory.Length; i++)
             {
                 Inventory[i] = Item.None;
@@ -214,32 +233,41 @@ namespace GameLab
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
             }
-            else
+            else if (rlMode && (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four)) {
+                _playerInput = new BotInputWrapper();
+            }
+            else 
             {
                 _playerInput = new KeyboardInputWrapper();
             }
 
-            AnimatedSprite = GetPlayerSprite();
+
+            AnimatedSprite = GetPlayerSprite("front");
+            AnimatedSprite.Controller.Speed = 0.2;
         }
 
-        private AnimatedSprite GetPlayerSprite()
+        public void AcceptBotResponse(BotResponse botResponse) {
+            _playerInput.UpdateState(botResponse);
+        }
+
+        private AnimatedSprite GetPlayerSprite(string startAnimation)
         {
             AnimatedSprite result;
             if(Team.TeamNumber == 0 && _character == "runner")
             {
-                result = new AnimatedSprite(Art.DarkRunner, "idle");
+                result = new AnimatedSprite(Art.DarkRunner, startAnimation);
             }
             else if(Team.TeamNumber == 0 && _character == "carrier")
             {
-                result = new AnimatedSprite(Art.DarkPirate, "idle");
+                result = new AnimatedSprite(Art.DarkPirate, startAnimation);
             }
             else if(Team.TeamNumber == 1 && _character == "runner")
             {
-                result = new AnimatedSprite(Art.LightRunner, "idle");
+                result = new AnimatedSprite(Art.LightRunner, startAnimation);
             }
             else
             {
-                result = new AnimatedSprite(Art.LightPirate, "idle");
+                result = new AnimatedSprite(Art.LightPirate, startAnimation);
             }
             return result;
         }
@@ -250,14 +278,27 @@ namespace GameLab
          */
         public void Update(GameTime gameTime)
         {
+            GotItem = false; 
             _playerInput.Update(gameTime);
 
-            base.Update(gameTime, _playerInput.MovementDirection);
-            this.UpdateInventoryIndex(gameTime);
-            this.UpdateDash(gameTime);
-            this.UpdateBuildingInteraction(gameTime);
-            this.UpdatePowerUpInteraction(gameTime);
-            this.UpdateDroppedItemsInteraction(gameTime);
+            Vector2 movementDirection = _playerInput.MovementDirection;
+
+            if (_stunStartTime != 0) {
+                if (gameTime.TotalGameTime.TotalSeconds - _stunStartTime > _stunDuration) {
+                    _stunStartTime = 0;
+                    _stunDuration = 0;
+                }
+                else {
+                    movementDirection = Vector2.Zero;
+                }
+            }
+            
+            base.Update(gameTime, movementDirection);
+            UpdateInventoryIndex(gameTime);
+            UpdateDash(gameTime);
+            UpdateBuildingInteraction(gameTime);
+            UpdatePowerUpInteraction(gameTime);
+            UpdateDroppedItemsInteraction(gameTime);
             UpdateAnimation(gameTime);
         }
 
@@ -267,14 +308,15 @@ namespace GameLab
          */
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            spriteBatch._spriteBatch.Draw(
+            spriteBatch.DrawAnimated(
                 AnimatedSprite,
                 new Vector2(
                     Position.X - Constants.TileSize / 2,
-                    Position.Y - Constants.TileSize
+                    Position.Y - (_character == "runner" ? 2*Constants.TileSize : Constants.TileSize)
                 ),
-                0,
-                Vector2.One
+                Vector2.One,
+                Color.White,
+                layer: LayerManager.GetEntityLayer(Position)
             );
 
             DrawNametag(spriteBatch);
@@ -292,27 +334,8 @@ namespace GameLab
             float fontScale = GetConfig().UI.PlayerFontScale;
 
             string playerName = "P" + _playerNumber;
-            Vector2 textSize = Art.Font.MeasureString(playerName) * fontScale;
-            Vector2 backgroundSize = textSize * 1.2f;
 
-            Vector2 textLoc = new(
-                Position.X - textSize.X / 2,
-                Position.Y - Constants.TileSize - textSize.Y
-            );
-
-            // Draw background behind name
-            spriteBatch.Draw(
-                Art.Pixel,
-                new Rectangle(
-                    (int)(textLoc.X - (backgroundSize.X - textSize.X) / 2),
-                    (int)(textLoc.Y - (backgroundSize.Y - textSize.Y) / 2),
-                    (int)backgroundSize.X,
-                    (int)backgroundSize.Y
-                ),
-                new Color(0, 0, 0, 180)
-            );
-
-            // Set color depending on controller connection and player number
+            // Pick colour
             Color nameColor = Color.Gray;
 
             if (GamePad.GetState(_playerIndex).IsConnected)
@@ -326,11 +349,14 @@ namespace GameLab
                 }
             }
 
-            // Draw name
-            spriteBatch.DrawString(Art.Font, playerName, textLoc, nameColor, fontScale);
+            spriteBatch.DrawText(
+                textSize => Position - Vector2.UnitY * (Constants.TileSize + textSize.Y),
+                playerName,
+                fontScale,
+                nameColor,
+                LayerManager.GetPlayerNameTagLayer(Position)
+            );
         }
-
-
 
         // Draw Inventory
         private void DrawInventory(SpriteBatchWrapper spriteBatch)
@@ -410,68 +436,32 @@ namespace GameLab
             PowerUpManager.Update(gameTime);
 
             // Check if player is close enough to a power-up to collect it
-            var powerUps = _game.PowerUpsToCollect;
+            var powerUps = _game.CurrentMapManager.PowerUpsToCollect;
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
             var config = GetConfig();
 
             // Check if player is close enough to a power-up to collect it
             foreach (var powerUp in powerUps)
             {
-                if (!PowerUpManager.CanCollectPowerUp())
-                {
-                    break;
-                }
+                if (!PowerUpManager.CanCollectPowerUp()) break;
 
                 if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
                 {
-                    if (Vector2.DistanceSquared(Position, powerUp.Location) < HitboxRadius * HitboxRadius)
+                    double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
+                    if (Vector2.DistanceSquared(Position, powerUp.Location) < collectionRadiusSq)
                     {
-                        SpeedAnimation anim = new SpeedAnimation(this);
-                        PowerUpManager.Animation = anim;
-
-                        // Add Animation to World so its rendered/updated
-                        _game.SpeedAnimations.Add(anim);
-
-                        var collected = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
-                        
-                        if (collected)
+                        bool wasAbleToCollect = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
+                        if (wasAbleToCollect)
                         {
-                            powerUp.Collect();
+                            powerUp.Collect(gameTime);
                             PlayerSound("PowerUpPickUp");
                         }
                     }
                 }
             }
 
-
-            // Check if player wants to use power-up 
-            if (_playerInput.UsePowerUpPressed())
-            {
-                if (PowerUpManager.CollectedPowerUp == PowerUp.InventoryUnion)
-                {
-                    // Inventory union was used
-                    var itemSelected = Inventory[_inventoryIndex];
-
-                    if (itemSelected != Item.None)
-                    {
-                        PowerUpManager.UsePowerUp(gameTime);
-                        Team.GetTeamMate(this).GiveItem(gameTime, itemSelected);
-                        RemoveSelectedItem();
-                        PlayPowerUpSound(PowerUp.InventoryUnion);
-                    }
-                    else
-                    {
-                        // Vibrate
-                        _playerInput.Rumble(gameTime, GetConfig().UI.RumbleDuration);
-                    }
-                }
-                else
-                {
-                    var powerUpUsed = PowerUpManager.UsePowerUp(gameTime);
-                    PlayPowerUpSound(powerUpUsed);
-                }
-                
-            }
+            // handle building independent powerups 
+            PowerUpManager.PossiblyUsePowerUp(gameTime, _playerInput.UsePowerUpPressed(), this, _game, Inventory[_inventoryIndex], _playerInput);
         }
 
         // TODO: Use property  
@@ -544,7 +534,9 @@ namespace GameLab
                 // Check if player drops off item
                 if (_playerInput.DropOffPressed() && Inventory[_inventoryIndex] != Item.None)
                 {
-                    _game.DroppedItems.Add(new DroppedItem(Position, Inventory[_inventoryIndex], gameTime));
+                    _game.CurrentMapManager.DroppedItems.Add(
+                        new DroppedItem(Position, Inventory[_inventoryIndex], gameTime)
+                    );
                     RemoveSelectedItem();
                     PlayerSound("mapDrop");
                 }
@@ -576,7 +568,7 @@ namespace GameLab
                         Team.RemovePlayer(this);
                         lobbyShip.Team.AddPlayer(this);
                         Team = lobbyShip.Team;
-                        AnimatedSprite = GetPlayerSprite();
+                        AnimatedSprite = GetPlayerSprite("front");
                     }
                     else
                     {
@@ -593,7 +585,7 @@ namespace GameLab
                     } else {
                         _character = "carrier";
                     }
-                    AnimatedSprite = GetPlayerSprite();
+                    AnimatedSprite = GetPlayerSprite("front");
                     Inventory = new Item[InventorySize];
                     _inventoryIndex = 0;
                 }
@@ -601,14 +593,17 @@ namespace GameLab
 
             if (closestInteractiveBuilding is TutorialBuilding tutorialBuilding) {
                 if (_playerInput.ToggleJoinShipPressed()) {
-                    _game.GameState = GameState.Tutorial;
-                    _game.CurrentMapManager.ActivateMap();
+                    _game.EnterTutorial();
                 }
             }
 
             // Handle interactions with workshops
             if (closestInteractiveBuilding is Workshop workshop)
             {
+                //handle powerups
+                PowerUpManager.PossiblyUseItemWildCard(gameTime, _playerInput.UsePowerUpPressed(), workshop, this, _game);
+                PowerUpManager.PossiblyUseStealReadyItem(gameTime, _playerInput.UsePowerUpPressed(), workshop, this, _game);
+
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
@@ -678,7 +673,7 @@ namespace GameLab
         private void UpdateDroppedItemsInteraction(GameTime gameTime)
         {
             // Check if player is close enough to a dropped item to pick it up
-            var droppedItems = _game.DroppedItems;
+            var droppedItems = _game.CurrentMapManager.DroppedItems;
 
             var droppedItemHitboxRadius = GetConfig().DroppedItem.HitboxRadius;
             var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);
@@ -705,18 +700,45 @@ namespace GameLab
             }
         }
 
-        // Update animation
         private void UpdateAnimation(GameTime gameTime)
         {
-            if (!_playerInput.IsMoving() && AnimationState == AnimationState.Walk)
+            switch (_playerInput.GetMovementDirection())
             {
-                AnimationState = AnimationState.Idle;
-                AnimatedSprite.SetAnimation("idle");
-            }
-            else if (_playerInput.IsMoving() && AnimationState == AnimationState.Idle)
-            {
-                AnimationState = AnimationState.Walk;
-                AnimatedSprite.SetAnimation("walk");
+                case Direction.Up:
+                    if (AnimationState != AnimationState.WalkUp)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "back", gameTime);
+                        AnimationState = AnimationState.WalkUp;
+                    }
+                    break;
+                case Direction.Left:
+                    if (AnimationState != AnimationState.WalkLeft)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "left", gameTime);
+                        AnimationState = AnimationState.WalkLeft;
+                    }
+                    break;
+                case Direction.Right:
+                    if (AnimationState != AnimationState.WalkRight)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "right", gameTime);
+                        AnimationState = AnimationState.WalkRight;
+                    }
+                    break;
+                case Direction.Down:
+                    if (AnimationState != AnimationState.WalkDown)
+                    {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "front", gameTime);
+                        AnimationState = AnimationState.WalkDown;
+                    }
+                    break;
+                case Direction.None:
+                    if (AnimationState != AnimationState.Idle)
+                    {
+                        AnimationState = AnimationState.Idle;
+                        AnimatedSprite.Controller.Speed = 0.2;
+                    }
+                    break;
             }
 
             AnimatedSprite.Update(gameTime);
@@ -734,28 +756,11 @@ namespace GameLab
                 case Item.Weapon:
                     name = "swordPickUp";
                     break;
+                case Item.Rope:
+                    name = "ropePickUp";
+                    break;
                 default:
                     name = "itemPickUp";
-                    break;
-            }
-            // pass relevant values for sound panning
-            float squareX = (Position.X / Constants.TileSize);
-            float mapWidth = _game.Map.GetLength(1);
-
-            SoundManager.PlaySound(name, squareX, mapWidth);
-        }
-
-        public void PlayPowerUpSound(PowerUp? powerUp) {
-            string name = "";
-            switch (powerUp) {
-                case PowerUp.Speed:
-                    name = "SpeedupStart";
-                    break;
-                case PowerUp.InventoryUnion:
-                    name = "InventoryUnion";
-                    break;
-                default:
-                    name = "PowerUpPickUp";
                     break;
             }
             // pass relevant values for sound panning
@@ -784,6 +789,8 @@ namespace GameLab
                 {
                     Inventory[index] = item;
                     _inventoryIndex = index;
+                    GotItem = true;
+                    GottenItem = item;
                     return;
                 }
             }
@@ -838,21 +845,123 @@ namespace GameLab
         }
 
         /**
-         * Remove selected item from inventory.
-         * Plays a sound and changes selected inventory index.
+         * Removes selected item from inventory and changes selected inventory index.
          */
         public void RemoveSelectedItem()
         {
             Inventory[_inventoryIndex] = Item.None;
-
-            // PlayerSound("ItemDrop");
             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
+        }
+
+        public void RemoveItemByIndex(int index) {
+            Inventory[index] = Item.None;
         }
 
         public void ClearInventory() {
             for (int i = 0; i < Inventory.Length; i++)  {
                 Inventory[i] = Item.None;
             }
+        }
+
+        public bool DestroyRandomItem()
+        {
+            Random random = new Random();
+            int randomItemIndex = random.Next(0, 2) ;
+            if(Inventory[randomItemIndex] != Item.None) {
+                Inventory[randomItemIndex] = Item.None;
+                return true;
+            } else if (Inventory[((randomItemIndex+1)%3)] != Item.None) {
+                Inventory[((randomItemIndex+1)%3)] = Item.None;
+                return true;
+            } else if (Inventory[((randomItemIndex+2)%3)] != Item.None) {
+                Inventory[((randomItemIndex+2)%3)] = Item.None;
+                return true;
+            }
+            return false;
+        }
+
+        public void ClearPowerUp() {
+            PowerUpManager.RemovePowerUp();
+        }
+
+        public Ship GetShip() {
+            if(Team.TeamNumber == 0) {
+                return _game.CurrentMapManager.Ship0;
+            } else {
+                return _game.CurrentMapManager.Ship1;
+            }
+        }
+
+        public void Stun(GameTime gameTime, int duration) {
+            _stunStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+            _stunDuration = duration;
+        }
+
+        public int[] GetFlatDeltaOrderList() {
+            Dictionary<Item, int> storage = this.GetShip().deltaOrderList;
+            List<int> flatStorage = new List<int>();
+            foreach(var item in storage) {
+                for (int i = 0; i < item.Value; i++) {
+                    flatStorage.Add( (int) item.Key );
+                }
+            }
+            return flatStorage.ToArray();
+
+        }
+
+        public int[] InventoryToInt() {
+            int len = this.Inventory.Length;
+            int[] intInventory = new int[len];
+            for (int i = 0; i < len; i++) {
+                intInventory[i] = (int) this.Inventory[i];
+            }
+            return intInventory;
+        }
+
+        public int GetRandomItemIndex(Random random) {
+            int availableItems = 0;
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    availableItems++;
+                }
+            }
+            int randomItemIndex = random.Next(0, availableItems);
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    if (randomItemIndex == 0) {
+                        return i;
+                    }
+                    randomItemIndex--;
+                }
+            }
+            return -1;
+        }
+
+        public BotState CreateBotState() {
+            Player teammate = this.Team.GetTeamMate(this);
+            BotState botState = new BotState
+            {
+                OrderList = this.GetFlatDeltaOrderList(),
+                X = Position.X,
+                Y = Position.X,
+                VelocityX = _body.LinearVelocity.X,
+                VelocityY = _body.LinearVelocity.Y,
+                Items = this.InventoryToInt(),
+                SelectedItem = _inventoryIndex,
+                PowerupInventory = (int) PowerUpManager.CollectedPowerUp,
+                ActivePowerup = 0, // TODO
+                DashReload = Math.Min(DashCooldown - _dashStartTime, 0),
+                ShopDistances = new float[] { 0f},  // TODO
+                ShipDistance = 0f, // TODO
+                PowerUpDistances = new float[] { 0f },  // TODO
+                DroppedItemDistances = new float[] { 0f }, // TODO
+                TeammateX = teammate.Position.X,
+                TeammateY = teammate.Position.Y,
+                TeammateVelocityX = teammate._body.LinearVelocity.X,
+                TeammateVelocityY = teammate._body.LinearVelocity.Y,
+                TeammateItems = teammate.InventoryToInt()
+            };
+            return botState;
         }
 
         public override string ToString()

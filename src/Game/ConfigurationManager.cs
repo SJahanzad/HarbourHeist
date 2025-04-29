@@ -12,11 +12,7 @@ namespace GameLab
         // Configuration object: contains a field for each configuration value
         // in the JSON file
         public class Config {
-
-            // Configs are organized into classes for each thematic grouping.
-            // such as "UIConfig, PlayerConfig". First we define their contents
-            // and later in the "Config" class we define member variables for each
-            // subconfig (see end of this class)
+            
             public class UIConfig
             {
                 public int ItemIconSize { get; set; }
@@ -25,14 +21,14 @@ namespace GameLab
                 public float InventoryOpenDuration { get; set; }
                 public float RumbleDuration { get; set; }
 
-                public class RequiredIngredientIndicatorConfig
+                public class ItemFlagConfig
                 {
                     public float AnimationSpeed { get; set; }
                     public float AnimationScale { get; set; }
                     public float TextureScale { get; set; }
                 }
 
-                public RequiredIngredientIndicatorConfig RequiredIngredientIndicator { get; set; }
+                public ItemFlagConfig ItemFlag { get; set; }
 
                 public class WorkshopProgressBarConfig
                 {
@@ -57,6 +53,11 @@ namespace GameLab
             {
                 public float MusicVolume { get; set; }
                 public float SoundEffectVolume { get; set; }
+            }
+
+            public class RLServerConfig 
+            {
+                public int Port { get; set; }
             }
 
             public class PlayerConfig
@@ -91,7 +92,7 @@ namespace GameLab
             }
 
             // Order list configuration
-            public Dictionary<String, int> OrderList; //convert upon load, otherwise the json load gets messy
+            public Dictionary<string, int> OrderList; //convert upon load, otherwise the json load gets messy
 
             public class NPCConfig {
                 public int NumNPCs { get; set; }
@@ -121,9 +122,20 @@ namespace GameLab
                 }
 
                 public class InventoryUnionConfig : UsesBasedPowerUpConfig { }
-
+                public class ItemDestroyConfig : UsesBasedPowerUpConfig { }
+                public class ItemWildcardConfig : UsesBasedPowerUpConfig { }
+                public class StealReadyItemConfig : UsesBasedPowerUpConfig { }
+                public class BrawlConfig : UsesBasedPowerUpConfig { }
+                public class StealingConfig : UsesBasedPowerUpConfig { }
                 public SpeedConfig Speed { get; set; }
                 public InventoryUnionConfig InventoryUnion { get; set; }
+                public ItemDestroyConfig ItemDestroy { get; set; }
+                public ItemWildcardConfig ItemWildcard { get; set; }
+                public StealReadyItemConfig StealReadyItem { get; set; }
+                public BrawlConfig Brawl { get; set; }
+                public StealingConfig Stealing { get; set; }
+                public Dictionary<PowerUp, double> Distribution { get; set; }
+
             }
 
             public class DroppedItemConfig {
@@ -132,12 +144,22 @@ namespace GameLab
                 public float HitboxRadius { get; set; }
             }
 
+            public class AnimationConfig
+            {
+                public float bubblesSpawnRate { get; set; }
+                public float fishSpawnRate { get; set; }
+                public float bubblesFrameDuration { get; set; }
+                public float fishFrameDuration { get; set; }
+            }
+
             public UIConfig UI { get; set; }
             public AudioConfig Audio { get; set; }
+            public RLServerConfig RLServer { get; set; }
             public PlayerConfig Player { get; set; }
             public NPCConfig NPC { get; set; }
             public PowerUpConfig PowerUp { get; set; }
             public DroppedItemConfig DroppedItem { get; set; }
+            public AnimationConfig Animation { get; set; }
         }
 
         private static KeyboardInputWrapper _keyboardInputWrapper = new KeyboardInputWrapper();

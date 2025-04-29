@@ -2,9 +2,10 @@ namespace GameLab
 {
     public enum GameState
     {
+        NotStarted,
         MainMenu,
         Lobby,
-        Options,
+        Paused,
         InGame,
         GameOver,
         Tutorial

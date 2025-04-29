@@ -2,8 +2,14 @@ namespace GameLab
 {
     public enum PowerUp
     {
+        None,
         Speed,
-        InventoryUnion
+        InventoryUnion,
+        ItemDestroy,
+        ItemWildcard,
+        StealReadyItem,
+        Brawl,
+        Stealing
     }
 
     public class PowerUpInfos
@@ -46,6 +52,16 @@ namespace GameLab
             {
                 case PowerUp.InventoryUnion:
                     return true;
+                case PowerUp.ItemDestroy:
+                    return true;
+                case PowerUp.ItemWildcard:
+                    return true;
+                case PowerUp.StealReadyItem:
+                    return true;
+                case PowerUp.Brawl:
+                    return true;
+                case PowerUp.Stealing:
+                    return true;
                 default:
                     return false;
             }
@@ -61,6 +77,16 @@ namespace GameLab
             {
                 case PowerUp.InventoryUnion:
                     return config.PowerUp.InventoryUnion.Uses;
+                case PowerUp.ItemDestroy:
+                    return config.PowerUp.ItemDestroy.Uses;
+                case PowerUp.ItemWildcard:
+                    return config.PowerUp.ItemWildcard.Uses;
+                case PowerUp.StealReadyItem:
+                    return config.PowerUp.StealReadyItem.Uses;
+                case PowerUp.Brawl:
+                    return config.PowerUp.Brawl.Uses;
+                case PowerUp.Stealing:
+                    return config.PowerUp.Stealing.Uses;
                 default:
                     throw new System.Exception("Power-up is not uses-based.");
             }
