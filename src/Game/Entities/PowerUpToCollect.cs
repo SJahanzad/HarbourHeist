@@ -95,7 +95,6 @@ namespace GameLab
 
         public PowerUp GetRandomPowerup() // Assumes the probability distribution is valid, i.e. sum = 1
         {
-            return PowerUp.Brawl;
             var config = ConfigurationManager.GetConfig();
             // Generate a random number between 0 and 1
             Random rand = new Random();
