@@ -204,7 +204,7 @@ namespace GameLab
 
                 var position = new Vector2(
                     buildingMiddleX - allIndicatorsWidth / 2 + margin * (i + 1) + ItemFlag.Width * i,
-                    screenPosition.Y - ItemFlag.Height / 2
+                    screenPosition.Y - ItemFlag.Height * 0.75f
                 );
                 indicator.Draw(gameTime, spriteBatch, position);
             }
