@@ -49,6 +49,7 @@ public static class SoundManager
             { "Gamestate", new List<string> { "GameBegin", "GameOver" } },
             { "PowerUps", new List<string> { "PowerUpPickUp", 
                                             "InventoryUnion", 
+                                            "ChestOpen",
                                             "SpeedUpOver", 
                                             "SpeedUpStart",
                                             "StealReadyItem",

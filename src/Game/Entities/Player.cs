@@ -467,7 +467,7 @@ namespace GameLab
                         if (wasAbleToCollect)
                         {
                             powerUp.Collect(gameTime);
-                            PlayerSound("PowerUpPickUp");
+                            PlayerSound("ChestOpen");
                         }
                     }
                 }

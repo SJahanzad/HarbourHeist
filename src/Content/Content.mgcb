@@ -968,6 +968,12 @@
 /processorParam:Quality=Best
 /build:Audio/PowerUps/PowerUpPickUp.wav
 
+#begin Audio/PowerUps/ChestOpen.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/ChestOpen.wav
+
 #begin Audio/PowerUps/SpeedUpOver.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
