@@ -104,7 +104,7 @@ namespace GameLab
                         itemIconSize,
                         itemIconSize
                     ),
-                    Color.White,
+                    new Color(255, 255, 255, selected ? 255 : 128),
                     layer: layer + 0.001f
                 );
             }
