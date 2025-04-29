@@ -262,7 +262,7 @@ namespace GameLab
             {
                 builder.IsLooping(false)
                     .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(1.0));
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.5));
             });
 
             return result;

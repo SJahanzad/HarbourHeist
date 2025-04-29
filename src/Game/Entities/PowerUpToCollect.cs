@@ -78,7 +78,7 @@ namespace GameLab
                 CurrentState = State.Despawned;
             }
             // Stop drawing chest once it's opened
-            if(CurrentState == State.OpenAnimation && gameTime.TotalGameTime.TotalSeconds - StartOpenAnimationTime > 2.0f)
+            if(CurrentState == State.OpenAnimation && gameTime.TotalGameTime.TotalSeconds - StartOpenAnimationTime > 0.5f)
             {
                 CurrentState = State.Collected;
             }
