@@ -24,23 +24,26 @@ namespace GameLab
             // Background
             Rectangle dest = new Rectangle((int)backgroundPosition.X, (int)backgroundPosition.Y, 80, 100);
             var baseLayer = LayerManager.GetOverlayUILayer();
-            spriteBatch.Draw(Art.UI, dest, Color.White * 0.5f, layer: baseLayer);
+            spriteBatch.Draw(Art.UI, dest, Color.White, layer: baseLayer);
 
             // Team text
+            string teamString = $"Team {teamIndex}";
+            Vector2 teamStringSize = Art.Font.MeasureString(teamString);
             Vector2 textPosition = new Vector2(
-                backgroundPosition.X + 10,
-                backgroundPosition.Y + 0
+                backgroundPosition.X + (80 - teamStringSize.X) / 2,
+                backgroundPosition.Y + 10
             );
+            
             spriteBatch.DrawString(
                 Art.Font,
-                $"Team {teamIndex}",
+                teamString,
                 textPosition,
-                Color.White,
-                baseLayer + 0.001f
+                Color.BurlyWood,
+                layer: baseLayer + 0.001f
             );
 
             Vector2 currentPlayerPosition = new Vector2(
-                backgroundPosition.X + 10,
+                backgroundPosition.X + 20,
                 backgroundPosition.Y + 30
             );
             foreach (Player player in Game.Players)
@@ -49,18 +52,21 @@ namespace GameLab
                 if (player.Team.TeamNumber != teamIndex) continue;
 
                 //draw stuff
+                string playerString = $"P{player._playerNumber}";
+                Vector2 playerStringSize = Art.Font.MeasureString(playerString);
                 spriteBatch.DrawString(
                     Art.Font,
-                    $"P{player._playerNumber}",
+                    playerString,
                     currentPlayerPosition,
-                    Color.White,
-                    0.75f,
+                    Color.BurlyWood,
+                    scale: 1f,
                     layer: baseLayer + 0.001f
                 );
 
+                int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
                 Vector2 powerUpPosition = new Vector2(
-                    currentPlayerPosition.X + 30,
-                    currentPlayerPosition.Y
+                    currentPlayerPosition.X + 15,
+                    currentPlayerPosition.Y - itemIconSize/2 + playerStringSize.Y/2
                 );
                 ItemDrawer.DrawForPowerUp(
                     spriteBatch,

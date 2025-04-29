@@ -132,7 +132,7 @@ namespace GameLab
                 case Item.RumBarrel:
                     return Art.ItemRumBarrel;
                 default:
-                    return Art.Unselected;
+                    throw new ArgumentOutOfRangeException("No texture found for item type");
             }
         }
 
@@ -144,6 +144,16 @@ namespace GameLab
                     return Art.PowerUpSpeed;
                 case PowerUp.InventoryUnion:
                     return Art.PowerUpInventoryUnion;
+                case PowerUp.ItemDestroy:
+                    return Art.PowerUpItemDestroy;
+                case PowerUp.ItemWildcard:
+                    return Art.PowerUpItemWildcard;
+                case PowerUp.StealReadyItem:
+                    return Art.PowerUpStealReadyItem;
+                case PowerUp.Brawl:
+                    return Art.PowerUpBrawler;
+                case PowerUp.Stealing:
+                    return Art.PowerUpStealing;
                 default:
                     throw new NotImplementedException();
             }

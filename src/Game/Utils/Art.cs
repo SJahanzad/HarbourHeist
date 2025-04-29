@@ -57,13 +57,14 @@ namespace GameLab
         public static Texture2D ChangingRoom { get; private set; }
 
         public static Texture2D UI { get; private set; }
+        public static Texture2D PowerUpBackground { get; private set; }
         public static Texture2D Overlay { get; private set; }
         public static Texture2D PickUpFlag { get; private set; }
         public static Texture2D DropOffFlag { get; private set; }
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
-        public static Texture2D[,] PieTextures; // Progress Pie Chart
+        public static Color ProgressBarColor = new Color(52, 94, 235);
 
         //Ship texture
         public static SpriteSheet ShipDark { get; private set; }
@@ -148,6 +149,7 @@ namespace GameLab
 
             // UI
             UI = content.Load<Texture2D>("Art/UI/UI");
+            PowerUpBackground = content.Load<Texture2D>("Art/UI/PowerUpBackground");
             Overlay = content.Load<Texture2D>("Art/UI/Overlay");
             PickUpFlag = content.Load<Texture2D>("Art/UI/PickUpFlag");
             DropOffFlag = content.Load<Texture2D>("Art/UI/DropOffFlag");
