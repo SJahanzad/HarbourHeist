@@ -285,6 +285,7 @@ namespace GameLab
 
             if (_stunStartTime != 0) {
                 if (gameTime.TotalGameTime.TotalSeconds - _stunStartTime > _stunDuration) {
+                    AnimationState = AnimationState.Idle;
                     _stunStartTime = 0;
                     _stunDuration = 0;
                 }
@@ -702,6 +703,9 @@ namespace GameLab
 
         private void UpdateAnimation(GameTime gameTime)
         {
+            AnimatedSprite.Update(gameTime);
+            if(AnimationState == AnimationState.Knockout) return;
+
             switch (_playerInput.GetMovementDirection())
             {
                 case Direction.Up:
@@ -740,8 +744,6 @@ namespace GameLab
                     }
                     break;
             }
-
-            AnimatedSprite.Update(gameTime);
         }
 
         public void PickUpItemSound(Item item) {
@@ -893,6 +895,8 @@ namespace GameLab
         }
 
         public void Stun(GameTime gameTime, int duration) {
+            AnimationState = AnimationState.Knockout;
+            Utils.SetAnimationImmediate(AnimatedSprite, "knockout", gameTime);
             _stunStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
             _stunDuration = duration;
         }
