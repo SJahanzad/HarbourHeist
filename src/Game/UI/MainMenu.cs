@@ -12,7 +12,7 @@ namespace GameLab
 
         public void Initialize() 
         {
-            var buttons = new MenuButton[3];
+            var buttons = new MenuButton[4];
             _optionsMenu = new OptionsMenu(_ui);
 
             buttons[0] = new MenuButton(
@@ -26,6 +26,11 @@ namespace GameLab
                 (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); }
             );
             buttons[2] = new MenuButton(
+                "Tutorial",
+                _ui,
+                (sender, args) => { _game.EnterTutorial(); }
+            );
+            buttons[3] = new MenuButton(
                 "Quit", 
                 _ui, 
                 (sender, args) => { _game.Exit(); }

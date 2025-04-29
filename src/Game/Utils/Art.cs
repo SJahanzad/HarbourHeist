@@ -57,6 +57,7 @@ namespace GameLab
         public static Texture2D ChangingRoom { get; private set; }
 
         public static Texture2D UI { get; private set; }
+        public static Texture2D PowerUpBackground { get; private set; }
         public static Texture2D Overlay { get; private set; }
         public static Texture2D PickUpFlag { get; private set; }
         public static Texture2D DropOffFlag { get; private set; }
@@ -79,7 +80,7 @@ namespace GameLab
         public static Texture2D PowerUpItemWildcard { get; private set; }
         public static Texture2D PowerUpStealReadyItem { get; private set; }
         public static Texture2D PowerUpBrawler { get; private set; }
-
+        public static Texture2D PowerUpStealing { get; private set; }
         // Effect Animation
         public static SpriteSheet SpeedAnimation { get; private set; }
         public static SpriteSheet BubblesAnimation { get; private set; }
@@ -148,6 +149,7 @@ namespace GameLab
 
             // UI
             UI = content.Load<Texture2D>("Art/UI/UI");
+            PowerUpBackground = content.Load<Texture2D>("Art/UI/PowerUpBackground");
             Overlay = content.Load<Texture2D>("Art/UI/Overlay");
             PickUpFlag = content.Load<Texture2D>("Art/UI/PickUpFlag");
             DropOffFlag = content.Load<Texture2D>("Art/UI/DropOffFlag");
@@ -169,7 +171,8 @@ namespace GameLab
             PowerUpItemDestroy = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemDestroy");
             PowerUpItemWildcard = content.Load<Texture2D>("Art/PowerUps/Placeholder/ItemWildcard");
             PowerUpStealReadyItem = content.Load<Texture2D>("Art/PowerUps/Placeholder/StealReadyItem");
-            // PowerUpInventoryUnion = content.Load<Texture2D>("Art/PowerUps/Brawler");
+            PowerUpBrawler = content.Load<Texture2D>("Art/PowerUps/Brawler");
+            PowerUpStealing = content.Load<Texture2D>("Art/PowerUps/Placeholder/Stealing");
 
             // Generic Animations
             var config = ConfigurationManager.GetConfig();

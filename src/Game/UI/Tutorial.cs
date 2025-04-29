@@ -44,7 +44,7 @@ namespace GameLab
             Label buttonText = new()
             {
                 Font = UI.FontSystem.GetFont(50),
-                Text = "Back to Lobby",
+                Text = "Exit Tutorial",
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -62,7 +62,7 @@ namespace GameLab
 
             BackButton.Click += (sender, args) =>
             {
-                Game.EnterLobby();
+                Game.GoToPreviousGameState();
             };
 
             menu.Widgets.Add(BackButton);

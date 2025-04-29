@@ -117,6 +117,7 @@ namespace GameLab
             // Load configuration files
             ConfigurationManager.Initialize();
             WorkshopConfigManager.Initialize();
+            LayerManager.Initialize(this);
 
             SharedOrderList = Utils.GenerateRandomOrderList();
             ConfigurationManager.GetConfig().OrderList = SharedOrderList.ToDictionary(
@@ -180,7 +181,7 @@ namespace GameLab
             }
 
             // Create and load maps
-            MainMapManager = new MapManager(this, "map");
+            MainMapManager = new MapManager(this, "port-gamui");
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
@@ -239,7 +240,6 @@ namespace GameLab
 
                 UpdatePlayers(gameTime);
                 UpdateNPCs(gameTime);
-                DrawOrder(gameTime);
 
                 World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
                 UpdateWin(gameTime);
@@ -358,22 +358,19 @@ namespace GameLab
             var spriteBatch = CurrentMapManager.SpriteBatch;
 
             spriteBatch.BeginDrawing(GameState == GameState.GameOver);
-            CurrentMapManager.Draw(gameTime);
+            CurrentMapManager.DrawMap(gameTime);
 
-            spriteBatch.DepthBegin();
-            
+            spriteBatch.Begin();
+
+            CurrentMapManager.Draw(gameTime); 
             DrawNPCs(spriteBatch, gameTime);
             DrawPlayers(spriteBatch, gameTime);
-            CurrentMapManager.DrawPowerups(gameTime);
-            CurrentMapManager.DrawDropped(gameTime); 
             PlayerInfo.Draw(spriteBatch, gameTime);
              
             spriteBatch.End();
 
             spriteBatch.EndDrawing();
-            spriteBatch.Begin();
-            PlayerInfo.Draw(spriteBatch, gameTime); 
-            spriteBatch.End();
+
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
@@ -386,8 +383,6 @@ namespace GameLab
             foreach (Player player in Players)
             {
                 player.Draw(spriteBatch, gameTime);
-
-                
             }
         }
 
@@ -398,191 +393,7 @@ namespace GameLab
                 NPCs[i].Draw(spriteBatch);
             }
         }
-        private void DrawOrder(GameTime gameTime)
-        {
-            List<object> rawList= new List<object>();
-            foreach (var player in Players)
-            {
-                rawList.Add(player);
-
-                foreach (var item in (CurrentMapManager.DroppedItems))
-                {
-                    if (System.Numerics.Vector2.Distance(player.Position.ToNumerics(), item.Position.ToNumerics()) < 10)
-                    {
-
-                        rawList.Add(item);
-                    }
-                }
-                
-                foreach (var item in CurrentMapManager.PowerUpsToCollect)
-                {
-                    
-                    if (Vector2.Distance(player.Position.ToNumerics(), item.Location.ToNumerics())<10)
-                    {
-
-                        rawList.Add(item);
-                    }
-                }
-
-                
-                Sort(rawList);
-                rawList.Clear();
-            }
-
-             return ;
-        }
         
-        private void Sort(List<object> list)
-        {
-            for (int i = 0; i < list.Count; i++)
-            {
-                int swap = i;
-                for (int j = i + 1; j < list.Count; j++)
-                {
-                    NPC firstNPC = list[i] as NPC;
-                    Player firstPlayer = list[i]  as Player;
-                    DroppedItem firstDroppedItem = list[i] as DroppedItem;
-                    PowerUpToCollect firstPowerUp = list[i] as PowerUpToCollect;
-                    
-                    NPC secondNPC = list[j] as NPC;
-                    Player secondPlayer = list[j] as Player;
-                    DroppedItem secondDroppedItem = list[j] as DroppedItem;
-                    PowerUpToCollect secondPowerUp = list[j] as PowerUpToCollect;
-
-                  //  float ivec= (firstNPC==null)?(firstPlayer==null)?(firstDroppedItem==null)?firstPowerUp.Location.Y+5:firstDroppedItem.Position.Y+5:firstPlayer.Position.Y:firstNPC.Position.Y;
-                  //  float jvec= secondNPC==null?secondPlayer==null?secondDroppedItem==null?secondPowerUp.Location.Y+5:secondDroppedItem.Position.Y+5:secondPlayer.Position.Y:secondNPC.Position.Y;  
-                    float ivec = 0;
-                    if (firstNPC != null) ivec = firstNPC.Position.Y;
-                    else if (firstPlayer != null) ivec = firstPlayer.Position.Y;
-                    else if (firstDroppedItem != null) ivec = firstDroppedItem.Position.Y+5;
-                    else if (firstPowerUp != null) ivec = firstPowerUp.Location.Y + 5; //to account for the size if the chest 
-
-                    float jvec = 0;
-                    if (secondNPC != null) jvec = secondNPC.Position.Y;
-                    else if (secondPlayer != null) jvec = secondPlayer.Position.Y;
-                    else if (secondDroppedItem != null) jvec = secondDroppedItem.Position.Y+5;
-                    else if (secondPowerUp != null) jvec = secondPowerUp.Location.Y + 5; //to account for the size if the chest 
-                    if (ivec > jvec)
-                    {
-                        //it is less effeicient that moving once but it works better ( the update rate is better)
-                        swap = j;
-                    }
-                }
-                var temp=list[i];
-                list[i] = list[swap];
-                list[swap] = temp;
-                if (i > 1)
-                {
-                    
-                    NPC thirdNPC = list[i-2] as NPC;
-                    Player thirdPlayer = list[i-2]  as Player;
-                    DroppedItem thirdDroppedItem = list[i-2] as DroppedItem;
-                    PowerUpToCollect thirdPowerUp = list[i-2] as PowerUpToCollect; 
-                    
-                    NPC secondNPC = list[i-1] as NPC;
-                    Player secondPlayer = list[i-1]  as Player;
-                    DroppedItem secondDroppeditem = list[i-1] as DroppedItem;
-                    PowerUpToCollect secondPowerUp = list[i-1] as PowerUpToCollect; 
-                    
-                    NPC firstNPC = list[i] as NPC;
-                    Player firstPlayer = list[i]  as Player;
-                    DroppedItem firstDroppedItem = list[i] as DroppedItem;
-                    PowerUpToCollect firstPowerUp = list[i] as PowerUpToCollect;
-                    
-
-                    if (secondPlayer != null)
-                    {
-                        if (thirdDroppedItem != null && firstDroppedItem != null)
-                        {
-                            secondPlayer.layer= thirdDroppedItem.layer/2+firstDroppedItem.layer/2; 
-                        }
-                        
-                        if (thirdPowerUp != null && firstDroppedItem != null)
-                        {
-                            secondPlayer.layer= thirdPowerUp.layer/2+firstDroppedItem.layer/2; 
-                        }
-                        if (thirdDroppedItem != null && firstPowerUp != null)
-                        {
-                            secondPlayer.layer= thirdPowerUp.layer/2+firstPowerUp.layer/2; 
-                        }
-                        if (thirdPowerUp != null && firstPowerUp != null)
-                        {
-                            secondPlayer.layer= thirdPowerUp.layer/2+firstPowerUp.layer/2; 
-                        }
-                    }
-
-                    if (thirdPlayer != null)
-                    {
-                        if (secondDroppeditem != null)
-                        {
-                            thirdPlayer.layer = secondDroppeditem.layer - 0.0001F; 
-                        }
-
-                        if (secondPowerUp != null)
-                        {
-                            thirdPlayer.layer= secondPowerUp.layer - 0.0001F;
-                        }
-                       
-                    }
-
-                    if (firstPlayer != null)
-                    {
-                        if (secondDroppeditem != null)
-                        {
-                            firstPlayer.layer= secondDroppeditem.layer + 0.0001F;
-                        }
-
-                        if (secondPowerUp != null)
-                        {
-                            firstPlayer.layer= secondPowerUp.layer + 0.0001F;
-                        }
-                    }
-                   
-                    
-                   
-
-
-                }
-                else if (i > 0)
-                {
-                    NPC secondNPC = list[i-1] as NPC;
-                    Player secondPlayer = list[i-1]  as Player;
-                    DroppedItem secondDroppeditem = list[i-1] as DroppedItem;
-                    PowerUpToCollect secondPowerUp = list[i-1] as PowerUpToCollect; 
-                    
-                    NPC npc = list[i] as NPC;
-                    Player firstPlayer = list[i]  as Player;
-                    DroppedItem firstDroppedItem = list[i] as DroppedItem;
-                    PowerUpToCollect firstPowerUp = list[i] as PowerUpToCollect;
-
-                    if (secondPlayer != null && firstDroppedItem != null)
-                    {
-                        secondPlayer.layer=firstDroppedItem.layer+0.0001f;
-                    }
-                    if (firstPlayer!= null && secondDroppeditem != null)
-                    {
-                        firstPlayer.layer=secondDroppeditem.layer-0.0001f;
-                    }
-                    
-                    if (secondPlayer != null && firstPowerUp!= null)
-                    {
-                        secondPlayer.layer=firstPowerUp.layer+0.0001f;
-                    }
-
-                    if (secondPowerUp != null && firstPlayer != null)
-                    {
-                        firstPlayer.layer=secondPowerUp.layer-0.0001f;  
-                    }
-                   
-                }
-
-
-                    
-            }
-            return;
-        }
-       
-    
         // To ensure players don't take items from the lobby to the game:
         private void ClearPlayerInventory() {
             foreach (Player player in Players){
@@ -632,7 +443,7 @@ namespace GameLab
         {
             if (GameState != GameState.MainMenu && GameState != GameState.Lobby)
             {
-                throw new InvalidOperationException("Game can only be started from MainMenu state.");
+                throw new InvalidOperationException("Invalid state transition to Tutorial.");
             }
 
             NextGameState = GameState.Tutorial;
@@ -675,6 +486,14 @@ namespace GameLab
             }
 
             NextGameState = GameState.MainMenu;
+        }
+
+        /*
+         * Go to the previous game state.
+         */
+        public void GoToPreviousGameState()
+        {
+            NextGameState = _previousGameState;
         }
 
         /*

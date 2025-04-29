@@ -179,6 +179,10 @@ namespace GameLab
         private float _dashStartTime = 0;
         private bool _dashing = false;
 
+        // Manage stun
+        private float _stunStartTime = 0;
+        private int _stunDuration = 0;
+
         // Collected power-up
         public PowerUpManager PowerUpManager { get; } = new PowerUpManager();
 
@@ -225,14 +229,14 @@ namespace GameLab
                 Inventory[i] = Item.None;
             }
 
-            if (GamePad.GetState(_playerIndex).IsConnected)
+            if (GamePad.GetState(_playerIndex).IsConnected || _playerIndex == PlayerIndex.Two)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
             }
             else if (rlMode && (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four)) {
                 _playerInput = new BotInputWrapper();
             }
-            else
+            else 
             {
                 _playerInput = new KeyboardInputWrapper();
             }
@@ -277,7 +281,19 @@ namespace GameLab
             GotItem = false; 
             _playerInput.Update(gameTime);
 
-            base.Update(gameTime, _playerInput.MovementDirection);
+            Vector2 movementDirection = _playerInput.MovementDirection;
+
+            if (_stunStartTime != 0) {
+                if (gameTime.TotalGameTime.TotalSeconds - _stunStartTime > _stunDuration) {
+                    _stunStartTime = 0;
+                    _stunDuration = 0;
+                }
+                else {
+                    movementDirection = Vector2.Zero;
+                }
+            }
+            
+            base.Update(gameTime, movementDirection);
             UpdateInventoryIndex(gameTime);
             UpdateDash(gameTime);
             UpdateBuildingInteraction(gameTime);
@@ -300,7 +316,7 @@ namespace GameLab
                 ),
                 Vector2.One,
                 Color.White,
-                layer:layer
+                layer: LayerManager.GetEntityLayer(Position)
             );
 
             DrawNametag(spriteBatch);
@@ -337,7 +353,8 @@ namespace GameLab
                 textSize => Position - Vector2.UnitY * (Constants.TileSize + textSize.Y),
                 playerName,
                 fontScale,
-                nameColor
+                nameColor,
+                LayerManager.GetPlayerNameTagLayer(Position)
             );
         }
 
@@ -836,6 +853,10 @@ namespace GameLab
             _inventoryIndex = (_inventoryIndex - 1 + Inventory.Length) % Inventory.Length;
         }
 
+        public void RemoveItemByIndex(int index) {
+            Inventory[index] = Item.None;
+        }
+
         public void ClearInventory() {
             for (int i = 0; i < Inventory.Length; i++)  {
                 Inventory[i] = Item.None;
@@ -869,6 +890,11 @@ namespace GameLab
             } else {
                 return _game.CurrentMapManager.Ship1;
             }
+        }
+
+        public void Stun(GameTime gameTime, int duration) {
+            _stunStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+            _stunDuration = duration;
         }
 
         public int[] GetFlatDeltaOrderList() {
@@ -917,6 +943,25 @@ namespace GameLab
                 intInventory[i] = (int) this.Inventory[i];
             }
             return intInventory;
+        }
+
+        public int GetRandomItemIndex(Random random) {
+            int availableItems = 0;
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    availableItems++;
+                }
+            }
+            int randomItemIndex = random.Next(0, availableItems);
+            for (int i = 0; i < Inventory.Length; i++) {
+                if (Inventory[i] != Item.None) {
+                    if (randomItemIndex == 0) {
+                        return i;
+                    }
+                    randomItemIndex--;
+                }
+            }
+            return -1;
         }
 
         public BotState CreateBotState() {

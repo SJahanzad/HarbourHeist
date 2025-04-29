@@ -18,7 +18,6 @@ namespace GameLab
         public State CurrentState { get; set; }
         private float StartOpenAnimationTime { get; set; }
 
-        public float layer;
         // Location on map
         public Vector2 Location { get; }
 
@@ -53,7 +52,6 @@ namespace GameLab
             } else {
                 Location = location.Value;
             }
-            layer = 0.3f+Location.Y/1000; 
             AnimatedSprite = new AnimatedSprite(Art.PowerUpToCollect, "default");
             
             PowerUp = GetRandomPowerup();
@@ -67,8 +65,7 @@ namespace GameLab
                 Location - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
                 new Vector2(0.5f, 0.5f),
                 Color.White,
-                layer
-  
+                layer: LayerManager.GetEntityLayer(Location + Vector2.UnitY * Constants.TileSize / 2) 
             );
         }
 
@@ -105,7 +102,18 @@ namespace GameLab
             // Compute the cumulative probability
             double cumulativeProbability = 0.0;
             double totalProbability = 0;
+            Dictionary<PowerUp, double> powerupProbabilities = new Dictionary<PowerUp, double>();
             foreach (KeyValuePair<PowerUp, double> powerup in config.PowerUp.Distribution)
+            {
+                powerupProbabilities.Add(powerup.Key, powerup.Value);
+                totalProbability += powerup.Value;
+            }
+            // Normalize the probabilities
+            foreach (KeyValuePair<PowerUp, double> powerup in powerupProbabilities)
+            {
+                powerupProbabilities[powerup.Key] = powerup.Value / totalProbability;
+            }
+            foreach (KeyValuePair<PowerUp, double> powerup in powerupProbabilities)
             {
                 cumulativeProbability += powerup.Value;
                 // If the random number is less than the cumulative probability, return the corresponding value

@@ -458,6 +458,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Items/Selected.png
 
+#begin Art/UI/PowerUpBackground.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/UI/PowerUpBackground.png
+
 #begin Art/Items/Unselected.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -589,6 +601,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/PowerUps/Placeholder/OilPowerUp.png
+
+#begin Art/PowerUps/Placeholder/Stealing.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/PowerUps/Placeholder/Stealing.png
 
 #begin Art/PowerUps/Placeholder/StealReadyItem.png
 /importer:TextureImporter
@@ -824,11 +848,11 @@
 /processorParam:Quality=Best
 /build:Audio/PickUp/ironPickUp.wav
 
-#begin Audio/PickUp/itemPickup.wav
+#begin Audio/PickUp/itemPickUp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PickUp/itemPickup.wav
+/build:Audio/PickUp/itemPickUp.wav
 
 #begin Audio/PickUp/mapPickUp.wav
 /importer:WavImporter
@@ -926,17 +950,17 @@
 /processorParam:Quality=Best
 /build:Audio/PowerUps/ItemWildCard.wav
 
-#begin Audio/PowerUps/PowerupPickUp.wav
+#begin Audio/PowerUps/PowerUpPickUp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PowerUps/PowerupPickUp.wav
+/build:Audio/PowerUps/PowerUpPickUp.wav
 
-#begin Audio/PowerUps/SpeedupOver.wav
+#begin Audio/PowerUps/SpeedUpOver.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Audio/PowerUps/SpeedupOver.wav
+/build:Audio/PowerUps/SpeedUpOver.wav
 
 #begin Audio/PowerUps/SpeedUpStart.wav
 /importer:WavImporter
@@ -966,6 +990,11 @@
 /importer:TiledMapImporter
 /processor:TiledMapProcessor
 /build:map/map.tmx
+
+#begin map/port-gamui.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/port-gamui.tmx
 
 #begin map/tutorial.tmx
 /importer:TiledMapImporter
