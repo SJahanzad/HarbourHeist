@@ -52,18 +52,21 @@ namespace GameLab
                 if (player.Team.TeamNumber != teamIndex) continue;
 
                 //draw stuff
+                string playerString = $"P{player._playerNumber}";
+                Vector2 playerStringSize = Art.Font.MeasureString(playerString);
                 spriteBatch.DrawString(
                     Art.Font,
-                    $"P{player._playerNumber}",
+                    playerString,
                     currentPlayerPosition,
                     Color.BurlyWood,
                     0.75f,
                     layer: baseLayer + 0.001f
                 );
 
+                int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
                 Vector2 powerUpPosition = new Vector2(
                     currentPlayerPosition.X + 15,
-                    currentPlayerPosition.Y
+                    currentPlayerPosition.Y - itemIconSize/2 + playerStringSize.Y/2
                 );
                 ItemDrawer.DrawForPowerUp(
                     spriteBatch,
