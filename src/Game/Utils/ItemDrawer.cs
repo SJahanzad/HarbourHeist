@@ -153,7 +153,7 @@ namespace GameLab
 
         public static void DrawForPowerUp(
             SpriteBatchWrapper spriteBatch,
-            PowerUp? powerUp,
+            PowerUp powerUp,
             Vector2 position,
             float percent,
             float backgroundLayer
@@ -171,39 +171,15 @@ namespace GameLab
                     itemIconSize
                 ),
                 Color.White,
-                layer: backgroundLayer
+                layer: backgroundLayer + 0.004f
             );
 
-            Texture2D texture = null;
-            switch (powerUp)
+            if (powerUp == PowerUp.None)
             {
-                case PowerUp.Speed:
-                    texture = Art.PowerUpSpeed;
-                    break;
-                case PowerUp.InventoryUnion:
-                    texture = Art.PowerUpInventoryUnion;
-                    break;
-                case PowerUp.ItemDestroy:
-                    texture = Art.PowerUpItemDestroy;
-                    break;
-                case PowerUp.ItemWildcard:
-                    texture = Art.PowerUpItemWildcard;
-                    break;
-                case PowerUp.StealReadyItem:
-                    texture = Art.PowerUpStealReadyItem;
-                    break;
-                case PowerUp.Brawl:
-                    texture = Art.PowerUpBrawler;
-                    break;
-                case PowerUp.Stealing:
-                    texture = Art.PowerUpStealing;
-                    break;
-                default:
-                    //No powerups currently
-                    texture = null;
-                    break;
+                return;
             }
 
+            Texture2D texture = Utils.GetPowerUpTexture(powerUp);
             if (texture != null)
             {
                 spriteBatch.DrawPartialOverlaid(
@@ -216,7 +192,7 @@ namespace GameLab
                     ),
                     Color.White,
                     percent,
-                    layer: backgroundLayer + 0.001f
+                    layer: backgroundLayer
                 );
             }
         }

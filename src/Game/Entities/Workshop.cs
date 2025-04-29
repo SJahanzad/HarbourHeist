@@ -104,7 +104,7 @@ namespace GameLab
             _progressBar = new WorkshopProgressBar(
                 new Vector2(squareX, squareY) * Constants.TileSize + margin,
                 buildingWidth,
-                new Color(52, 94, 235)
+                Art.ProgressBarColor
             );
 
             _itemReadyIndicator = new ItemReadyIndicator(game, this);

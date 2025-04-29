@@ -55,14 +55,14 @@ namespace GameLab
                 spriteBatch.DrawString(
                     Art.Font,
                     $"P{player._playerNumber}",
-                    currentPlayerPosition,
+                    currentPlayerPosition + Vector2.UnitY * 4,
                     Color.BurlyWood,
-                    0.75f,
+                    scale: 1f,
                     layer: baseLayer + 0.001f
                 );
 
                 Vector2 powerUpPosition = new Vector2(
-                    currentPlayerPosition.X + 15,
+                    currentPlayerPosition.X + 20,
                     currentPlayerPosition.Y
                 );
                 ItemDrawer.DrawForPowerUp(
