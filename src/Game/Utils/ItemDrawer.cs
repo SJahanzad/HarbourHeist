@@ -84,8 +84,8 @@ namespace GameLab
             spriteBatch.Draw(
                 selected ? Art.Selected : Art.Unselected, 
                 new Rectangle(
-                    (int) position.X - itemIconSize / 2,
-                    (int) position.Y - itemIconSize / 2,
+                    (int) position.X,
+                    (int) position.Y,
                     itemIconSize,
                     itemIconSize
                 ),
@@ -93,55 +93,14 @@ namespace GameLab
                 layer: layer
             );
 
-            Texture2D texture = null;
-            switch (item)
+            if (item != Item.None)
             {
-                case Item.Wood:
-                    texture = Art.ItemWood;
-                    break;
-                case Item.Iron:
-                    texture = Art.ItemIron;
-                    break;
-                case Item.EmptyBarrel:
-                    texture = Art.ItemEmptyBarrel;
-                    break;
-                case Item.FilledBarrel:
-                    texture = Art.ItemFilledBarrel;
-                    break;
-                case Item.Weapon:
-                    texture = Art.ItemWeapon;
-                    break;
-                case Item.Compass:
-                    texture = Art.ItemCompass;
-                    break;
-                case Item.PegLeg:
-                    texture = Art.ItemPegLeg;
-                    break;
-                case Item.Rope:
-                    texture = Art.ItemRope;
-                    break;
-                case Item.FishingRod:
-                    texture = Art.ItemFishingRod;
-                    break;
-                case Item.Anchor:
-                    texture = Art.ItemAnchor;
-                    break;
-                case Item.RumBarrel:
-                    texture = Art.ItemRumBarrel;
-                    break;
-                case Item.None:
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException("No texture found for item type");
-            }
-
-            if (texture != null)
-            {
+                Texture2D texture = Utils.GetItemTexture(item);
                 spriteBatch.Draw(
                     texture, 
                     new Rectangle(
-                        (int) position.X - itemIconSize / 2,
-                        (int) position.Y - itemIconSize / 2,
+                        (int) position.X,
+                        (int) position.Y,
                         itemIconSize,
                         itemIconSize
                     ),

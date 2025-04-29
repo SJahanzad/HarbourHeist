@@ -132,7 +132,7 @@ namespace GameLab
                 case Item.RumBarrel:
                     return Art.ItemRumBarrel;
                 default:
-                    return Art.Unselected;
+                    throw new ArgumentOutOfRangeException("No texture found for item type");
             }
         }
 

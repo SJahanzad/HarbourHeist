@@ -369,8 +369,8 @@ namespace GameLab
             float fontScale = GetConfig().UI.PlayerFontScale;
 
             Vector2 inventoryLocation = new(
-                Position.X - itemIconSize,
-                Position.Y - Constants.TileSize - itemIconSize/2
+                Position.X - itemIconSize * Inventory.Length * 0.5f,
+                Position.Y - Constants.TileSize - itemIconSize
             );
 
             for (int i = 0; i < Inventory.Length; i++)
