@@ -223,10 +223,10 @@ namespace GameLab
             });
             result.DefineAnimation("knockout", builder =>
             {
-                builder.IsLooping(false)
-                    .AddFrame(regionIndex: 10, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 11, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 12, duration: TimeSpan.FromSeconds(0.4));
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 10, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 11, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 12, duration: TimeSpan.FromSeconds(0.2));
             });
             return result;
         }
