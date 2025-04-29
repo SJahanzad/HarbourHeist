@@ -64,7 +64,7 @@ namespace GameLab
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
-        public static Texture2D[,] PieTextures; // Progress Pie Chart
+        public static Color ProgressBarColor = new Color(52, 94, 235);
 
         //Ship texture
         public static SpriteSheet ShipDark { get; private set; }

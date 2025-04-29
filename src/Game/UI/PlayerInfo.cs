@@ -59,7 +59,7 @@ namespace GameLab
                     playerString,
                     currentPlayerPosition,
                     Color.BurlyWood,
-                    0.75f,
+                    scale: 1f,
                     layer: baseLayer + 0.001f
                 );
 
