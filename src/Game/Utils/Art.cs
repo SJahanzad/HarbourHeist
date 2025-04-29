@@ -221,6 +221,13 @@ namespace GameLab
                     .AddFrame(regionIndex: 8, duration: TimeSpan.FromSeconds(0.1))
                     .AddFrame(regionIndex: 9, duration: TimeSpan.FromSeconds(0.1));
             });
+            result.DefineAnimation("knockout", builder =>
+            {
+                builder.IsLooping(false)
+                    .AddFrame(regionIndex: 10, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 11, duration: TimeSpan.FromSeconds(0.4))
+                    .AddFrame(regionIndex: 12, duration: TimeSpan.FromSeconds(0.4));
+            });
             return result;
         }
 
