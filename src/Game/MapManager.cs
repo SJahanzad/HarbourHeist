@@ -234,6 +234,7 @@ namespace GameLab
                 }
             }
 
+            UpdateNPCs(gameTime);
             UpdatePowerups(gameTime);
             UpdateDropped(gameTime);
             AnimationManager.GenerateMapAnimation(Map, gameTime);
@@ -648,7 +649,13 @@ namespace GameLab
                 int x = random.Next(NumSquaresX);
                 int y = random.Next(NumSquaresY);
 
-                while (Map[y, x].Solid)
+                while (
+                    Map[y, x].Solid ||
+                    x == 0 ||
+                    x == NumSquaresX - 1 ||
+                    y == 0 ||
+                    y == NumSquaresY - 1
+                )
                 {
                     x = random.Next(NumSquaresX);
                     y = random.Next(NumSquaresY);

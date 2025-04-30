@@ -11,19 +11,35 @@ namespace GameLab
         public float Length { get; }
 
         // Unit vector in the direction of the segment
-        public float DirectionX { get; }
+        public Vector2 Direction { get; }
 
         public PathSegment(Vector2 start, Vector2 end)
         {
             Start = start;
             End = end;
             Length = Vector2.Distance(start, end);
-            DirectionX = (end.X - start.X) / Length;
+            Direction = (end - start) / Length;
         }
 
-        // public Vector2 GetPoint(float t)
-        // {
-        //     return Vector2.Lerp(Start, End, t);
-        // }
+        public Vector2 ClosestPoint(Vector2 point)
+        {
+            var startToPoint = point - Start;
+
+            float proj = Vector2.Dot(startToPoint, Direction);
+            proj = MathHelper.Clamp(proj, 0, 1);
+            return Start + proj * Direction * Length;
+        }
+
+        public (float, bool, Vector2) NormalPoint(Vector2 point)
+        {
+            var startToPoint = point - Start;
+            float proj = Vector2.Dot(startToPoint, Direction);
+
+            return (
+                proj,
+                MathHelper.Clamp(proj, 0, 1) == proj,
+                Start + proj * Direction * Length
+            );
+        }
     }
 }

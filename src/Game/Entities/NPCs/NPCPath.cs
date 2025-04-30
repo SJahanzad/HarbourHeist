@@ -58,6 +58,26 @@ namespace GameLab
             }
         }
 
+        public Vector2 ClosestPoint(Vector2 point)
+        {
+            Vector2 closestPoint = point;
+            float minDistanceSq = float.MaxValue;
+
+            foreach (var segment in Segments)
+            {
+                var segmentClosestPoint = segment.ClosestPoint(point);
+                var distanceSq = Vector2.DistanceSquared(point, segmentClosestPoint);
+
+                if (distanceSq < minDistanceSq)
+                {
+                    minDistanceSq = distanceSq;
+                    closestPoint = segmentClosestPoint;
+                }
+            }
+
+            return closestPoint;
+        } 
+
     }
 
 }

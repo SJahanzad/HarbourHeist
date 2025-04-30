@@ -45,16 +45,20 @@ namespace GameLab
 
         private NPCPath _path;
         private Building[,] _map;
+        private Vector2? _target;
+        private Vector2? _futurePosition;
+        private Vector2? _normalPoint;
 
         private Dictionary<Tuple<int, int>, double> _distances = new Dictionary<Tuple<int, int>, double>();
 
         public void Update(GameTime gameTime)
         {
-            if (_path == null)
+            if (_path == null || Vector2.DistanceSquared(PhysicsPosition, _path.End) < 0.5f)
             {
                 ComputePath();
                 System.Console.WriteLine("Path computed");
             }
+            _target = null;
 
             // Vector2 nextStop;
             // _path.GetFront(out nextStop);
@@ -72,15 +76,80 @@ namespace GameLab
             //     _path.RemoveFromFront();
             // }
 
-            var arriveForce = Arrive(_path.Start);
-            _body.ApplyForce(Utils.ToPhysicsVector(arriveForce));
+            var followForce = Follow(_path);
+            _body.ApplyForce(Utils.ToPhysicsVector(followForce));
         }
 
-        public void Follow(NPCPath path)
+        public Vector2 Follow(NPCPath path)
         {
             float arrivalDistance = 0.25f;
-            if (Vector2.DistanceSquared(Position, path.End) < arrivalDistance * arrivalDistance)
+            if (Vector2.DistanceSquared(PhysicsPosition, path.End) < arrivalDistance * arrivalDistance)
             {
+                return Arrive(path.End);
+            }
+
+            var futurePosition = PhysicsPosition + Velocity * 1f;
+            _futurePosition = futurePosition;
+            var minSegmentDistSq = float.MaxValue;
+            Vector2? closestNormalPoint = null;
+            PathSegment closestSegment = null;
+
+            foreach (var segment in path.Segments)
+            {
+                var (projCurr, onSegmentCurr, normalPointCurr) = segment.NormalPoint(PhysicsPosition);
+                var (projFuture, onSegmentFuture, normalPointFuture) = segment.NormalPoint(futurePosition);
+
+                // TODO
+                // If normal point of current position is closer to end of segment 
+                // than normal point of future position, 
+                Vector2 normalPoint;
+                bool onSegment;
+
+                if (projCurr > projFuture)
+                {
+                    normalPoint = normalPointCurr;
+                    onSegment = onSegmentCurr;
+                }
+                else
+                {
+                    normalPoint = normalPointFuture;
+                    onSegment = onSegmentFuture;
+                }
+
+
+                // Do not follow this segment if the normal point is not on the segment
+                if (!onSegment)
+                {
+                    continue;
+                }
+                
+                var distSq = Vector2.DistanceSquared(PhysicsPosition, normalPoint);
+
+                if (closestNormalPoint == null || distSq <= minSegmentDistSq)
+                {
+                    minSegmentDistSq = distSq;
+                    closestNormalPoint = normalPoint;
+                    closestSegment = segment;
+                    _normalPoint = normalPoint;
+                }
+            }
+
+            if (closestNormalPoint == null)
+            {
+                // Find closest point on the path
+                var closestPoint = path.ClosestPoint(PhysicsPosition);
+
+                _target = closestPoint;
+                System.Console.WriteLine($"Closest point: {closestPoint}");
+                System.Console.WriteLine($"PhysicsPosition: {PhysicsPosition}");
+                return Seek(closestPoint);
+
+            }
+            else
+            {
+                var target = closestNormalPoint.Value + closestSegment.Direction * 0.5f;
+                _target = target;
+                return Seek(target);
             }
         }
 
@@ -165,6 +234,52 @@ namespace GameLab
             {
                 _path.Draw(spriteBatch);
             }
+
+            if (_target != null)
+            {
+                var scale = 0.5f;
+                System.Console.WriteLine($"Target: {_target}");
+                spriteBatch.Draw(
+                    Art.NPC,
+                    new Vector2(
+                        _target.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
+                        _target.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
+                    ),
+                    Color.Red,
+                    scale: scale,
+                    layer: 1f
+                );
+            }
+
+            if (_futurePosition != null)
+            {
+                var scale = 0.5f;
+                spriteBatch.Draw(
+                    Art.NPC,
+                    new Vector2(
+                        _futurePosition.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
+                        _futurePosition.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
+                    ),
+                    Color.Blue,
+                    scale: scale,
+                    layer: 1f
+                );
+            }
+
+            if (_normalPoint != null)
+            {
+                var scale = 0.5f;
+                spriteBatch.Draw(
+                    Art.NPC,
+                    new Vector2(
+                        _normalPoint.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
+                        _normalPoint.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
+                    ),
+                    Color.Green,
+                    scale: scale,
+                    layer: 1f
+                );
+            }
         }
 
         private void ComputePath()
@@ -182,8 +297,9 @@ namespace GameLab
 
             do 
             {
-                targetX = random.Next(_map.GetLength(1));
-                targetY = random.Next(_map.GetLength(0));
+                // Avoid targets on the edge of the map
+                targetX = random.Next(_map.GetLength(1) - 2) + 1; 
+                targetY = random.Next(_map.GetLength(0) - 2) + 1;
             }
             while (
                 (targetX == startX && targetY == startY) ||
