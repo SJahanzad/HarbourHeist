@@ -8,7 +8,7 @@ namespace GameLab
 {
     public class NPC : MovingCharacter
     {
-        protected override float MaxSpeed 
+        protected override float MaxSpeed
         {
             get { return ConfigurationManager.GetConfig().NPC.MaxSpeed; }
         }
@@ -23,7 +23,7 @@ namespace GameLab
             get { return ConfigurationManager.GetConfig().NPC.HitboxRadius; }
         }
 
-        protected override float CoefficientOfRestitution 
+        protected override float CoefficientOfRestitution
         {
             get { return ConfigurationManager.GetConfig().NPC.CoefficientOfRestitution; }
         }
@@ -33,13 +33,13 @@ namespace GameLab
             get { return ConfigurationManager.GetConfig().NPC.StoppingTime; }
         }
 
-        protected override float Mass 
+        protected override float Mass
         {
             get { return ConfigurationManager.GetConfig().NPC.Mass; }
         }
 
         public NPC(GameLabGame game, Building[,] map) : base(game)
-        { 
+        {
             _map = map;
         }
 
@@ -56,13 +56,12 @@ namespace GameLab
             if (_path == null || Vector2.DistanceSquared(PhysicsPosition, _path.End) < 0.5f)
             {
                 ComputePath();
-                System.Console.WriteLine("Path computed");
             }
             _target = null;
 
             // Vector2 nextStop;
             // _path.GetFront(out nextStop);
-            
+
             // Vector2 direction = (nextStop - Location) / _maxVelocity;
             // Vector2 direction = (nextStop - Position) - (_velocity * (float) gameTime.ElapsedGameTime.TotalSeconds);
 
@@ -78,6 +77,9 @@ namespace GameLab
 
             var followForce = Follow(_path);
             _body.ApplyForce(Utils.ToPhysicsVector(followForce));
+
+            var avoidForce = AvoidCollisions();
+            _body.ApplyForce(Utils.ToPhysicsVector(avoidForce));
         }
 
         public Vector2 Follow(NPCPath path)
@@ -133,9 +135,9 @@ namespace GameLab
                     _game.World.RayCast(
                             (fixture, point, normal, fraction) =>
                             {
-                            // Handle intersection
-                            visible = false;
-                            return 0;
+                                // Handle intersection
+                                visible = false;
+                                return 0;
                             },
                             new Physics.Vector2(PhysicsPosition.X, PhysicsPosition.Y),
                             new Physics.Vector2(normalPoint.X, normalPoint.Y)
@@ -159,8 +161,6 @@ namespace GameLab
                 var closestPoint = path.ClosestPoint(PhysicsPosition);
 
                 _target = closestPoint;
-                System.Console.WriteLine($"Closest point: {closestPoint}");
-                System.Console.WriteLine($"PhysicsPosition: {PhysicsPosition}");
                 return Seek(closestPoint);
 
             }
@@ -170,6 +170,37 @@ namespace GameLab
                 _target = target;
                 return Seek(target);
             }
+        }
+
+        /* 
+         * Avoid collisions with buildings
+         */
+        public Vector2 AvoidCollisions()
+        {
+            // Raycast to next location, check if there is a collision
+            // If there is a collision, apply a force to move away from the collision
+
+            var futurePosition = PhysicsPosition + Velocity;
+
+            Vector2 result = Vector2.Zero;
+            _game.World.RayCast(
+                (fixture, point, normal, fraction) =>
+                {
+                    // Handle intersection
+                    var collisionPoint = new Vector2(point.X, point.Y);
+                    var collisionNormal = new Vector2(normal.X, normal.Y);
+
+                    // Calculate the reflection vector
+                    var reflection = Vector2.Reflect(futurePosition - PhysicsPosition, collisionNormal);
+                    result = reflection * HitboxRadius;
+                    return 0;
+                },
+                new Physics.Vector2(PhysicsPosition.X, PhysicsPosition.Y),
+                new Physics.Vector2(futurePosition.X, futurePosition.Y)
+            );
+
+            return result;
+
         }
 
         /* 
@@ -223,89 +254,94 @@ namespace GameLab
         public void Draw(SpriteBatchWrapper spriteBatch)
         {
             spriteBatch.Draw(
-                Art.NPC, 
+                Art.NPC,
                 new Vector2(
-                    Position.X - Art.NPC.Width / 2, 
+                    Position.X - Art.NPC.Width / 2,
                     Position.Y - Art.NPC.Height / 2
                 ),
                 Color.White,
                 layer: LayerManager.GetEntityLayer(Position)
             );
 
-            // Draw distances
-            foreach (var kvp in _distances)
-            {
-                var coords = kvp.Key;
-                var distance = kvp.Value;
+            var config = ConfigurationManager.GetConfig().NPC;
 
-                Vector2 position = SquareCoordsToLocation(coords.Item1, coords.Item2);
-                var distanceRounded = Math.Round(distance, 1);
-                spriteBatch.DrawString(
-                    Art.Font,
-                    distanceRounded.ToString(),
-                    position,
-                    Color.Black,
-                    0.8f
-                );
-            }
-            
-            if (_path != null)
+            if (config.DebugMode)
             {
-                _path.Draw(spriteBatch);
-            }
+                // Draw distances
+                foreach (var kvp in _distances)
+                {
+                    var coords = kvp.Key;
+                    var distance = kvp.Value;
 
-            if (_target != null)
-            {
-                var scale = 0.5f;
-                System.Console.WriteLine($"Target: {_target}");
-                spriteBatch.Draw(
-                    Art.NPC,
-                    new Vector2(
-                        _target.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
-                        _target.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
-                    ),
-                    Color.Red,
-                    scale: scale,
-                    layer: 1f
-                );
-            }
+                    Vector2 position = SquareCoordsToLocation(coords.Item1, coords.Item2);
+                    var distanceRounded = Math.Round(distance, 1);
+                    spriteBatch.DrawString(
+                        Art.Font,
+                        distanceRounded.ToString(),
+                        position,
+                        Color.Black,
+                        0.8f
+                    );
+                }
 
-            if (_futurePosition != null)
-            {
-                var scale = 0.5f;
-                spriteBatch.Draw(
-                    Art.NPC,
-                    new Vector2(
-                        _futurePosition.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
-                        _futurePosition.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
-                    ),
-                    Color.Blue,
-                    scale: scale,
-                    layer: 1f
-                );
-            }
+                // Draw current path
+                if (_path != null)
+                {
+                    _path.Draw(spriteBatch);
+                }
 
-            if (_normalPoint != null)
-            {
-                var scale = 0.5f;
-                spriteBatch.Draw(
-                    Art.NPC,
-                    new Vector2(
-                        _normalPoint.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
-                        _normalPoint.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
-                    ),
-                    Color.Green,
-                    scale: scale,
-                    layer: 1f
-                );
+                if (_target != null)
+                {
+                    var scale = 0.5f;
+                    spriteBatch.Draw(
+                        Art.NPC,
+                        new Vector2(
+                            _target.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
+                            _target.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
+                            ),
+                        Color.Red,
+                        scale: scale,
+                        layer: 1f
+                    );
+                }
+
+                if (_futurePosition != null)
+                {
+                    var scale = 0.5f;
+                    spriteBatch.Draw(
+                        Art.NPC,
+                        new Vector2(
+                            _futurePosition.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
+                            _futurePosition.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
+                        ),
+                        Color.Blue,
+                        scale: scale,
+                        layer: 1f
+                    );
+                }
+
+                if (_normalPoint != null)
+                {
+                    var scale = 0.5f;
+                    spriteBatch.Draw(
+                        Art.NPC,
+                        new Vector2(
+                            _normalPoint.Value.X * Constants.TileSize - Art.NPC.Width * scale / 2,
+                            _normalPoint.Value.Y * Constants.TileSize - Art.NPC.Height * scale / 2
+                        ),
+                        Color.Green,
+                        scale: scale,
+                        layer: 1f
+                    );
+                }
             }
         }
 
         private void ComputePath()
         {
             // Compute current location
-            int startX = (int) Position.X / Constants.TileSize;
-            int startY = (int) Position.Y / Constants.TileSize;
+            int startX = (int)Position.X / Constants.TileSize;
+            int startY = (int)Position.Y / Constants.TileSize;
 
             Tuple<int, int> start = new Tuple<int, int>(startX, startY);
 
@@ -314,10 +350,10 @@ namespace GameLab
             int targetX = startX;
             int targetY = startY;
 
-            do 
+            do
             {
                 // Avoid targets on the edge of the map
-                targetX = random.Next(_map.GetLength(1) - 2) + 1; 
+                targetX = random.Next(_map.GetLength(1) - 2) + 1;
                 targetY = random.Next(_map.GetLength(0) - 2) + 1;
             }
             while (
@@ -326,8 +362,6 @@ namespace GameLab
             );
 
             var target = new Tuple<int, int>(targetX, targetY);
-            System.Console.WriteLine($"Target: {targetX}, {targetY}");
-            System.Console.WriteLine($"Start: {startX}, {startY}");
 
             // Compute path using Dijkstra's algorithm
             var queue = new PriorityQueue<Tuple<int, int>, double>();
@@ -364,7 +398,7 @@ namespace GameLab
                             neighbourX < 0 ||
                             neighbourY >= _map.GetLength(0) ||
                             neighbourY < 0 ||
-                            _map[neighbourY, neighbourX].Solid || 
+                            _map[neighbourY, neighbourX].Solid ||
                             (deltaX == 0 && deltaY == 0)
                         )
                         {
@@ -409,7 +443,6 @@ namespace GameLab
             {
                 if (!previous.ContainsKey(curr))
                 {
-                    System.Console.WriteLine("No path found");
                     return;
                 }
 

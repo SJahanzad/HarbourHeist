@@ -102,6 +102,7 @@ namespace GameLab
                 public float HitboxRadius { get; set; }
                 public float StoppingTime { get; set; } 
                 public float Mass { get; set; } 
+                public bool DebugMode { get; set; }
             }
 
             public class PowerUpConfig {

@@ -37,12 +37,13 @@
   },
   "npc": {
     "numNPCs": 1,
-    "maxSpeed": 4,
+    "maxSpeed": 2,
     "maxForce": 8,
     "coefficientOfRestitution": 0.5,
     "stoppingTime": 0.5,
     "hitboxRadius": 0.2,
-    "mass": 1
+    "mass": 1,
+    "debugMode": false
   },
   "powerUp": {
     "despawnTime": 10,
