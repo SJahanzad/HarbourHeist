@@ -37,7 +37,7 @@
   },
   "npc": {
     "numNPCs": 1,
-    "maxSpeed": 1,
+    "maxSpeed": 4,
     "maxForce": 8,
     "coefficientOfRestitution": 0.5,
     "stoppingTime": 0.5,

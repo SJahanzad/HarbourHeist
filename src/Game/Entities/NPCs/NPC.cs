@@ -122,11 +122,30 @@ namespace GameLab
                 {
                     continue;
                 }
-                
+
+
                 var distSq = Vector2.DistanceSquared(PhysicsPosition, normalPoint);
 
                 if (closestNormalPoint == null || distSq <= minSegmentDistSq)
                 {
+                    // Line of sight check
+                    bool visible = true;
+                    _game.World.RayCast(
+                            (fixture, point, normal, fraction) =>
+                            {
+                            // Handle intersection
+                            visible = false;
+                            return 0;
+                            },
+                            new Physics.Vector2(PhysicsPosition.X, PhysicsPosition.Y),
+                            new Physics.Vector2(normalPoint.X, normalPoint.Y)
+                            );
+
+                    if (!visible)
+                    {
+                        continue;
+                    }
+
                     minSegmentDistSq = distSq;
                     closestNormalPoint = normalPoint;
                     closestSegment = segment;
