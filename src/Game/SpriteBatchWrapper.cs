@@ -62,7 +62,7 @@ namespace GameLab
             );
         }
 
-        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, Vector2 size, Color color, float layer = 0.5f)
+        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, float layer = 0.5f)
         {
             Texture2D texture = sprite.TextureRegion.Texture;
             Rectangle bounds = sprite.TextureRegion.Bounds;
