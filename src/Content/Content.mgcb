@@ -1008,6 +1008,16 @@
 /processor:TiledMapProcessor
 /build:map/port-gamui.tmx
 
+#begin map/island-hop.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/island-hop.tmx
+
+#begin map/map_forest.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/map_forest.tmx
+
 #begin map/tutorial.tmx
 /importer:TiledMapImporter
 /processor:TiledMapProcessor
