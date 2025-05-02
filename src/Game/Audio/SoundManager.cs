@@ -13,15 +13,20 @@ public static class SoundManager
     private static List<string> _PirateSounds  = new List<string>();
     public static bool MenuMusicPlaying { get; set; } = false;
     public static bool GameMusicPlaying { get; set; } = false;
+    private static bool _mute { get; set; } = false;
+    private static float _fxVolume { get; set; }
+    private static float _musicVolume { get; set; }
+
 
     public static void LoadContent(ContentManager content, bool mute)
     {
         // Load sound effects
+
+        _mute = mute;
+        _fxVolume = ConfigurationManager.GetConfig().Audio.SoundEffectVolume;
+        _musicVolume = ConfigurationManager.GetConfig().Audio.MusicVolume;
         
-        float soundFxVolume = ConfigurationManager.GetConfig().Audio.SoundEffectVolume;
-        if(mute) {
-            soundFxVolume = 0f;
-        }
+        float soundFxVolume = GetSoundFXVolume();
 
         _PirateSounds = new List<string> { "arr1", "arr2", "pirateVocal", 
             "pirateGibberish1", "pirateGibberish2", "pirateGibberish3", "pirateGibberish4", "pirateGibberish5", "pirateGibberish6"};
@@ -74,12 +79,7 @@ public static class SoundManager
         // Load songs
         _Songs["menu_theme"] = content.Load<Song>("Audio/Music/menuSong1");
         _Songs["inGame_theme"] = content.Load<Song>("Audio/Music/gameSong1");
-        if(mute) {
-            MediaPlayer.Volume = 0f;
-        } 
-        else {
-            MediaPlayer.Volume = ConfigurationManager.GetConfig().Audio.MusicVolume;
-        }
+        MediaPlayer.Volume = GetMusicVolume();
         MediaPlayer.IsRepeating = true;
     }
     public static void PlaySound(string name, float x, float width)
@@ -93,6 +93,9 @@ public static class SoundManager
             {
                 curSoundEffectInstance.Stop();  // Stop the current sound if it's still playing
             }
+
+            curSoundEffectInstance.Volume = GetSoundFXVolume();
+
 
             float panFactor = 1f;
 ;
@@ -126,6 +129,7 @@ public static class SoundManager
     {
         if(GameMusicPlaying) { return; }
         StopMusic();
+        MediaPlayer.Volume = GetMusicVolume();
         MediaPlayer.Play(_Songs["inGame_theme"]);
         GameMusicPlaying = true;
         MenuMusicPlaying = false;
@@ -135,6 +139,7 @@ public static class SoundManager
     {
         if(MenuMusicPlaying) { return; }
         StopMusic();
+        MediaPlayer.Volume = GetMusicVolume();
         MediaPlayer.Play(_Songs["menu_theme"]);
         MenuMusicPlaying = true;
         GameMusicPlaying = false;
@@ -151,11 +156,36 @@ public static class SoundManager
             curSoundEffectInstance.Stop();  // Stop the current sound if it's still playing
         }
 
+        curSoundEffectInstance.Volume = GetSoundFXVolume();
         curSoundEffectInstance.Play();
     }
 
     public static void StopMusic()
     {
         MediaPlayer.Stop();
+    }
+
+    public static float GetSoundFXVolume() {
+        if(_mute) {
+            return 0f;
+        }
+        return _fxVolume;
+    }
+
+    public static float GetMusicVolume() {
+        if(_mute) {
+            return 0f;
+        }
+        return _musicVolume;
+    }
+    // assume passed volumes are between 0 and 1
+    public static void SetMusicVolume(float volume) {
+        _musicVolume = volume;
+        if(GameMusicPlaying || MenuMusicPlaying) {
+            MediaPlayer.Volume = volume;
+        }
+    }
+        public static void SetSoundFXVolume(float volume) {
+        _fxVolume = volume;
     }
 }

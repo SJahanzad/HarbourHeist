@@ -4,6 +4,7 @@ namespace GameLab
     {
         private GameLabGame _game;
         private OptionsMenu _optionsMenu { get; set; }
+        private SettingsMenu _settingsMenu { get; set; }
 
         public PauseMenu(GameLabGame game, UI ui) : base(ui)
         { 
@@ -12,8 +13,9 @@ namespace GameLab
 
         public void Initialize() 
         {
-            var buttons = new MenuButton[3];
+            var buttons = new MenuButton[4];
             _optionsMenu = new OptionsMenu(_ui);
+            _settingsMenu = new SettingsMenu(_ui);
 
             buttons[0] = new MenuButton(
                 "Continue",
@@ -21,16 +23,22 @@ namespace GameLab
                 (sender, args) => { _game.ResumeGame(); }
             );
             buttons[1] = new MenuButton(
-                "Options",
+                "Settings",
                 _ui, 
-                (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); }
+                (sender, args) => { _panel.Widgets.Add(_settingsMenu.Window); }
             );
             
             // TODO: Ask for confirmation
             buttons[2] = new MenuButton(
-                "Main menu", 
+                "Main Menu", 
                 _ui, 
                 (sender, args) => { _game.GoToMainMenu(); }
+            );
+
+            buttons[3] = new MenuButton(
+                "Config",
+                _ui, 
+                (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); }
             );
 
             var onEscapePressed = () =>
@@ -42,6 +50,7 @@ namespace GameLab
             };
 
             _optionsMenu.Initialize();
+            _settingsMenu.Initialize();
             base.Initialize(buttons, onEscapePressed);
         }
     }

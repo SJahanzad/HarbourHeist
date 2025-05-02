@@ -750,7 +750,6 @@ namespace GameLab
                 case Direction.None:
                     if (AnimationState != AnimationState.Idle)
                     {
-                        Console.WriteLine("set!");
                         Utils.SetAnimationImmediate(AnimatedSprite, "idle", gameTime);
                         AnimationState = AnimationState.Idle;
                         AnimatedSprite.Controller.Speed = 0.2;
