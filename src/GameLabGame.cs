@@ -33,7 +33,10 @@ namespace GameLab
         // Maps
         private MapManager LobbyMapManager { get; set; }
         private MapManager MainMapManager { get; set; }
+        private MapManager SecondMapManager { get; set; }
+        private MapManager ThirdMapManager { get; set; }
         private MapManager TutorialMapManager { get; set; }
+        private MapManager _selectedMapManager;
         public MapManager? CurrentMapManager
         {
             get
@@ -48,7 +51,7 @@ namespace GameLab
                 }
                 else if (GameState == GameState.InGame || GameState == GameState.GameOver)
                 {
-                    return MainMapManager;
+                    return _selectedMapManager;
                 }
                 else
                 {
@@ -182,11 +185,17 @@ namespace GameLab
 
             // Create and load maps
             MainMapManager = new MapManager(this, "port-gamui");
+            SecondMapManager = new MapManager(this, "island-hop");
+            ThirdMapManager = new MapManager(this, "four-villages");
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
+            SecondMapManager.LoadContent(Content, GraphicsDevice, Window);
+            ThirdMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialMapManager.LoadContent(Content, GraphicsDevice, Window);
+
+            _selectedMapManager = MainMapManager;
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -207,6 +216,24 @@ namespace GameLab
 
             // UI
             UI.Initialize();
+        }
+
+        public void SelectMap(int mapIndex)
+        {
+            switch (mapIndex)
+            {
+                case 0:
+                    _selectedMapManager = SecondMapManager; // Island Hop
+                    break;
+                case 1:
+                    _selectedMapManager = ThirdMapManager;  // Four Villages
+                    break;
+                case 2:
+                    _selectedMapManager = MainMapManager;   // Port Gamui
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(mapIndex));
+            }
         }
 
         protected override void Update(GameTime gameTime)
