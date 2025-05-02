@@ -31,7 +31,12 @@ namespace GameLab
         {
             const int buttonHeight = 50;
             const int buttonWidth  = 330;
-            const int buttonGap    = 250;    
+            
+            int screenWidth = Game.GraphicsDevice.Viewport.Width;
+            int totalButtonsWidth = buttonWidth * 5;
+            int buttonGap = (screenWidth - totalButtonsWidth) / 4 + 20;
+            buttonGap = MathHelper.Clamp(buttonGap, 20, 3000);
+
             var   border           = new Thickness(1);
 
             var menu = new HorizontalStackPanel
