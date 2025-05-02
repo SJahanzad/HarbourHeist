@@ -12,6 +12,7 @@ namespace GameLab
         public Vector2 End => Points[Points.Count - 1];
 
         public float Radius { get; private set; }
+        public float RadiusSquared => Radius * Radius;
 
         /*
          * Constructor
@@ -65,7 +66,7 @@ namespace GameLab
 
             foreach (var segment in Segments)
             {
-                var segmentClosestPoint = segment.ClosestPoint(point);
+                var (_, segmentClosestPoint) = segment.ClosestPoint(point);
                 var distanceSq = Vector2.DistanceSquared(point, segmentClosestPoint);
 
                 if (distanceSq < minDistanceSq)
@@ -77,6 +78,39 @@ namespace GameLab
 
             return closestPoint;
         } 
+
+        public (float, int, PathSegment, Vector2) ClosestSegment(Vector2 point)
+        {
+            Vector2 closestPoint = point;
+            float closestProgress = 0;
+            int closestSegmentIndex = -1;
+            float minDistanceSq = float.MaxValue;
+            PathSegment closestSegment = null;
+
+            for (int i = 0; i < Segments.Count; i++)
+            {
+                var segment = Segments[i];
+
+                var (progress, normalPoint) = segment.ClosestPoint(point);
+                var distanceSq = Vector2.DistanceSquared(point, normalPoint);
+
+                if (distanceSq <= minDistanceSq)
+                {
+                    minDistanceSq = distanceSq;
+                    closestPoint = normalPoint;
+                    closestSegment = segment;
+                    closestProgress = progress;
+                    closestSegmentIndex = i;
+                }
+            }
+
+            return (
+                closestProgress,
+                closestSegmentIndex,
+                closestSegment,
+                closestPoint
+            );
+        }
 
     }
 

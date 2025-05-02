@@ -126,13 +126,13 @@ namespace GameLab
             );
 
             // Set screen size
-            if(true) {
+            if(false) {
                 _graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
                 _graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
                 _graphics.IsFullScreen = true;
             } else {
-                _graphics.PreferredBackBufferWidth = 960;
-                _graphics.PreferredBackBufferHeight = 540;
+                _graphics.PreferredBackBufferWidth = 1280;
+                _graphics.PreferredBackBufferHeight = 1080;
                 _graphics.IsFullScreen = false;
             }
             _graphics.HardwareModeSwitch = false;

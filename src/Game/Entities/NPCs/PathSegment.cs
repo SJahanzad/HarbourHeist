@@ -9,6 +9,7 @@ namespace GameLab
 
         // Length of the segment
         public float Length { get; }
+        public float LengthSquared => Length * Length;
 
         // Unit vector in the direction of the segment
         public Vector2 Direction { get; }
@@ -21,13 +22,16 @@ namespace GameLab
             Direction = (end - start) / Length;
         }
 
-        public Vector2 ClosestPoint(Vector2 point)
+        public (float, Vector2) ClosestPoint(Vector2 point)
         {
             var startToPoint = point - Start;
 
             float proj = Vector2.Dot(startToPoint, Direction);
             proj = MathHelper.Clamp(proj, 0, 1);
-            return Start + proj * Direction * Length;
+            return (
+                proj,
+                Start + proj * Direction * Length
+            );
         }
 
         public (float, bool, Vector2) NormalPoint(Vector2 point)
@@ -40,6 +44,13 @@ namespace GameLab
                 MathHelper.Clamp(proj, 0, 1) == proj,
                 Start + proj * Direction * Length
             );
+        }
+
+        public bool IsPointOnSegment(Vector2 point)
+        {
+            var startToPoint = point - Start;
+            float proj = Vector2.Dot(startToPoint, Direction);
+            return MathHelper.Clamp(proj, 0, 1) == proj;
         }
     }
 }
