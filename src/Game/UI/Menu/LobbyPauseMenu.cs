@@ -1,44 +1,40 @@
 namespace GameLab
 {
-    public class MainMenu : Menu
+    public class LobbyPauseMenu : Menu
     {
         private GameLabGame _game;
         private OptionsMenu _optionsMenu { get; set; }
         private SettingsMenu _settingsMenu { get; set; }
 
-
-        public MainMenu(GameLabGame game, UI ui) : base(ui)
+        public LobbyPauseMenu(GameLabGame game, UI ui) : base(ui)
         { 
             _game = game;
         }
 
         public void Initialize() 
         {
-            var buttons = new MenuButton[5];
+            var buttons = new MenuButton[4];
             _optionsMenu = new OptionsMenu(_ui);
             _settingsMenu = new SettingsMenu(_ui);
 
             buttons[0] = new MenuButton(
-                "Enter Lobby",
+                "Continue",
                 _ui,
-                (sender, args) => { _game.EnterLobby(); }
+                (sender, args) => { _game.ResumeGame(); }
             );
             buttons[1] = new MenuButton(
                 "Settings",
                 _ui, 
                 (sender, args) => { _panel.Widgets.Add(_settingsMenu.Window); }
             );
+
             buttons[2] = new MenuButton(
-                "Tutorial",
-                _ui,
-                (sender, args) => { _game.EnterTutorial(); }
-            );
-            buttons[3] = new MenuButton(
                 "Quit", 
                 _ui, 
                 (sender, args) => { _game.Exit(); }
             );
-            buttons[4] = new MenuButton(
+
+            buttons[3] = new MenuButton(
                 "Config",
                 _ui, 
                 (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); }

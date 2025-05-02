@@ -1,12 +1,13 @@
 namespace GameLab
 {
-    public class PauseMenu : Menu
+    public class MainMenu : Menu
     {
         private GameLabGame _game;
         private OptionsMenu _optionsMenu { get; set; }
         private SettingsMenu _settingsMenu { get; set; }
 
-        public PauseMenu(GameLabGame game, UI ui) : base(ui)
+
+        public MainMenu(GameLabGame game, UI ui) : base(ui)
         { 
             _game = game;
         }
@@ -18,27 +19,24 @@ namespace GameLab
             _settingsMenu = new SettingsMenu(_ui);
 
             buttons[0] = new MenuButton(
-                "Continue",
+                "Enter Lobby",
                 _ui,
-                (sender, args) => { _game.ResumeGame(); }
+                (sender, args) => { _game.EnterLobby(); }
             );
             buttons[1] = new MenuButton(
                 "Settings",
                 _ui, 
                 (sender, args) => { _panel.Widgets.Add(_settingsMenu.Window); }
             );
-            
-            // TODO: Ask for confirmation
             buttons[2] = new MenuButton(
-                "Main Menu", 
-                _ui, 
-                (sender, args) => { _game.GoToMainMenu(); }
+                "Tutorial",
+                _ui,
+                (sender, args) => { _game.EnterTutorial(); }
             );
-
             buttons[3] = new MenuButton(
-                "Config",
+                "Quit", 
                 _ui, 
-                (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); }
+                (sender, args) => { _game.Exit(); }
             );
 
             var onEscapePressed = () =>
@@ -46,6 +44,10 @@ namespace GameLab
                 if (_panel.Widgets.Contains(_optionsMenu.Window))
                 {
                     _panel.Widgets.Remove(_optionsMenu.Window);
+                }
+                if (_panel.Widgets.Contains(_settingsMenu.Window))
+                {
+                    _panel.Widgets.Remove(_settingsMenu.Window);
                 }
             };
 

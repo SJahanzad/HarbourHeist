@@ -18,7 +18,9 @@ namespace GameLab
         public Desktop Desktop  { get; private set; }
         public FontSystem FontSystem  { get; private set; }
         private MainMenu MainMenu { get; set; }
-        private PauseMenu PauseMenu { get; set; }
+        private GamePauseMenu GamePauseMenu { get; set; }
+        private LobbyPauseMenu LobbyPauseMenu { get; set; }
+        private bool _lobbyPause { get; set; } = false;
 
         private Lobby Lobby { get; set; }
         private GameOver GameOver { get; set; }
@@ -37,12 +39,14 @@ namespace GameLab
             FontSystem.AddFont(ttfData);
 
             MainMenu = new MainMenu(Game, this);
-            PauseMenu = new PauseMenu(Game, this);
+            GamePauseMenu = new GamePauseMenu(Game, this);
+            LobbyPauseMenu = new LobbyPauseMenu(Game, this);
             Lobby = new Lobby(Game, this);
             Tutorial = new Tutorial(Game, this);
 
             MainMenu.Initialize();
-            PauseMenu.Initialize();
+            GamePauseMenu.Initialize();
+            LobbyPauseMenu.Initialize();
             Lobby.Initialize();
             Tutorial.Initialize();
         }
@@ -51,8 +55,15 @@ namespace GameLab
         {
             if (Game.GameState == GameState.MainMenu)
                 MainMenu.Draw();
-            else if (Game.GameState == GameState.Paused)
-                PauseMenu.Draw();
+            else if (Game.GameState == GameState.Paused && Game.PreviousGameState == GameState.InGame) {
+                GamePauseMenu.Draw();
+                _lobbyPause = false;
+            }
+            else if (Game.GameState == GameState.Paused && Game.PreviousGameState == GameState.Lobby)
+            {
+                LobbyPauseMenu.Draw();
+                _lobbyPause = true;
+            }
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Draw();
             else if (Game.GameState == GameState.Tutorial)
@@ -67,8 +78,10 @@ namespace GameLab
         {
             if (Game.GameState == GameState.MainMenu)
                 MainMenu.Update(gameTime);
-            else if (Game.GameState == GameState.Paused)
-                PauseMenu.Update(gameTime);
+            else if (Game.GameState == GameState.Paused && !_lobbyPause)
+                GamePauseMenu.Update(gameTime);
+            else if (Game.GameState == GameState.Paused && _lobbyPause)
+                LobbyPauseMenu.Update(gameTime);
             else if (Game.GameState == GameState.InGame)
                 Desktop.Root = null;
             else if (Game.GameState == GameState.Lobby)
