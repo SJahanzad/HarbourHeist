@@ -126,7 +126,7 @@ namespace GameLab
             );
 
             // Set screen size
-            if(false) {
+            if(true) {
                 _graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
                 _graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
                 _graphics.IsFullScreen = true;
