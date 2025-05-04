@@ -19,6 +19,7 @@ namespace GameLab
         public static SpriteSheet DarkRunner { get; private set;}
         public static SpriteSheet LightPirate { get; private set;}
         public static SpriteSheet LightRunner { get; private set;}
+        public static SpriteSheet NPCPirate { get; private set;}
         public static Texture2D Shadow { get; private set; }
 
         // NPC textures
@@ -108,6 +109,7 @@ namespace GameLab
             DarkRunner = LoadPirateAnimation(content, "DarkRunner", 32, 64);
             LightRunner = LoadPirateAnimation(content, "LightRunner", 32, 64);
             Shadow = content.Load<Texture2D>("Art/Pirate/Shadow");
+            NPCPirate = LoadPirateAnimation(content, "NPC", 32, 32);
 
             // NPC textures
             NPC = Utils.CreateCircleTexture(
