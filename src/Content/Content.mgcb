@@ -518,6 +518,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/Dark.png
 
+#begin Art/Pirate/NPC.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Pirate/NPC.png
+
 #begin Art/Pirate/DarkRunner.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -529,6 +541,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/DarkRunner.png
+
+#begin Art/Pirate/NPC.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Pirate/NPC.png
 
 #begin Art/Pirate/Light.png
 /importer:TextureImporter
@@ -553,6 +577,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/LightRunner.png
+
+#begin Art/Pirate/Shadow.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Pirate/Shadow.png
 
 #begin Art/PowerUps/Brawler.png
 /importer:TextureImporter
@@ -956,6 +992,12 @@
 /processorParam:Quality=Best
 /build:Audio/PowerUps/PowerUpPickUp.wav
 
+#begin Audio/PowerUps/ChestOpen.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/ChestOpen.wav
+
 #begin Audio/PowerUps/SpeedUpOver.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -995,6 +1037,16 @@
 /importer:TiledMapImporter
 /processor:TiledMapProcessor
 /build:map/port-gamui.tmx
+
+#begin map/island-hop.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/island-hop.tmx
+
+#begin map/map_forest.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/map_forest.tmx
 
 #begin map/tutorial.tmx
 /importer:TiledMapImporter

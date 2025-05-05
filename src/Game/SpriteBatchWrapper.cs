@@ -47,22 +47,55 @@ namespace GameLab
             );
         }
 
-        public void Draw(Texture2D texture, Vector2 position, Color color, float scale = 1.0f, float layer = 0.5f)
+        public void Draw(
+            Texture2D texture,
+            Vector2 position,
+            Color color,
+            float rotation = 0f, 
+            Vector2 origin = default(Vector2),
+            float scale = 1.0f,
+            float layer = 0.5f
+        )
         {
             _spriteBatch.Draw(
                 texture,
                 position,
                 null,
                 color,
-                0,
-                Vector2.Zero,
+                rotation,
+                origin,
                 scale,
                 SpriteEffects.None,
                 layer
             );
         }
 
-        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, Vector2 size, Color color, float layer = 0.5f)
+        public void DrawCircle(
+            Vector2 middlePoint,
+            int radius,
+            Color color
+        )
+        {
+            var texture = Utils.CreateCircleTexture(
+                GraphicsDevice,
+                radius,
+                color
+            );
+            _spriteBatch.Draw(
+                texture,
+                middlePoint - new Vector2(radius, radius),
+                null,
+                color,
+                0,
+                Vector2.Zero,
+                1,
+                SpriteEffects.None,
+                0.5f
+            );
+        }
+
+
+        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, float layer = 0.5f)
         {
             Texture2D texture = sprite.TextureRegion.Texture;
             Rectangle bounds = sprite.TextureRegion.Bounds;

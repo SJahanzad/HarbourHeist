@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.Graphics;
-using Newtonsoft.Json;
 
 namespace GameLab
 {
@@ -19,9 +18,11 @@ namespace GameLab
         public static SpriteSheet DarkRunner { get; private set;}
         public static SpriteSheet LightPirate { get; private set;}
         public static SpriteSheet LightRunner { get; private set;}
+        public static SpriteSheet NPCPirate { get; private set;}
+        public static Texture2D Shadow { get; private set; }
 
         // NPC textures
-        public static Texture2D NPC { get; private set; }
+        public static SpriteSheet NPC { get; private set; }
 
         // Item textures
         public static Texture2D ItemWood { get; private set; }
@@ -106,14 +107,8 @@ namespace GameLab
             LightPirate = LoadPirateAnimation(content, "Light", 32, 32);
             DarkRunner = LoadPirateAnimation(content, "DarkRunner", 32, 64);
             LightRunner = LoadPirateAnimation(content, "LightRunner", 32, 64);
-
-
-            // NPC textures
-            NPC = Utils.CreateCircleTexture(
-                game.GraphicsDevice,
-                (int) ConfigurationManager.GetConfig().NPC.HitboxRadius,
-                Color.LightCoral
-            );
+            Shadow = content.Load<Texture2D>("Art/Pirate/Shadow");
+            NPCPirate = LoadPirateAnimation(content, "NPC", 32, 32);
 
             // Item textures
             ItemWood = content.Load<Texture2D>("Art/Items/Wood");

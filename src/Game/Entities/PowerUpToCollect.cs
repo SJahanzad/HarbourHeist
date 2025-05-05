@@ -63,8 +63,6 @@ namespace GameLab
             spriteBatch.DrawAnimated(
                 AnimatedSprite, 
                 Location - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
-                new Vector2(0.5f, 0.5f),
-                Color.White,
                 layer: LayerManager.GetEntityLayer(Location + Vector2.UnitY * Constants.TileSize / 2) 
             );
         }

@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D.Brushes;
+using Myra.Graphics2D.TextureAtlases;
 using Myra.Graphics2D.UI;
 
 namespace GameLab
@@ -17,6 +18,18 @@ namespace GameLab
             _ui = ui;
             _buttons = buttons;
 
+            Panel scrollPanel = new()
+            {
+                Height = UI.BUTTON_HEIGHT * (2+_buttons.Length),
+                Width = UI.BUTTON_WIDTH * 2,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Border = new SolidBrush(Color.Transparent),
+                BorderThickness = UI.BORDER_THICKNESS,
+            };
+
+            scrollPanel.Background = new TextureRegion(Art.UI);
+
             VerticalStackPanel menuButtons = new()
             {
                 Height = UI.BUTTON_HEIGHT * _buttons.Length,
@@ -32,7 +45,8 @@ namespace GameLab
                 menuButtons.Widgets.Add(button);
             }
 
-            Widget = menuButtons;
+            scrollPanel.Widgets.Add(menuButtons);
+            Widget = scrollPanel;
         }
 
         public void Draw() { }
