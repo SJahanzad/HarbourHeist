@@ -54,35 +54,76 @@ namespace GameLab
             AnimationState = AnimationState.Idle;
         }
 
+        // Keep track of distance covered in the last second
+        private Vector2 _positionLastSecond = Vector2.Zero; 
+        private float _lastPositionUpdateTime = 0;
+
+        public enum State
+        {
+            FollowingPath,
+            ArrivedAtTarget
+        }
+
+        private float _lastStateChangeTime = 0; 
+        private State _state = State.FollowingPath;
 
         private Dictionary<Tuple<int, int>, double> _distances = new Dictionary<Tuple<int, int>, double>();
 
         public void Update(GameTime gameTime)
         {
-            if (_path == null || Vector2.DistanceSquared(PhysicsPosition, _path.End) < 0.5f)
+            var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
+
+            if (currentTime - _lastPositionUpdateTime > 1f)
             {
-                ComputePath();
+                // Update position
+                _positionLastSecond = PhysicsPosition;
+                _lastPositionUpdateTime = currentTime;
             }
-            _target = null;
 
-            // Vector2 nextStop;
-            // _path.GetFront(out nextStop);
+            if (_state == State.FollowingPath)
+            {
+                // Check if not moving enough
+                var deltaTime = currentTime - _lastPositionUpdateTime;
+                if (
+                    Vector2.DistanceSquared(_positionLastSecond, PhysicsPosition) < 0.01f * deltaTime &&
+                    currentTime - _lastStateChangeTime > 1f
+                )
+                {
+                    // Compute new path
+                    ComputePath();
+                }
 
-            // Vector2 direction = (nextStop - Location) / _maxVelocity;
-            // Vector2 direction = (nextStop - Position) - (_velocity * (float) gameTime.ElapsedGameTime.TotalSeconds);
+                while (_path == null || _path.Segments.Count == 0)
+                {
+                    ComputePath();
+                }
 
+                var followForce = Follow(_path);
+                _body.ApplyForce(Utils.ToPhysicsVector(followForce));
 
-            // TODO: Make sure the NPC doesn't overshoot the target
-            // and start moving back and forth
-            // base.Update(gameTime, direction);
+                if (Vector2.DistanceSquared(PhysicsPosition, _path.End) < 0.01f)
+                {
+                    _state = State.ArrivedAtTarget;
+                    _lastStateChangeTime = currentTime;
+                }
+            } 
+            else if (_state == State.ArrivedAtTarget)
+            {
+                // Stop moving
+                if (Velocity != Vector2.Zero)
+                {
+                    var arriveForce = Arrive(_path.End);
+                    _body.ApplyForce(Utils.ToPhysicsVector(arriveForce));
+                }
 
-            // if ((Position - nextStop).LengthSquared() < HitboxRadius * HitboxRadius)
-            // {
-            //     _path.RemoveFromFront();
-            // }
+                if (currentTime- _lastStateChangeTime > 2f)
+                {
+                    _state = State.FollowingPath;
+                    ComputePath();
+                }
 
-            var followForce = Follow(_path);
-            _body.ApplyForce(Utils.ToPhysicsVector(followForce));
+                
+            }
 
             // var avoidForce = AvoidCollisions();
             // _body.ApplyForce(Utils.ToPhysicsVector(avoidForce));
@@ -92,7 +133,7 @@ namespace GameLab
 
         private void UpdateAnimation(GameTime gameTime)
         {
-            if (Velocity == Vector2.Zero)
+            if (Velocity.LengthSquared() < 0.5f)
             {
                 if (AnimationState != AnimationState.Idle)
                 {
@@ -165,7 +206,6 @@ namespace GameLab
             if (Vector2.DistanceSquared(closestNormalPoint, PhysicsPosition) > path.RadiusSquared)
             {
                 // Move towards the closest normal point
-                // System.Console.WriteLine("Moving towards closest normal point");
                 _target = closestNormalPoint + closestSegment.Direction * 0.5f;
                 return Seek(_target.Value);
             }
@@ -200,233 +240,6 @@ namespace GameLab
 
             _target = targetPoint;
             return Seek(_target.Value);
-        }
-
-        public Vector2 Follow4(NPCPath path)
-        {
-            // Check if arriving at end of the path
-            float arrivalDistance = 0.25f;
-            if (Vector2.DistanceSquared(PhysicsPosition, path.End) < arrivalDistance * arrivalDistance)
-            {
-                System.Console.WriteLine("Arriving at end of path");
-                _target = path.End;
-                return Arrive(path.End);
-            }
-
-            // Predict future position
-            var futurePosition = PhysicsPosition + Velocity * 1f;
-            _futurePosition = futurePosition;
-
-            // Get closest segment points now and in future
-            var (
-                closestProgressCurr,
-                closestIndexCurr,
-                closestSegmentCurr,
-                closestNormalPointCurr
-            ) = path.ClosestSegment(PhysicsPosition);
-            var (
-                closestProgressFuture,
-                closestIndexFuture,
-                closestSegmentFuture,
-                closestNormalPointFuture
-            ) = path.ClosestSegment(futurePosition);
-
-            // Check if the NPC is moving in the right direction along the path
-            var progressCurr = closestIndexCurr + closestProgressCurr;
-            var progressFuture = closestIndexFuture + closestProgressFuture;
-            if (progressFuture > progressCurr)
-            {
-                // NPC is moving in the right direction along the path
-                System.Console.WriteLine("Moving in the right direction");
-                return Vector2.Zero;
-                // return closestSegmentCurr.Direction * MaxForce;
-            }
-
-            // At this stage, we know that the NPC is moving in the wrong direction or not on the path
-
-            // Check if NPC is on the path currently
-            if (Vector2.DistanceSquared(closestNormalPointCurr, PhysicsPosition) < path.RadiusSquared)
-            {
-                // Move towards the closest normal point
-                System.Console.WriteLine("Moving towards closest normal point");
-                _target = closestNormalPointCurr + closestSegmentCurr.Direction * 0.5f;
-                return Seek(_target.Value);
-            }
-
-            // NPC is on the path, but moving in the wrong direction
-            System.Console.WriteLine("Changing direction");
-            _target = closestNormalPointCurr + closestSegmentCurr.Direction * 0.5f;
-            return Seek(_target.Value);
-        }
-
-        public Vector2 Follow3(NPCPath path)
-        {
-            float arrivalDistance = 0.25f;
-            if (Vector2.DistanceSquared(PhysicsPosition, path.End) < arrivalDistance * arrivalDistance)
-            {
-                return Arrive(path.End);
-            }
-
-            var futurePosition = PhysicsPosition + Velocity * 1f;
-            _futurePosition = futurePosition;
-
-            var minSegmentDistSq = float.MaxValue;
-            Vector2? closestNormalPoint = null;
-            PathSegment closestSegment = null;
-            
-            foreach (var segment in path.Segments)
-            {
-                var (projCurr, onSegmentCurr, normalPointCurr) = segment.NormalPoint(PhysicsPosition);
-                var (projFuture, onSegmentFuture, normalPointFuture) = segment.NormalPoint(futurePosition);
-
-                if (!onSegmentFuture)
-                {
-                    continue;
-                }
-
-                if (
-                    Vector2.DistanceSquared(normalPointFuture, futurePosition) <= path.Radius * path.Radius &&
-                    projCurr > projFuture // Moving in the right direction along segment
-                )
-                {
-                    // Stay the course
-                    return Vector2.Zero;
-                }
-
-                var normalPoint = normalPointFuture;
-                var distSq = Vector2.DistanceSquared(PhysicsPosition, normalPoint);
-
-                if (closestNormalPoint == null || distSq <= minSegmentDistSq)
-                {
-                    // Line of sight check
-                    bool visible = true;
-                    _game.World.RayCast(
-                        (fixture, point, normal, fraction) =>
-                        {
-                            // Handle intersection
-                            visible = false;
-                            return 0;
-                        },
-                        new Physics.Vector2(PhysicsPosition.X, PhysicsPosition.Y),
-                        new Physics.Vector2(normalPoint.X, normalPoint.Y)
-                    );
-
-                    if (!visible)
-                    {
-                        continue;
-                    }
-
-                    minSegmentDistSq = distSq;
-                    closestNormalPoint = normalPoint;
-                    closestSegment = segment;
-                    _normalPoint = normalPoint;
-                }
-            }
-
-            if (closestNormalPoint == null)
-            {
-                // Find closest point on the path
-                var closestPoint = path.ClosestPoint(PhysicsPosition);
-
-                _target = closestPoint;
-                return Seek(closestPoint);
-
-            }
-            else
-            {
-                var target = closestNormalPoint.Value + closestSegment.Direction * 0.5f;
-                _target = target;
-                return Seek(target);
-            }
-        }
-
-        public Vector2 Follow2(NPCPath path)
-        {
-            float arrivalDistance = 0.25f;
-            if (Vector2.DistanceSquared(PhysicsPosition, path.End) < arrivalDistance * arrivalDistance)
-            {
-                return Arrive(path.End);
-            }
-
-            var futurePosition = PhysicsPosition + Velocity * 1f;
-            _futurePosition = futurePosition;
-            var minSegmentDistSq = float.MaxValue;
-            Vector2? closestNormalPoint = null;
-            PathSegment closestSegment = null;
-
-            foreach (var segment in path.Segments)
-            {
-                var (projCurr, onSegmentCurr, normalPointCurr) = segment.NormalPoint(PhysicsPosition);
-                var (projFuture, onSegmentFuture, normalPointFuture) = segment.NormalPoint(futurePosition);
-
-                // If normal point of current position is closer to end of segment 
-                // than normal point of future position, 
-                Vector2 normalPoint;
-                bool onSegment;
-
-                if (projCurr > projFuture)
-                {
-                    normalPoint = normalPointCurr;
-                    onSegment = onSegmentCurr;
-                }
-                else
-                {
-                    normalPoint = normalPointFuture;
-                    onSegment = onSegmentFuture;
-                }
-
-
-                // Do not follow this segment if the normal point is not on the segment
-                if (!onSegment)
-                {
-                    continue;
-                }
-
-
-                var distSq = Vector2.DistanceSquared(PhysicsPosition, normalPoint);
-
-                if (closestNormalPoint == null || distSq <= minSegmentDistSq)
-                {
-                    // Line of sight check
-                    bool visible = true;
-                    _game.World.RayCast(
-                            (fixture, point, normal, fraction) =>
-                            {
-                                // Handle intersection
-                                visible = false;
-                                return 0;
-                            },
-                            new Physics.Vector2(PhysicsPosition.X, PhysicsPosition.Y),
-                            new Physics.Vector2(normalPoint.X, normalPoint.Y)
-                            );
-
-                    if (!visible)
-                    {
-                        continue;
-                    }
-
-                    minSegmentDistSq = distSq;
-                    closestNormalPoint = normalPoint;
-                    closestSegment = segment;
-                    _normalPoint = normalPoint;
-                }
-            }
-
-            if (closestNormalPoint == null)
-            {
-                // Find closest point on the path
-                var closestPoint = path.ClosestPoint(PhysicsPosition);
-
-                _target = closestPoint;
-                return Seek(closestPoint);
-
-            }
-            else
-            {
-                var target = closestNormalPoint.Value + closestSegment.Direction * 0.5f;
-                _target = target;
-                return Seek(target);
-            }
         }
 
         /* 
@@ -586,7 +399,8 @@ namespace GameLab
             }
             while (
                 (targetX == startX && targetY == startY) ||
-                _map[targetY, targetX].Solid
+                _map[targetY, targetX].Solid ||
+                (_map[targetY + 1, targetX] is not InteractiveBuilding)
             );
 
             var target = new Tuple<int, int>(targetX, targetY);
