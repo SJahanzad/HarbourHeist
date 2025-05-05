@@ -84,8 +84,8 @@ namespace GameLab
             spriteBatch.Draw(
                 selected ? Art.Selected : Art.Unselected, 
                 new Rectangle(
-                    (int) position.X - itemIconSize / 2,
-                    (int) position.Y - itemIconSize / 2,
+                    (int) position.X,
+                    (int) position.Y,
                     itemIconSize,
                     itemIconSize
                 ),
@@ -93,59 +93,18 @@ namespace GameLab
                 layer: layer
             );
 
-            Texture2D texture = null;
-            switch (item)
+            if (item != Item.None)
             {
-                case Item.Wood:
-                    texture = Art.ItemWood;
-                    break;
-                case Item.Iron:
-                    texture = Art.ItemIron;
-                    break;
-                case Item.EmptyBarrel:
-                    texture = Art.ItemEmptyBarrel;
-                    break;
-                case Item.FilledBarrel:
-                    texture = Art.ItemFilledBarrel;
-                    break;
-                case Item.Weapon:
-                    texture = Art.ItemWeapon;
-                    break;
-                case Item.Compass:
-                    texture = Art.ItemCompass;
-                    break;
-                case Item.PegLeg:
-                    texture = Art.ItemPegLeg;
-                    break;
-                case Item.Rope:
-                    texture = Art.ItemRope;
-                    break;
-                case Item.FishingRod:
-                    texture = Art.ItemFishingRod;
-                    break;
-                case Item.Anchor:
-                    texture = Art.ItemAnchor;
-                    break;
-                case Item.RumBarrel:
-                    texture = Art.ItemRumBarrel;
-                    break;
-                case Item.None:
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException("No texture found for item type");
-            }
-
-            if (texture != null)
-            {
+                Texture2D texture = Utils.GetItemTexture(item);
                 spriteBatch.Draw(
                     texture, 
                     new Rectangle(
-                        (int) position.X - itemIconSize / 2,
-                        (int) position.Y - itemIconSize / 2,
+                        (int) position.X,
+                        (int) position.Y,
                         itemIconSize,
                         itemIconSize
                     ),
-                    Color.White,
+                    new Color(255, 255, 255, selected ? 255 : 128),
                     layer: layer + 0.001f
                 );
             }
@@ -153,7 +112,7 @@ namespace GameLab
 
         public static void DrawForPowerUp(
             SpriteBatchWrapper spriteBatch,
-            PowerUp? powerUp,
+            PowerUp powerUp,
             Vector2 position,
             float percent,
             float backgroundLayer
@@ -171,39 +130,15 @@ namespace GameLab
                     itemIconSize
                 ),
                 Color.White,
-                layer: backgroundLayer
+                layer: backgroundLayer + 0.004f
             );
 
-            Texture2D texture = null;
-            switch (powerUp)
+            if (powerUp == PowerUp.None)
             {
-                case PowerUp.Speed:
-                    texture = Art.PowerUpSpeed;
-                    break;
-                case PowerUp.InventoryUnion:
-                    texture = Art.PowerUpInventoryUnion;
-                    break;
-                case PowerUp.ItemDestroy:
-                    texture = Art.PowerUpItemDestroy;
-                    break;
-                case PowerUp.ItemWildcard:
-                    texture = Art.PowerUpItemWildcard;
-                    break;
-                case PowerUp.StealReadyItem:
-                    texture = Art.PowerUpStealReadyItem;
-                    break;
-                case PowerUp.Brawl:
-                    texture = Art.PowerUpBrawler;
-                    break;
-                case PowerUp.Stealing:
-                    texture = Art.PowerUpStealing;
-                    break;
-                default:
-                    //No powerups currently
-                    texture = null;
-                    break;
+                return;
             }
 
+            Texture2D texture = Utils.GetPowerUpTexture(powerUp);
             if (texture != null)
             {
                 spriteBatch.DrawPartialOverlaid(
@@ -216,7 +151,7 @@ namespace GameLab
                     ),
                     Color.White,
                     percent,
-                    layer: backgroundLayer + 0.001f
+                    layer: backgroundLayer
                 );
             }
         }

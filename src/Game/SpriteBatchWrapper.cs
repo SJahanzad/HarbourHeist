@@ -95,7 +95,7 @@ namespace GameLab
         }
 
 
-        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, Vector2 size, Color color, float layer = 0.5f)
+        public void DrawAnimated(AnimatedSprite sprite, Vector2 position, float layer = 0.5f)
         {
             Texture2D texture = sprite.TextureRegion.Texture;
             Rectangle bounds = sprite.TextureRegion.Bounds;
@@ -145,12 +145,20 @@ namespace GameLab
         public void DrawPartialOverlaid(Texture2D texture, Rectangle destRect, Color color, float percent, float layer = 0.5f)
         {
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
-            int height = (int) ((1-percent)*itemIconSize);
+            int height = (int) (percent * itemIconSize);
             
-            Rectangle overlay = new Rectangle(destRect.X+2, destRect.Y+2, itemIconSize-4, height-4);
+            Rectangle overlay = new Rectangle(
+                destRect.X,
+                destRect.Y + destRect.Height - height,
+                itemIconSize,
+                height
+            );
 
-            Draw(texture, destRect, Color.White, layer:layer);
-            Draw(Art.Overlay, overlay, Color.White, layer: layer);
+            Draw(texture, destRect, Color.White, layer + 0.001f);
+            if (percent < 1)
+            {
+                Draw(Art.Pixel, overlay, Art.ProgressBarColor, layer);
+            }
         }
 
         public void DrawString(SpriteFont font, string text, Vector2 position, Color color, float scale = 1f, float layer = 0.5f)

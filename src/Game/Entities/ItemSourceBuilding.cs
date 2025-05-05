@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -58,7 +57,7 @@ namespace GameLab
             var margin = (Constants.TileSize * Width - ItemFlag.Width) /2;
             var position = screenPosition + new Vector2(
                     margin,
-                    - ItemFlag.Height / 2
+                    - ItemFlag.Height * 0.75f
             );
             ItemFlag.Draw(gameTime, spriteBatch, position);
         }

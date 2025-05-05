@@ -242,7 +242,7 @@ namespace GameLab
             }
 
 
-            AnimatedSprite = GetPlayerSprite("front");
+            AnimatedSprite = GetPlayerSprite("idle");
             AnimatedSprite.Controller.Speed = 0.2;
         }
 
@@ -270,6 +270,7 @@ namespace GameLab
                 result = new AnimatedSprite(Art.LightPirate, startAnimation);
             }
             return result;
+            //return new AnimatedSprite(Art.DarkPirate, startAnimation);
         }
 
         /**
@@ -285,6 +286,7 @@ namespace GameLab
 
             if (_stunStartTime != 0) {
                 if (gameTime.TotalGameTime.TotalSeconds - _stunStartTime > _stunDuration) {
+                    AnimationState = AnimationState.Idle;
                     _stunStartTime = 0;
                     _stunDuration = 0;
                 }
@@ -314,13 +316,23 @@ namespace GameLab
                     Position.X - Constants.TileSize / 2,
                     Position.Y - (_character == "runner" ? 2*Constants.TileSize : Constants.TileSize)
                 ),
-                Vector2.One,
-                Color.White,
                 layer: LayerManager.GetEntityLayer(Position)
             );
 
+            DrawShadow(spriteBatch);
             DrawNametag(spriteBatch);
             DrawInventory(spriteBatch);
+        }
+
+        // Draw Shadow
+        private void DrawShadow(SpriteBatchWrapper spriteBatch)
+        {
+            spriteBatch.Draw(
+                Art.Shadow,
+                Position - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
+                Color.White,
+                layer: LayerManager.GetEntityLayer(Position)-0.01f
+            );
         }
 
         // Draw Nametag
@@ -369,8 +381,8 @@ namespace GameLab
             float fontScale = GetConfig().UI.PlayerFontScale;
 
             Vector2 inventoryLocation = new(
-                Position.X - itemIconSize,
-                Position.Y - Constants.TileSize - itemIconSize/2
+                Position.X - itemIconSize * Inventory.Length * 0.5f,
+                Position.Y - Constants.TileSize - itemIconSize
             );
 
             for (int i = 0; i < Inventory.Length; i++)
@@ -447,14 +459,15 @@ namespace GameLab
 
                 if (powerUp.CurrentState == PowerUpToCollect.State.OnFloor)
                 {
-                    double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
-                    if (Vector2.DistanceSquared(Position, powerUp.Location) < collectionRadiusSq)
-                    {
+                   
+                    if(pickUp(Position,powerUp.Location)){
+                    
+                  
                         bool wasAbleToCollect = PowerUpManager.CollectPowerUp(powerUp.PowerUp, gameTime);
                         if (wasAbleToCollect)
                         {
                             powerUp.Collect(gameTime);
-                            PlayerSound("PowerUpPickUp");
+                            PlayerSound("ChestOpen");
                         }
                     }
                 }
@@ -585,7 +598,7 @@ namespace GameLab
                     } else {
                         _character = "carrier";
                     }
-                    AnimatedSprite = GetPlayerSprite("front");
+                    AnimatedSprite = GetPlayerSprite("idle");
                     Inventory = new Item[InventorySize];
                     _inventoryIndex = 0;
                 }
@@ -675,8 +688,7 @@ namespace GameLab
             // Check if player is close enough to a dropped item to pick it up
             var droppedItems = _game.CurrentMapManager.DroppedItems;
 
-            var droppedItemHitboxRadius = GetConfig().DroppedItem.HitboxRadius;
-            var collectionRadiusSq = (HitboxRadius + droppedItemHitboxRadius) * (HitboxRadius + droppedItemHitboxRadius);
+
 
             if (!_playerInput.PickUpDown())
             {
@@ -687,7 +699,7 @@ namespace GameLab
             {
                 if (item.CurrentState == DroppedItem.State.Present)
                 {
-                    if (Vector2.DistanceSquared(Position, item.Position) < collectionRadiusSq)
+                    if (pickUp(Position,item.Position))
                     {
                         if (!InventoryFull() && item.Collect())
                         {
@@ -702,6 +714,9 @@ namespace GameLab
 
         private void UpdateAnimation(GameTime gameTime)
         {
+            AnimatedSprite.Update(gameTime);
+            if(AnimationState == AnimationState.Knockout) return;
+
             switch (_playerInput.GetMovementDirection())
             {
                 case Direction.Up:
@@ -735,13 +750,12 @@ namespace GameLab
                 case Direction.None:
                     if (AnimationState != AnimationState.Idle)
                     {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "idle", gameTime);
                         AnimationState = AnimationState.Idle;
                         AnimatedSprite.Controller.Speed = 0.2;
                     }
                     break;
             }
-
-            AnimatedSprite.Update(gameTime);
         }
 
         public void PickUpItemSound(Item item) {
@@ -893,6 +907,8 @@ namespace GameLab
         }
 
         public void Stun(GameTime gameTime, int duration) {
+            AnimationState = AnimationState.Knockout;
+            Utils.SetAnimationImmediate(AnimatedSprite, "knockout", gameTime);
             _stunStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
             _stunDuration = duration;
         }
@@ -909,6 +925,33 @@ namespace GameLab
 
         }
 
+        public bool pickUpHands(Vector2 position, Vector2 position2)
+        {
+          double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
+            position.Y -= 10;
+            position.X -= 5;
+            bool ret=Vector2.DistanceSquared(position, position2) < collectionRadiusSq;
+            position.X += 10;
+            ret = ret | (Vector2.DistanceSquared(position, position2) < collectionRadiusSq); 
+           return ret;
+
+
+        }
+        public bool pickUp(Vector2 position, Vector2 position2)
+        {
+           double collectionRadiusSq = Math.Pow(HitboxRadius * Constants.TileSize, 2);
+            position.Y -= 5;
+            bool ret=Vector2.DistanceSquared(position, position2) < collectionRadiusSq;
+            
+            position.Y -=10; 
+           
+            ret = ret | (Vector2.DistanceSquared(position, position2) < collectionRadiusSq);
+            position.Y -=10;
+            ret = ret | (Vector2.DistanceSquared(position, position2) < collectionRadiusSq); 
+            return ret;
+
+
+        }
         public int[] InventoryToInt() {
             int len = this.Inventory.Length;
             int[] intInventory = new int[len];

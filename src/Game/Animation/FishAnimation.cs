@@ -27,9 +27,7 @@ namespace GameLab
         {
             spriteBatchWrapper.DrawAnimated(
                 AnimatedSprite,
-                Position,
-                Vector2.One,
-                Color.White
+                Position
             );
         }
     }

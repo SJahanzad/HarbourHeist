@@ -18,6 +18,8 @@ namespace GameLab
         public static SpriteSheet DarkRunner { get; private set;}
         public static SpriteSheet LightPirate { get; private set;}
         public static SpriteSheet LightRunner { get; private set;}
+        public static SpriteSheet NPCPirate { get; private set;}
+        public static Texture2D Shadow { get; private set; }
 
         // NPC textures
         public static SpriteSheet NPC { get; private set; }
@@ -63,7 +65,7 @@ namespace GameLab
 
         //Workshop Progress 
         public static Texture2D Pixel; //Progress Bar
-        public static Texture2D[,] PieTextures; // Progress Pie Chart
+        public static Color ProgressBarColor = new Color(52, 94, 235);
 
         //Ship texture
         public static SpriteSheet ShipDark { get; private set; }
@@ -105,10 +107,8 @@ namespace GameLab
             LightPirate = LoadPirateAnimation(content, "Light", 32, 32);
             DarkRunner = LoadPirateAnimation(content, "DarkRunner", 32, 64);
             LightRunner = LoadPirateAnimation(content, "LightRunner", 32, 64);
-
-
-            // NPC textures
-            NPC = LoadPirateAnimation(content, "NPC", 32, 64);
+            Shadow = content.Load<Texture2D>("Art/Pirate/Shadow");
+            NPCPirate = LoadPirateAnimation(content, "NPC", 32, 32);
 
             // Item textures
             ItemWood = content.Load<Texture2D>("Art/Items/Wood");
@@ -216,6 +216,13 @@ namespace GameLab
                     .AddFrame(regionIndex: 8, duration: TimeSpan.FromSeconds(0.1))
                     .AddFrame(regionIndex: 9, duration: TimeSpan.FromSeconds(0.1));
             });
+            result.DefineAnimation("knockout", builder =>
+            {
+                builder.IsLooping(true)
+                    .AddFrame(regionIndex: 10, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 11, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 12, duration: TimeSpan.FromSeconds(0.2));
+            });
             return result;
         }
 
@@ -257,7 +264,7 @@ namespace GameLab
             {
                 builder.IsLooping(false)
                     .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(1.0));
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.5));
             });
 
             return result;

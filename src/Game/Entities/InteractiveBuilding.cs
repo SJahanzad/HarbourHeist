@@ -80,12 +80,8 @@ namespace GameLab
                 new Vector2(
                     position.X,
                     position.Y - Constants.TileSize * (Height - 1) //Fix for weird y-offset. Why is this needed?
-                ),
-                new Vector2(
-                    Constants.TileSize * Width,
-                    Constants.TileSize * Height
-                ),
-                normalTint
+                )
+                //normalTint
             );
             spriteBatch.DrawAnimated(
                 texture,
@@ -93,12 +89,8 @@ namespace GameLab
                     position.X,
                     position.Y - Constants.TileSize * (Height - 1) //Fix for weird y-offset. Why is this needed?
                     
-                ),
-                new Vector2(
-                    Constants.TileSize * Width,
-                    Constants.TileSize * Height
-                ),
-                Focused ? focusedTint : normalTint
+                )
+                //Focused ? focusedTint : normalTint
             );
 
             Focused = false;

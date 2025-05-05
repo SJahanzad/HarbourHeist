@@ -4,6 +4,8 @@ using Microsoft.Xna.Framework.Input;
 using Myra.Graphics2D;
 using Myra.Graphics2D.Brushes;
 using Myra.Graphics2D.UI;
+using System.Linq;
+
 
 namespace GameLab
 {
@@ -13,6 +15,8 @@ namespace GameLab
         private UI UI { get; set; }
         private Panel Panel { get; set; }
         private Button StartButton { get; set; }
+        private Label WarningLabel;
+
 
         // input state tracking
         private KeyboardState _oldKeyboardState;
@@ -39,6 +43,7 @@ namespace GameLab
                 VerticalAlignment = VerticalAlignment.Top,
                 Border = new SolidBrush(Color.White),
                 BorderThickness = borderThickness,
+                Spacing = 10
             };
 
             Label buttonText = new()
@@ -66,6 +71,17 @@ namespace GameLab
             };
 
             menu.Widgets.Add(StartButton);
+
+            WarningLabel = new Label
+            {
+                Text = "Gather an even crew (2 vs 2) ‘fore we set sail!",
+                Font = UI.FontSystem.GetFont(30),                  
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin              = new Thickness(-110, 0, 0, 0),
+                Visible = false
+            };
+            menu.Widgets.Add(WarningLabel);
+
             Panel = new Panel();
             Panel.Widgets.Add(menu);
         }
@@ -77,37 +93,71 @@ namespace GameLab
 
         public void Update()
         {
+            // ensure our lobby panel is displayed
             if (UI.Desktop.Root != Panel)
             {
                 UI.Desktop.Root = Panel;
             }
 
-            var currentKeyboard = Keyboard.GetState();
+            // Check team sizes
+            int t0 = Game.Players.Count(p => p.Team == Game.Team0);
+            int t1 = Game.Players.Count(p => p.Team == Game.Team1);
+            bool canStart = (t0 == 2 && t1 == 2);
 
-            // Handle UP/DOWN from keyboard
-            if ((currentKeyboard.IsKeyDown(Keys.Down) && _oldKeyboardState.IsKeyUp(Keys.Down)) ||
-                (currentKeyboard.IsKeyDown(Keys.Up) && _oldKeyboardState.IsKeyUp(Keys.Up)))
+            // enable/disable the button & set opacity
+            StartButton.Enabled = canStart;
+            StartButton.Opacity = canStart ? 1f : 0.5f;
+
+            // show warning label when you cannot start
+            WarningLabel.Visible = !canStart;
+
+            // If we can’t start, clear any current selection highlight
+            if (!canStart && _isSelected)
             {
-                _isSelected = !_isSelected;
+                _isSelected = false;
                 HighlightButton();
             }
 
-            // Handle controller inputs for all players
-            for (int i = 0; i < 4; i++)
+            // 3) Only process navigation & “click” if start is allowed
+            if (canStart)
             {
-                PlayerIndex playerIndex = (PlayerIndex)i;
-                GamePadState currentPad = GamePad.GetState(playerIndex);
+                var currentKeyboard = Keyboard.GetState();
 
-                // Navigation
-                if ((currentPad.DPad.Down == ButtonState.Pressed && _oldGamePadStates[i].DPad.Down == ButtonState.Released) ||
-                    (currentPad.DPad.Up == ButtonState.Pressed && _oldGamePadStates[i].DPad.Up == ButtonState.Released))
+                // keyboard UP/DOWN toggles highlight
+                if ((currentKeyboard.IsKeyDown(Keys.Down) && _oldKeyboardState.IsKeyUp(Keys.Down)) ||
+                    (currentKeyboard.IsKeyDown(Keys.Up)   && _oldKeyboardState.IsKeyUp(Keys.Up)))
                 {
                     _isSelected = !_isSelected;
                     HighlightButton();
                 }
 
-                // Confirm (A on Xbox, X on PS4)
-                if (currentPad.Buttons.A == ButtonState.Pressed && _oldGamePadStates[i].Buttons.A == ButtonState.Released)
+                // controller navigation & confirm
+                for (int i = 0; i < 4; i++)
+                {
+                    var currentPad = GamePad.GetState((PlayerIndex)i);
+
+                    // D‐pad up/down
+                    if ((currentPad.DPad.Down == ButtonState.Pressed && _oldGamePadStates[i].DPad.Down == ButtonState.Released) ||
+                        (currentPad.DPad.Up   == ButtonState.Pressed && _oldGamePadStates[i].DPad.Up   == ButtonState.Released))
+                    {
+                        _isSelected = !_isSelected;
+                        HighlightButton();
+                    }
+
+                    // “A” button to click
+                    if (currentPad.Buttons.A == ButtonState.Pressed && _oldGamePadStates[i].Buttons.A == ButtonState.Released)
+                    {
+                        if (_isSelected)
+                        {
+                            StartButton.DoClick();
+                        }
+                    }
+
+                    _oldGamePadStates[i] = currentPad;
+                }
+
+                // Enter key to click
+                if (currentKeyboard.IsKeyDown(Keys.Enter) && _oldKeyboardState.IsKeyUp(Keys.Enter))
                 {
                     if (_isSelected)
                     {
@@ -115,21 +165,11 @@ namespace GameLab
                     }
                 }
 
-                // Save state for next frame
-                _oldGamePadStates[i] = currentPad;
+                _oldKeyboardState = currentKeyboard;
             }
-
-            // Handle Enter on keyboard
-            if (currentKeyboard.IsKeyDown(Keys.Enter) && _oldKeyboardState.IsKeyUp(Keys.Enter))
-            {
-                if (_isSelected)
-                {
-                    StartButton.DoClick();
-                }
-            }
-
-            _oldKeyboardState = currentKeyboard;
         }
+
+
 
         private void HighlightButton()
         {

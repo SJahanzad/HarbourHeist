@@ -13,8 +13,8 @@ namespace GameLab
 
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            Vector2 position1 = new Vector2(20, 20);
-            Vector2 position2 = new Vector2(Game.CurrentMapManager.PixelWidth + Constants.TileSize - 80 - 20, 20);
+            Vector2 position1 = new Vector2(30, Game.CurrentMapManager.PixelHeight - Constants.TileSize*3);
+            Vector2 position2 = new Vector2(Game.CurrentMapManager.PixelWidth + Constants.TileSize - 80 - 30, Game.CurrentMapManager.PixelHeight - Constants.TileSize*3);
             DrawUI(spriteBatch, 0, position1);
             DrawUI(spriteBatch, 1, position2);
         }
@@ -52,18 +52,21 @@ namespace GameLab
                 if (player.Team.TeamNumber != teamIndex) continue;
 
                 //draw stuff
+                string playerString = $"P{player._playerNumber}";
+                Vector2 playerStringSize = Art.Font.MeasureString(playerString);
                 spriteBatch.DrawString(
                     Art.Font,
-                    $"P{player._playerNumber}",
+                    playerString,
                     currentPlayerPosition,
                     Color.BurlyWood,
-                    0.75f,
+                    scale: 1f,
                     layer: baseLayer + 0.001f
                 );
 
+                int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
                 Vector2 powerUpPosition = new Vector2(
                     currentPlayerPosition.X + 15,
-                    currentPlayerPosition.Y
+                    currentPlayerPosition.Y - itemIconSize/2 + playerStringSize.Y/2
                 );
                 ItemDrawer.DrawForPowerUp(
                     spriteBatch,

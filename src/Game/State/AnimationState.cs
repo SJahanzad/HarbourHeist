@@ -6,6 +6,7 @@ namespace GameLab
         WalkUp,
         WalkDown,
         WalkLeft,
-        WalkRight
+        WalkRight,
+        Knockout
     }
 }

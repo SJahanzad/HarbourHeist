@@ -81,7 +81,7 @@ namespace GameLab
         // State management
         public GameState GameState { get; private set; }
         public GameState NextGameState { get; private set; }
-        private GameState _previousGameState;
+        public GameState PreviousGameState;
 
         private Dictionary<Item, int> SharedOrderList;
 
@@ -147,7 +147,7 @@ namespace GameLab
             }
 
             // State management
-            _previousGameState = GameState.NotStarted;
+            PreviousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
             if(_rlMode) {
                 NextGameState = GameState.InGame;
@@ -254,7 +254,7 @@ namespace GameLab
             {
                 if (GameState == GameState.Paused)
                 {
-                    NextGameState = _previousGameState;
+                    NextGameState = PreviousGameState;
                 }
                 else
                 {
@@ -272,14 +272,14 @@ namespace GameLab
                 if (GameState == GameState.Paused)
                 {
                     // Clear map when we are not simply resuming
-                    activateMap = NextGameState != _previousGameState;
-                    clearPlayerInventory = NextGameState != _previousGameState;
-                    clearPlayerPowerUps = NextGameState != _previousGameState;
+                    activateMap = NextGameState != PreviousGameState;
+                    clearPlayerInventory = NextGameState != PreviousGameState;
+                    clearPlayerPowerUps = NextGameState != PreviousGameState;
                 }
 
                 // Set new state
                 System.Console.WriteLine($"Game state changed from {GameState} to {NextGameState}");
-                _previousGameState = GameState;
+                PreviousGameState = GameState;
                 GameState = NextGameState;
 
                 // Apply new game state
@@ -413,7 +413,7 @@ namespace GameLab
         public void EnterLobby()
         {
             if (
-                !(GameState != GameState.Paused && _previousGameState != GameState.Tutorial) &&
+                !(GameState != GameState.Paused && PreviousGameState != GameState.Tutorial) &&
                 !(GameState != GameState.MainMenu || GameState != GameState.GameOver)
             )
             {
@@ -459,7 +459,7 @@ namespace GameLab
                 throw new InvalidOperationException("Game can only be resumed from Paused state.");
             }
 
-            NextGameState = _previousGameState;
+            NextGameState = PreviousGameState;
         }
 
         /*
@@ -480,7 +480,7 @@ namespace GameLab
          */
         public void GoToPreviousGameState()
         {
-            NextGameState = _previousGameState;
+            NextGameState = PreviousGameState;
         }
 
         /*

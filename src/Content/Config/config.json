@@ -75,10 +75,10 @@
       "speed": 1,
       "inventoryUnion": 1,
       "itemDestroy": 1,
-      "itemWildcard" : 1,
-      "stealReadyItem" : 1,
-      "brawl" : 1,
-      "stealing" : 1
+      "itemWildcard": 1,
+      "stealReadyItem": 1,
+      "brawl": 1,
+      "stealing": 1
     }
   },
   "ui": {
@@ -112,12 +112,12 @@
     "hitboxRadius": 10
   },
   "animation": {
-    "bubblesSpawnRate": 0.005,
+    "bubblesSpawnRate": 0.01,
     "fishSpawnRate": 0.001,
-    "bubblesFrameDuration": 0.1,
+    "bubblesFrameDuration": 0.2,
     "fishFrameDuration": 0.6
   },
-  "RLServer" : {
-    "port" : 1341
+  "RLServer": {
+    "port": 1341
   }
 }

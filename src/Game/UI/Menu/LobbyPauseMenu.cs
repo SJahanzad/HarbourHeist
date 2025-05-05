@@ -1,19 +1,21 @@
 namespace GameLab
 {
-    public class PauseMenu : Menu
+    public class LobbyPauseMenu : Menu
     {
         private GameLabGame _game;
         private OptionsMenu _optionsMenu { get; set; }
+        private SettingsMenu _settingsMenu { get; set; }
 
-        public PauseMenu(GameLabGame game, UI ui) : base(ui)
+        public LobbyPauseMenu(GameLabGame game, UI ui) : base(ui)
         { 
             _game = game;
         }
 
         public void Initialize() 
         {
-            var buttons = new MenuButton[3];
+            var buttons = new MenuButton[4];
             _optionsMenu = new OptionsMenu(_ui);
+            _settingsMenu = new SettingsMenu(_ui);
 
             buttons[0] = new MenuButton(
                 "Continue",
@@ -21,16 +23,21 @@ namespace GameLab
                 (sender, args) => { _game.ResumeGame(); }
             );
             buttons[1] = new MenuButton(
-                "Options",
+                "Settings",
+                _ui, 
+                (sender, args) => { _panel.Widgets.Add(_settingsMenu.Window); }
+            );
+
+            buttons[2] = new MenuButton(
+                "Quit", 
+                _ui, 
+                (sender, args) => { _game.Exit(); }
+            );
+
+            buttons[3] = new MenuButton(
+                "Config",
                 _ui, 
                 (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); }
-            );
-            
-            // TODO: Ask for confirmation
-            buttons[2] = new MenuButton(
-                "Main menu", 
-                _ui, 
-                (sender, args) => { _game.GoToMainMenu(); }
             );
 
             var onEscapePressed = () =>
@@ -39,9 +46,14 @@ namespace GameLab
                 {
                     _panel.Widgets.Remove(_optionsMenu.Window);
                 }
+                if (_panel.Widgets.Contains(_settingsMenu.Window))
+                {
+                    _panel.Widgets.Remove(_settingsMenu.Window);
+                }
             };
 
             _optionsMenu.Initialize();
+            _settingsMenu.Initialize();
             base.Initialize(buttons, onEscapePressed);
         }
     }

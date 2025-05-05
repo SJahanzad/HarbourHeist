@@ -50,7 +50,7 @@ namespace GameLab
         public NPC(GameLabGame game, Building[,] map) : base(game)
         {
             _map = map;
-            AnimatedSprite = new AnimatedSprite(Art.NPC, "front");
+            AnimatedSprite = new AnimatedSprite(Art.NPCPirate, "idle");
             AnimationState = AnimationState.Idle;
         }
 
@@ -73,7 +73,7 @@ namespace GameLab
         {
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
 
-            if (currentTime - _lastPositionUpdateTime > 1f)
+            if (currentTime - _lastPositionUpdateTime > 2f)
             {
                 // Update position
                 _positionLastSecond = PhysicsPosition;
@@ -86,7 +86,7 @@ namespace GameLab
                 var deltaTime = currentTime - _lastPositionUpdateTime;
                 if (
                     Vector2.DistanceSquared(_positionLastSecond, PhysicsPosition) < 0.01f * deltaTime &&
-                    currentTime - _lastStateChangeTime > 1f
+                    currentTime - _lastStateChangeTime > 2f
                 )
                 {
                     // Compute new path
@@ -327,10 +327,8 @@ namespace GameLab
                 AnimatedSprite,
                 new Vector2(
                     Position.X - Constants.TileSize / 2,
-                    Position.Y - 2 * Constants.TileSize
+                    Position.Y - Constants.TileSize
                 ),
-                Vector2.One,
-                Color.White,
                 layer: LayerManager.GetEntityLayer(Position)
             );
 
