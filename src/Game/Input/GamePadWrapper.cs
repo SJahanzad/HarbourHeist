@@ -98,17 +98,16 @@ namespace GameLab
         public Direction GetMovementDirection()
         {
             if(MovementDirection.LengthSquared() < 0.5f) return Direction.None;
-            else if (Math.Abs(MovementDirection.X) > Math.Abs(MovementDirection.Y))
-            {
-                if (MovementDirection.X < 0) return Direction.Left;
-                else return Direction.Right;
-            }
-            else if (Math.Abs(MovementDirection.Y) > Math.Abs(MovementDirection.X))
+            if (Math.Abs(MovementDirection.Y) >= Math.Abs(MovementDirection.X))
             {
                 if (MovementDirection.Y < 0) return Direction.Up;
                 else return Direction.Down;
             }
-            else return Direction.None;
+            else
+            {
+                if (MovementDirection.X < 0) return Direction.Left;
+                else return Direction.Right;
+            }
         }
         
         public bool DashPressed()
