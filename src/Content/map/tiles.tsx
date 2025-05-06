@@ -236,14 +236,284 @@
   </objectgroup>
  </tile>
  <tile id="50">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.25" y="31.75">
+    <polygon points="0,0 -0.25,-2.5 -1.75,-5.75 -3.25,-8.375 -4.5,-10.25 -8.5,-13.125 -13.25,-15.5 -15.375,-15.625 -16.375,-15.625 -16.25,-31.875 15.5,-31.75 15.5,-0.25"/>
+   </object>
+  </objectgroup>
   <animation>
    <frame tileid="50" duration="1000"/>
   </animation>
+ </tile>
+ <tile id="51">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15.875" y="0.125">
+    <polygon points="0,0 -0.125,31.75 -15.75,31.875 -16,-0.125"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="52">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16" y="0">
+    <polygon points="0,0 0.875,5.25 3,9.125 5.5,11.75 8.5,13.375 10.75,14.625 13.25,15.375 15.875,15.75 16,0"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="53">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="15.875">
+    <polygon points="0,0 31.75,0 31.875,-15.75 0,-16"/>
+   </object>
+  </objectgroup>
  </tile>
  <tile id="56">
   <objectgroup draworder="index" id="2">
    <object id="1" x="0.594813" y="-0.396542">
     <polygon points="0,0 31.5251,0.198271 31.7234,32.1199 15.4651,31.9216 15.6634,16.853 -0.594813,16.6548"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="60">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="-0.125" y="16">
+    <polygon points="0,0 3.875,0.25 6.625,1.5 9.125,3.75 11.625,5.375 13.125,7 14.375,9.5 15.375,12.75 16,15.75 0.25,16"/>
+   </object>
+   <object id="2" x="31.625" y="15.75">
+    <polygon points="0,0 -2.5,-0.375 -7.875,-2 -12,-5.875 -13.75,-9.25 -14.875,-12.5 -15.625,-15.875 0.25,-15.875"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="61">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="15.875">
+    <polygon points="0,0 5.375,-1 9.625,-3.75 13,-6.875 14.25,-9.625 15.375,-12.25 15.75,-16 -0.125,-15.875"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="63">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="31.75" y="15.875">
+    <polygon points="0,0 -4.625,0.875 -8.125,2.75 -10.875,5.25 -13.25,8.25 -14.625,10.875 -15.875,14.625 -16,15.625 0.125,15.875"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="70">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15.875" y="0">
+    <polygon points="0,0 1.125,5.5 3.375,10.125 8,13.25 12.375,15 15.875,15.625 16,31.75 -15.875,32 -15.75,-0.125"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="71">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="16">
+    <polygon points="0,0 31.75,0 31.75,15.75 -0.125,15.875"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="72">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="15.875">
+    <polygon points="0,0 5.25,1.375 9.125,3.75 11.75,5.375 13.125,7.25 14.125,10 15,12.625 15.625,15.625 15.75,16.125 -0.125,16"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="73">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.125" y="0.125">
+    <polygon points="0,0 0,31.625 16,31.625 15.75,-0.125"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="81">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15.75" y="31.875">
+    <polygon points="0,0 1.375,-5.625 3.5,-9.75 8,-13.625 14.125,-15.625 16.125,-15.625 16.125,-31.875 -15.75,-31.875 -15.625,0"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="82">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="15.875">
+    <polygon points="0,0 6.5,-1.625 9.125,-3.75 12.5,-5.75 13.125,-7.625 14.625,-9.625 15.25,-12.625 15.625,-15.625 -0.125,-15.875"/>
+   </object>
+   <object id="2" x="16" y="31.75">
+    <polygon points="0,0 0.875,-5.25 3.875,-10.25 6.75,-12.5 10.125,-14.875 15.75,-15.875 15.75,-0.375 15.875,0.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="83">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="15.875">
+    <polygon points="0,0 7.375,-1.75 12.75,-6.125 14.625,-10.75 15.625,-13.5 16,-15.625 31.875,-15.875 31.875,16 0.125,16"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="156">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.125" y="0">
+    <polygon points="0,0 -0.125,15.75 16,15.75 15.75,0"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="157">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15.875" y="0.125">
+    <polygon points="0,0 0,15.625 -16,15.75 -15.875,0"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="158">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="16">
+    <polygon points="0,0 15.25,0.125 15.625,15.75 0.125,16"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="159">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.875" y="16.125">
+    <polygon points="0,0 -0.125,15.625 15.125,15.75 15.125,-0.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="166">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16" y="18.125">
+    <polygon points="0,0 15.875,-0.125 16.125,13.625 0.125,13.875"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="167">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="18.125">
+    <polygon points="0,0 15.875,-0.125 15.875,13.5 0.25,13.75"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="168">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="15.625">
+    <polygon points="0,0 15.625,0.125 15.25,-15.625 0,-15.75"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="169">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.375" y="0.5">
+    <polygon points="0,0 0,15.375 15.625,15.375 15.625,-0.375"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="176">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="15.5">
+    <polygon points="0,0 15.75,0.125 16.125,-15.625 0,-15.5"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="177">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15" y="0">
+    <polygon points="0,0 0.625,15.375 16.75,15.75 17,0.125"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="178">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="18">
+    <polygon points="0,0 15.625,0 15.625,13.75 -0.125,13.875"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="179">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.25" y="18">
+    <polygon points="0,0 15.625,0 15.5,13.5 0.125,13.625"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="186">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.625" y="16.125">
+    <polygon points="0,0 -0.25,15.25 -0.375,15.5 -16.5,15.75 -16.625,-0.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="187">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15.125" y="16.125">
+    <polygon points="0,0 0.5,15.625 16.75,15.875 16.75,-0.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="188">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="15.75">
+    <polygon points="0,0 15.625,0.125 15.625,-15.625 0,-15.75"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="189">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16" y="0">
+    <polygon points="0,0 0,15.5 15.75,15.75 15.625,-0.375"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="196">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="16.375">
+    <polygon points="0,0 15.875,-0.375 16.375,0.75 32.125,1.25 32,15.375 0,15.5"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="197">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="18.125">
+    <polygon points="0,0 16,-0.25 16,-2.125 31.75,-2.125 31.75,13.625 0.125,13.625"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="198">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15.75" y="0.375">
+    <polygon points="0,0 0.25,31.375 16.125,31.5 16.125,-0.375"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="199">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16.125" y="0.125">
+    <polygon points="0,0 -0.25,31.625 -16.125,31.75 -16.125,-0.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="206">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0.125" y="15.875">
+    <polygon points="0,0 31.875,0.125 31.875,-15.75 -0.125,-15.875"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="207">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="15.75">
+    <polygon points="0,0 31.875,0 31.875,-15.875 0,-15.75"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="208">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="16" y="0.125">
+    <polygon points="0,0 -0.375,31.75 16,31.75 15.875,-0.125"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="209">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="15.625" y="-0.25">
+    <polygon points="0,0 0.375,32.125 -15.75,32.25 -15.5,0.125"/>
    </object>
   </objectgroup>
  </tile>

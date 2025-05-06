@@ -504,12 +504,6 @@ namespace GameLab
                     int x = squareX + deltaX;
                     int y = squareY + deltaY;
 
-                    // Ignore square that the player is on 
-                    if (deltaX == 0 && deltaY == 0)
-                    {
-                        continue;
-                    }
-
                     // Bounds checks
                     if (x < 0 || x >= _game.Map.GetLength(1) || y < 0 || y >= _game.Map.GetLength(0))
                     {
