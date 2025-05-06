@@ -402,18 +402,38 @@ namespace GameLab
             int targetX = startX;
             int targetY = startY;
 
+            Building targetInteractiveBuilding = null;
+
             do
             {
                 // Avoid targets on the edge of the map
                 targetX = random.Next(_map.GetLength(1) - 2) + 1;
                 targetY = random.Next(_map.GetLength(0) - 2) + 1;
+
+                targetInteractiveBuilding = null;
+                if (_map[targetY + 1, targetX] is InteractiveBuilding)
+                {
+                    targetInteractiveBuilding = _map[targetY + 1, targetX];
+                }
+                else if (_map[targetY - 1, targetX] is InteractiveBuilding)
+                {
+                    targetInteractiveBuilding = _map[targetY - 1, targetX];
+                }
+                else if (_map[targetY, targetX + 1] is InteractiveBuilding)
+                {
+                    targetInteractiveBuilding = _map[targetY, targetX + 1];
+                }
+                else if (_map[targetY, targetX - 1] is InteractiveBuilding)
+                {
+                    targetInteractiveBuilding = _map[targetY, targetX - 1];
+                }
             }
             while (
                 (targetX == startX && targetY == startY) ||
                 _map[targetY, targetX].Solid ||
-                (_map[targetY + 1, targetX] is not InteractiveBuilding)
+                targetInteractiveBuilding == null
             );
-
+            
             var target = new Tuple<int, int>(targetX, targetY);
 
             // Compute path using Dijkstra's algorithm
@@ -435,6 +455,16 @@ namespace GameLab
 
                 if (current.Equals(target))
                 {
+                    break;
+                }
+
+                // Check if you're next to the target interactive building
+                if (
+                    Math.Abs(currX - targetInteractiveBuilding.SquareX) + 
+                    Math.Abs(currX - targetInteractiveBuilding.SquareY) == 1
+                )
+                {
+                    target = current;
                     break;
                 }
 
@@ -508,6 +538,11 @@ namespace GameLab
             foreach (var point in points)
             {
                 pointsList.Add(point);
+            }
+
+            if (pointsList.Count == 0)
+            {
+                return;
             }
 
             // TODO: Get radius from config
