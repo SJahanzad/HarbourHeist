@@ -25,54 +25,52 @@ public class CollisionLoader
 
     public void LoadCollisions()
     {
-        TiledCS.TiledLayer buildingsLayer = null;
         foreach (var layer in _map.Layers) {
-            if (layer.name != "buildings")
-                continue;
-            buildingsLayer = layer;
-        }
-        if (buildingsLayer == null)
-            return;
-
-        
-        for (int tileIndex = 0; tileIndex < buildingsLayer.data.Length; tileIndex++)
-        {
-            int gid = buildingsLayer.data[tileIndex];
-            int tileX = tileIndex % _map.Width;
-            int tileY = tileIndex / _map.Width;
-            var mapTileset = _map.GetTiledMapTileset(gid);
-            if (mapTileset == null)
-                continue;
-                
-            var tileset = Tilesets[mapTileset.firstgid];
+            if (layer == null || layer.data == null)
+                return;
             
-            var tile = tileset.Tiles.Where(t => t.id == gid - mapTileset.firstgid).FirstOrDefault();
-            if (tile == null)
-                continue;
-
-            foreach (var tiledObject in tile.objects)
+            for (int tileIndex = 0; tileIndex < layer.data.Length; tileIndex++)
             {
-                // Convert object coordinates to world position
-                var position = new Physics.Vector2(
-                    tiledObject.x / _tileSize + tileX,
-                    tiledObject.y / _tileSize + tileY
-                );
+                int gid = layer.data[tileIndex];
+                if (gid == 0)
+                    continue;
 
-                Body body;
-
-                if (tiledObject.polygon != null)
-                {
-                    var vertices = new List<Physics.Vertices>();
-                    vertices.Add(new Physics.Vertices());
-                    for (int i = 0; i < tiledObject.polygon.points.Length; i += 2)
-                    {
-                        float x = tiledObject.polygon.points[i] / _tileSize;
-                        float y = tiledObject.polygon.points[i + 1] / _tileSize;
-                        var vertexPosition = position + new Physics.Vector2(x, y);
-                        vertices[vertices.Count - 1].Add(vertexPosition);
-                    }
+                int tileX = tileIndex % _map.Width;
+                int tileY = tileIndex / _map.Width;
+                var mapTileset = _map.GetTiledMapTileset(gid);
+                if (mapTileset == null)
+                    continue;
                     
-                    body = _world.CreateCompoundPolygon(vertices, 1f);
+                var tileset = Tilesets[mapTileset.firstgid];
+
+                var tile = tileset.Tiles.Where(t => t.id == gid - mapTileset.firstgid).FirstOrDefault();
+                if (tile == null)
+                    continue;
+
+                foreach (var tiledObject in tile.objects)
+                {
+                    // Convert object coordinates to world position
+                    var position = new Physics.Vector2(
+                        tiledObject.x / _tileSize + tileX,
+                        tiledObject.y / _tileSize + tileY
+                    );
+
+                    Body body;
+
+                    if (tiledObject.polygon != null)
+                    {
+                        var vertices = new List<Physics.Vertices>();
+                        vertices.Add(new Physics.Vertices());
+                        for (int i = 0; i < tiledObject.polygon.points.Length; i += 2)
+                        {
+                            float x = tiledObject.polygon.points[i] / _tileSize;
+                            float y = tiledObject.polygon.points[i + 1] / _tileSize;
+                            var vertexPosition = position + new Physics.Vector2(x, y);
+                            vertices[vertices.Count - 1].Add(vertexPosition);
+                        }
+                        
+                        body = _world.CreateCompoundPolygon(vertices, 1f);
+                    }
                 }
             }
         }

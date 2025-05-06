@@ -32,17 +32,17 @@ namespace GameLab
             {
                 var tileSize = Constants.TileSize;
 
-                var body = _game.World.CreateRectangle(
-                    Width ,
-                    Height,
-                    1f,
-                    new Physics.Vector2(
-                        SquareX + Width * 0.5f,
-                        SquareY + Height * 0.5f
-                    ),
-                    0f,
-                    BodyType.Static
-                );
+                // var body = _game.World.CreateRectangle(
+                //     Width ,
+                //     Height,
+                //     1f,
+                //     new Physics.Vector2(
+                //         SquareX + Width * 0.5f,
+                //         SquareY + Height * 0.5f
+                //     ),
+                //     0f,
+                //     BodyType.Static
+                // );
             }
         }
 
