@@ -81,11 +81,13 @@ namespace GameLab
         PlayerInfo PlayerInfo { get; set; }
         IPlayerInputWrapper _inputs;
 
+        private bool interGameStateDraw { get; set; }
+        private int interGameStatetick { get; set; }
         // State management
         public GameState GameState { get; private set; }
         public GameState NextGameState { get; private set; }
         public GameState PreviousGameState;
-
+        
         private Dictionary<Item, int> SharedOrderList;
 
         // Entities
@@ -114,7 +116,8 @@ namespace GameLab
             // Initialize the physics world
             World = new World();
             World.Gravity = AetherPhysics.Vector2.Zero;
-
+            interGameStateDraw = false;
+            interGameStatetick = 0;
             Console.WriteLine("Game.Initialize");
 
             // Load configuration files
@@ -296,7 +299,8 @@ namespace GameLab
                 bool activateMap = true;
                 bool clearPlayerInventory = true;
                 bool clearPlayerPowerUps = true;
-
+                interGameStateDraw = true;
+                interGameStatetick = 0;
                 // Exiting paused screen
                 if (GameState == GameState.Paused)
                 {
@@ -382,7 +386,7 @@ namespace GameLab
 
             var spriteBatch = CurrentMapManager.SpriteBatch;
 
-            spriteBatch.BeginDrawing(GameState == GameState.GameOver);
+            spriteBatch.BeginDrawing(GameState == GameState.GameOver | interGameStateDraw );
             CurrentMapManager.DrawMap(gameTime);
 
             spriteBatch.Begin();
@@ -398,7 +402,14 @@ namespace GameLab
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
-
+            if (interGameStateDraw & interGameStatetick > 10)
+            {
+                interGameStateDraw = false;
+            }
+            else
+            {
+                interGameStatetick++;
+            }
             base.Draw(gameTime);
         }
 
