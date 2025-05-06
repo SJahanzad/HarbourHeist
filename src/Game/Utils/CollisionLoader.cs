@@ -65,6 +65,8 @@ public class CollisionLoader
                         {
                             float x = tiledObject.polygon.points[i] / _tileSize;
                             float y = tiledObject.polygon.points[i + 1] / _tileSize;
+                            x += layer.offsetX / _tileSize;
+                            y += layer.offsetY / _tileSize;
                             var vertexPosition = position + new Physics.Vector2(x, y);
                             vertices[vertices.Count - 1].Add(vertexPosition);
                         }
