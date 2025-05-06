@@ -1043,10 +1043,10 @@
 /processor:TiledMapProcessor
 /build:map/island-hop.tmx
 
-#begin map/map_forest.tmx
+#begin map/four-villages.tmx
 /importer:TiledMapImporter
 /processor:TiledMapProcessor
-/build:map/map_forest.tmx
+/build:map/four-villages.tmx
 
 #begin map/tutorial.tmx
 /importer:TiledMapImporter

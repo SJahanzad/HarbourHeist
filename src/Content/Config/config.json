@@ -46,9 +46,9 @@
     "debugMode": false
   },
   "powerUp": {
-    "despawnTime": 10,
-    "maxPowerUpsOnMap": 5,
-    "spawnsPerSecond": 0.5,
+    "despawnTime": 15,
+    "maxPowerUpsOnMap": 2,
+    "spawnsPerSecond": 0.1,
     "speed": {
       "factor": 2,
       "duration": 5
