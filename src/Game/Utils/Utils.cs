@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.Graphics;
 using Newtonsoft.Json.Linq;
+using Physics = nkast.Aether.Physics2D.Common;
 
 namespace GameLab
 {
@@ -14,7 +15,7 @@ namespace GameLab
          * Create the texture of a circle
          */
         public static Texture2D CreateCircleTexture(
-            GraphicsDevice graphics, 
+            GraphicsDevice graphics,
             int radius,
             Color color
         )
@@ -77,10 +78,10 @@ namespace GameLab
                         var opacity = Math.Min(Math.Pow(distanceSquared + 0.15, 3), 1);
 
                         var currColor = new Color(
-                            (byte) (color.R * opacity),
-                            (byte) (color.G * opacity),
-                            (byte) (color.B * opacity),
-                            (byte) (opacity * 255)
+                            (byte)(color.R * opacity),
+                            (byte)(color.G * opacity),
+                            (byte)(color.B * opacity),
+                            (byte)(opacity * 255)
                         );
                         data[i * width + j] = currColor;
                     }
@@ -107,7 +108,7 @@ namespace GameLab
 
         public static Texture2D GetItemTexture(Item item)
         {
-            switch(item)
+            switch (item)
             {
                 case Item.Wood:
                     return Art.ItemWood;
@@ -138,7 +139,7 @@ namespace GameLab
 
         public static Texture2D GetPowerUpTexture(PowerUp powerUp)
         {
-            switch(powerUp)
+            switch (powerUp)
             {
                 case PowerUp.Speed:
                     return Art.PowerUpSpeed;
@@ -174,6 +175,70 @@ namespace GameLab
             }
 
             return dict_out;
+        }
+
+        public static void DrawLine(
+            SpriteBatchWrapper spriteBatch,
+            Vector2 start,
+            Vector2 end,
+            int thickness,
+            Color color
+        )
+        {
+            var d = (int) Vector2.Distance(start, end);
+            var texture = new Texture2D(spriteBatch.GraphicsDevice, d, thickness);
+
+            var data = new Color[d * thickness];
+            for (int i = 0; i < data.Length; i++)
+            {
+                data[i] = color;
+            }
+            texture.SetData(data);
+
+            var angle = (float) Math.Atan2(end.Y - start.Y, end.X - start.X);
+            var origin = new Vector2(0, thickness / 2);
+
+            spriteBatch.Draw(
+                texture,
+                start,
+                Color.White,
+                rotation: angle,
+                origin: origin,
+                scale: 1.0f
+            );
+        }
+
+        public static float Map(float value, float from1, float to1, float from2, float to2)
+        {
+            return (value - from1) / (to1 - from1) * (to2 - from2) + from2;
+        } 
+
+        public static Physics.Vector2 ToPhysicsVector(Vector2 vector)
+        {
+            return new Physics.Vector2(vector.X, vector.Y);
+        }
+
+        public static Vector2 ToVector2(Physics.Vector2 vector)
+        {
+            return new Vector2(vector.X, vector.Y);
+        }
+
+        public static Vector2 Limit(Vector2 vector, float max)
+        {
+            if (vector.Length() > max)
+            {
+                return Vector2.Normalize(vector) * max;
+            }
+            return vector;
+        }
+
+        public static Vector2 SetMagnitude(Vector2 vector, float magnitude)
+        {
+            if (vector.Length() > 0)
+            {
+                return Vector2.Normalize(vector) * magnitude;
+            }
+            return vector;
         }
 
         public static Dictionary<Item, int> GenerateRandomOrderList()

@@ -25,6 +25,13 @@ namespace GameLab
         public Vector2[] OrderListLocations { get; private set; }
         public List<Vector2> FixedPowerupLocations { get; private set; }
         public Building[,] Map { get; private set; }
+
+        public int NumSquaresX { get; private set; }
+        public int NumSquaresY { get; private set; }
+
+        public NPC[] NPCs { get; private set; } 
+        public int NumNPCs { get; private set; }
+
         public int PixelWidth { get; private set; }
         public int PixelHeight { get; private set; }    
         public Ship Ship0 { get; private set; }
@@ -49,13 +56,14 @@ namespace GameLab
         public List<TiledMapPropertyValue> Texts { get; private set; }
         public List<Vector2> TextPositions { get; private set; }
         public List<float> TextSizes { get; private set; }
-        public MapManager(GameLabGame game, string mapName)
+        public MapManager(GameLabGame game, string mapName, int numNPCs = 0)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
             FixedPowerUps = new HashSet<PowerUpToCollect>();
             PowerUpsToCollect = new List<PowerUpToCollect>();
             AnimationManager = new AnimationManager();
 
+            NumNPCs = numNPCs;
             _mapName = mapName;
             _game = game;
 
@@ -116,8 +124,8 @@ namespace GameLab
             PixelWidth = mapWidth;
             PixelHeight = mapHeight;
 
-            var numSquaresX = prototypeLayer.Width;
-            var numSquaresY = prototypeLayer.Height;
+            NumSquaresX = prototypeLayer.Width;
+            NumSquaresY = prototypeLayer.Height;
 
             // Set camera zoom and position
             var viewportAdapter = new BoxingViewportAdapter(
@@ -226,10 +234,24 @@ namespace GameLab
                 }
             }
 
+            UpdateNPCs(gameTime);
             UpdatePowerups(gameTime);
             UpdateDropped(gameTime);
             AnimationManager.GenerateMapAnimation(Map, gameTime);
             AnimationManager.UpdateAnimations(gameTime);
+        }
+
+        private void UpdateNPCs(GameTime gameTime)
+        {
+            // Update NPCs
+            for (int i = 0; i < NumNPCs; i++)
+            {
+                if (NPCs[i] != null)
+                {
+                    NPCs[i].Update(gameTime);
+                }
+            }
+
         }
 
         private void UpdatePowerups(GameTime gameTime)
@@ -300,6 +322,15 @@ namespace GameLab
                 for (int j = 0; j < Map.GetLength(1); j++)
                 {
                     Map[i, j].Draw(gameTime, SpriteBatch);
+                }
+            }
+
+            // Draw NPCs
+            for (int i = 0; i < NumNPCs; i++)
+            {
+                if (NPCs[i] != null)
+                {
+                    NPCs[i].Draw(SpriteBatch);
                 }
             }
 
@@ -580,6 +611,7 @@ namespace GameLab
 
             int indexLight = 0;
             int indexDark = 0;
+
             for (int i = 0; i < _game.Players.Length; i++)
             {
                 var player = _game.Players[i];
@@ -606,6 +638,31 @@ namespace GameLab
                         Map[i, j].AddToWorld();
                     }
                 }
+            }
+
+            // NPCs
+            NPCs = new NPC[NumNPCs];
+            Random random = new Random();
+
+            for (int i = 0; i < NumNPCs; i++)
+            {
+                int x = random.Next(NumSquaresX);
+                int y = random.Next(NumSquaresY);
+
+                while (
+                    Map[y, x].Solid ||
+                    x == 0 ||
+                    x == NumSquaresX - 1 ||
+                    y == 0 ||
+                    y == NumSquaresY - 1
+                )
+                {
+                    x = random.Next(NumSquaresX);
+                    y = random.Next(NumSquaresY);
+                }
+
+                NPCs[i] = new NPC(_game, Map);
+                NPCs[i].AddToWorld(new Vector2(x, y));
             }
 
             // Add fixed powerups

@@ -56,7 +56,7 @@ namespace GameLab
                 texture, 
                 position + animationOffset,
                 Color.White, 
-                Scale,
+                scale: Scale,
                 layer: LayerManager.GetItemFlagBackgroundLayer()
             );
 

@@ -242,7 +242,7 @@ namespace GameLab
             }
 
 
-            AnimatedSprite = GetPlayerSprite("front");
+            AnimatedSprite = GetPlayerSprite("idle");
             AnimatedSprite.Controller.Speed = 0.2;
         }
 
@@ -270,6 +270,7 @@ namespace GameLab
                 result = new AnimatedSprite(Art.LightPirate, startAnimation);
             }
             return result;
+            //return new AnimatedSprite(Art.DarkPirate, startAnimation);
         }
 
         /**
@@ -315,13 +316,23 @@ namespace GameLab
                     Position.X - Constants.TileSize / 2,
                     Position.Y - (_character == "runner" ? 2*Constants.TileSize : Constants.TileSize)
                 ),
-                Vector2.One,
-                Color.White,
                 layer: LayerManager.GetEntityLayer(Position)
             );
 
+            DrawShadow(spriteBatch);
             DrawNametag(spriteBatch);
             DrawInventory(spriteBatch);
+        }
+
+        // Draw Shadow
+        private void DrawShadow(SpriteBatchWrapper spriteBatch)
+        {
+            spriteBatch.Draw(
+                Art.Shadow,
+                Position - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
+                Color.White,
+                layer: LayerManager.GetEntityLayer(Position)-0.01f
+            );
         }
 
         // Draw Nametag
@@ -456,7 +467,7 @@ namespace GameLab
                         if (wasAbleToCollect)
                         {
                             powerUp.Collect(gameTime);
-                            PlayerSound("PowerUpPickUp");
+                            PlayerSound("ChestOpen");
                         }
                     }
                 }
@@ -587,7 +598,7 @@ namespace GameLab
                     } else {
                         _character = "carrier";
                     }
-                    AnimatedSprite = GetPlayerSprite("front");
+                    AnimatedSprite = GetPlayerSprite("idle");
                     Inventory = new Item[InventorySize];
                     _inventoryIndex = 0;
                 }
@@ -739,6 +750,7 @@ namespace GameLab
                 case Direction.None:
                     if (AnimationState != AnimationState.Idle)
                     {
+                        Utils.SetAnimationImmediate(AnimatedSprite, "idle", gameTime);
                         AnimationState = AnimationState.Idle;
                         AnimatedSprite.Controller.Speed = 0.2;
                     }

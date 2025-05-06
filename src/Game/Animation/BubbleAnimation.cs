@@ -30,9 +30,7 @@ namespace GameLab
             if (Finished) return;
             spriteBatchWrapper.DrawAnimated(
                 AnimatedSprite,
-                Position,
-                Vector2.One,
-                Color.White
+                Position
             );
         }
     }

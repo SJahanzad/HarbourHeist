@@ -22,13 +22,37 @@ namespace GameLab
         {
             get
             {
-                Physics.Vector2 position = _body.Position;
-                return new Vector2(position.X, position.Y) * Constants.TileSize;
+                return Utils.ToVector2(_body.Position) * Constants.TileSize; 
             }
             set
             {
-                Physics.Vector2 position = new Physics.Vector2(value.X, value.Y);
-                _body.Position = position / Constants.TileSize;
+                _body.Position = Utils.ToPhysicsVector(value) / Constants.TileSize;
+            }
+        }
+
+        // Position (in physics world units)
+        public Vector2 PhysicsPosition
+        {
+            get
+            {
+                return Utils.ToVector2(_body.Position);
+            }
+            set
+            {
+                _body.Position = Utils.ToPhysicsVector(value);
+            }
+        }
+
+        // Velocity
+        public Vector2 Velocity
+        {
+            get
+            {
+                return Utils.ToVector2(_body.LinearVelocity);
+            }
+            set
+            {
+                _body.LinearVelocity = Utils.ToPhysicsVector(value);
             }
         }
 
@@ -41,9 +65,13 @@ namespace GameLab
         public MovingCharacter(GameLabGame game)
         {
             _game = game;
-
         }
 
+        /**
+         * Adds the character to the world at the specified position.
+         * @param position The position to add the character to 
+         * (in physics world units).
+         */
         public void AddToWorld(Vector2 position)
         {
             _body = _game.World.CreateBody(
