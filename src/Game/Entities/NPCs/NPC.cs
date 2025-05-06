@@ -332,6 +332,8 @@ namespace GameLab
                 layer: LayerManager.GetEntityLayer(Position)
             );
 
+            DrawShadow(spriteBatch);
+
             var config = ConfigurationManager.GetConfig().NPC;
 
             if (config.DebugMode)
@@ -374,6 +376,17 @@ namespace GameLab
                     spriteBatch.DrawCircle(_normalPoint.Value * Constants.TileSize, 5, Color.Green);
                 }
             }
+        }
+
+        // Draw Shadow
+        private void DrawShadow(SpriteBatchWrapper spriteBatch)
+        {
+            spriteBatch.Draw(
+                Art.Shadow,
+                Position - new Vector2(Constants.TileSize / 2, Constants.TileSize / 2),
+                Color.White,
+                layer: LayerManager.GetEntityLayer(Position)-0.01f
+            );
         }
 
         private void ComputePath()
