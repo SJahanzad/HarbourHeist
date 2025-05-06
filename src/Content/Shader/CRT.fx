@@ -30,7 +30,7 @@ float4 MainPS(PSInput input) : SV_Target
     float4 c = tex2D(s0, uv);
 
     // — scanlines & noise —
-    float scan  = sin((uv.y * ScreenSize.y / 2 + Time * 30) * 3.14159) * 0.03;
+    float scan  = sin((uv.y * ScreenSize.y / 3 + Time * 30) * 3.14159) * 0.04;
     float noise = (frac(sin(dot(uv + Time, float2(12.9898,78.233))) * 43758.5453) - 0.5) * 0.06;
     c.rgb += scan + noise;
 
