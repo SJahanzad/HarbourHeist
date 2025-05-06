@@ -96,7 +96,8 @@ namespace GameLab
 
         // Render targets
         public RenderTarget2D SceneRenderTarget { get; private set; }
-        public RenderTarget2D BlurRenderTarget { get; private set; }
+
+        public Effect CRTEffect;
 
         public GameLabGame()
         {
@@ -210,9 +211,8 @@ namespace GameLab
             SceneRenderTarget = new RenderTarget2D(
                 GraphicsDevice, width, height
             );
-            BlurRenderTarget = new RenderTarget2D(
-                GraphicsDevice, width, height
-            );
+
+            CRTEffect = Content.Load<Effect>("Shader/CRT");
 
             // UI
             UI.Initialize();
@@ -242,11 +242,21 @@ namespace GameLab
             if(_rlMode) { // has to be the last thing to observe
                 _rlServer.UpdateBotMovement(GameState);
             }
+            float t = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             // Static stuff
             AllPlayerInput.Update(gameTime);
             ConfigurationManager.Update(gameTime);
             WorkshopConfigManager.Update(gameTime);
+            
+            // CRT effect
+            CRTEffect.Parameters["Time"].SetValue(t);
+            CRTEffect.Parameters["ScreenSize"].SetValue(
+            new Vector2(
+                GraphicsDevice.PresentationParameters.BackBufferWidth, 
+                GraphicsDevice.PresentationParameters.BackBufferHeight
+                )
+            );
 
             this.UpdateGameState(gameTime);
             
@@ -266,7 +276,7 @@ namespace GameLab
                 CurrentMapManager.Update(gameTime);
 
                 UpdatePlayers(gameTime);
-                World.Step((float)gameTime.ElapsedGameTime.TotalSeconds);
+                World.Step(t);
                 UpdateWin(gameTime);
             }
             if(_rlMode) { // has to be the last thing to observe

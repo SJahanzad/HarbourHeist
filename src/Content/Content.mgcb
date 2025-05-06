@@ -1077,3 +1077,8 @@
 /processorParam:DebugMode=Auto
 /build:Shader/Shader.fx
 
+#begin Shader/CRT.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shader/CRT.fx

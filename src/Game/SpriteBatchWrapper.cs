@@ -17,7 +17,7 @@ namespace GameLab
         public RenderTarget2D SceneRenderTarget { get; private set; }
         public RenderTarget2D VerticalBlurRenderTarget { get; private set; }
         public RenderTarget2D HorizontalBlurRenderTarget { get; private set; }
-
+        public RenderTarget2D CRTTarget { get; private set; }
         // Blur flag
         private bool _blurred;
 
@@ -43,6 +43,9 @@ namespace GameLab
                 GraphicsDevice, width, height
             );
             HorizontalBlurRenderTarget = new RenderTarget2D(
+                GraphicsDevice, width, height
+            );
+            CRTTarget = new RenderTarget2D(
                 GraphicsDevice, width, height
             );
         }
@@ -228,17 +231,10 @@ namespace GameLab
         public void BeginDrawing(bool blurred = false)
         {
             _blurred = blurred;
-            if (blurred)
-            {
-                GraphicsDevice.SetRenderTarget(SceneRenderTarget);
-                GraphicsDevice.Clear(Color.Transparent);
-                GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
-            }
-            else
-            {
-                GraphicsDevice.SetRenderTarget(null);
-                GraphicsDevice.Clear(Color.Black);
-            }
+
+            GraphicsDevice.SetRenderTarget(SceneRenderTarget);
+            GraphicsDevice.Clear(Color.Transparent);
+            GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
         }
 
         public void Begin(Effect effect = null)
@@ -311,7 +307,7 @@ namespace GameLab
                 _spriteBatch.End();
 
                 // Draw the blurred scene to the back buffer
-                GraphicsDevice.SetRenderTarget(null);
+                GraphicsDevice.SetRenderTarget(SceneRenderTarget);
                 GraphicsDevice.Clear(Color.Black);
                 _spriteBatch.Begin();
                 _spriteBatch.Draw(VerticalBlurRenderTarget, Vector2.Zero, Color.White);
@@ -319,10 +315,35 @@ namespace GameLab
             }
             else
             {
-                GraphicsDevice.SetRenderTarget(null);
+                GraphicsDevice.SetRenderTarget(SceneRenderTarget);
             }
 
+            DrawCRT();
+
             _blurred = false;
+        }
+
+        private void DrawCRT()
+        {
+            GraphicsDevice.SetRenderTarget(CRTTarget);
+            GraphicsDevice.Clear(Color.Black);
+            _game.CRTEffect.CurrentTechnique = _game.CRTEffect.Techniques["CRT"];
+            _spriteBatch.Begin(
+                SpriteSortMode.Immediate, 
+                BlendState.Opaque, 
+                samplerState: null, 
+                depthStencilState: null, 
+                rasterizerState: null,
+                effect: _game.CRTEffect
+            );
+            _spriteBatch.Draw(SceneRenderTarget, Vector2.Zero, Color.White);
+            _spriteBatch.End();
+
+            GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
+            _spriteBatch.Begin();
+            _spriteBatch.Draw(CRTTarget, Vector2.Zero, Color.White);
+            _spriteBatch.End();
         }
     }
 }
