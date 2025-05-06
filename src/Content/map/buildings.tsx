@@ -18,8 +18,8 @@
   </properties>
   <image source="../Art/Buildings/Mine.png" width="32" height="32"/>
   <objectgroup draworder="index" id="2">
-   <object id="2" x="13.25" y="15.75">
-    <polygon points="0,0 -10.75,3.5 -10.625,8.25 -2.125,10.875 11.75,10.625 16.375,6.625 13.875,2.875 6,0.625"/>
+   <object id="2" x="13.2149" y="16.125">
+    <polygon points="0,0 -11.8399,3.9023 -11.7022,9.19828 -2.34044,12.125 12.9412,11.8463 18.0351,7.38649 15.2817,3.20546 6.60829,0.696839"/>
    </object>
   </objectgroup>
  </tile>

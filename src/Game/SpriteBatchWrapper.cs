@@ -107,6 +107,22 @@ namespace GameLab
             _spriteBatch.Draw(texture, destinationRectangle, null, color, 0, Vector2.Zero, SpriteEffects.None, layer);
         }
 
+        public void Draw(Texture2D texture, Vector2 position, Rectangle sourceRectangle, Color color, float layer = 0.5f)
+        {
+            _spriteBatch.Draw(
+                texture,
+                position,
+                sourceRectangle,
+                color,
+                0,
+                Vector2.Zero,
+                1.0f,
+                SpriteEffects.None,
+                layer
+            );
+        }
+
+
         public void DrawCenter(Texture2D texture, Vector2 position, Color color, float scale = 1.0f, float layer = 0.5f)
         {
             _spriteBatch.Draw(

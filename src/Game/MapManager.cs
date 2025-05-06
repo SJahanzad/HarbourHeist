@@ -58,6 +58,9 @@ namespace GameLab
         public List<float> TextSizes { get; private set; }
         public CollisionLoader CollisionLoader { get; private set; }
 
+        private Dictionary<string, int> _tileSetCollumnCounts;
+        private Dictionary<string, int> _firstGIDs = new Dictionary<string, int>();
+
         public MapManager(GameLabGame game, string mapName, int numNPCs = 0)
         {
             PropertyMap = new Dictionary<int, Dictionary<string, TiledProperty>>();
@@ -77,12 +80,20 @@ namespace GameLab
             Texts = new List<TiledMapPropertyValue>();
             TextPositions = new List<Vector2>();
             TextSizes = new List<float>();
+
+            _tileSetCollumnCounts = new Dictionary<string, int>();
+            _firstGIDs = new Dictionary<string, int>();
             
-            Dictionary<string, int> firstGIDs = new Dictionary<string, int>();
             foreach (var pair in tilesets)
             {
                 int firstGID = pair.Key;
                 var tileset = pair.Value;
+
+                // Get the name of the tileset
+                _firstGIDs[tileset.Name] = firstGID;
+
+                // Get the number of columns in the tileset
+                _tileSetCollumnCounts.Add(tileset.Name, tileset.Columns);
 
                 foreach (var tile in tileset.Tiles)
                 {
@@ -117,6 +128,7 @@ namespace GameLab
             _tiledMap = content.Load<TiledMap>($"map/{_mapName}");
             _tiledMap.GetLayer("prototype").Opacity = 0;
             _tiledMap.GetLayer("buildings").Opacity = 0;
+            _tiledMap.GetLayer("generic-buildings").Opacity = 0;
             _tiledMapRenderer = new TiledMapRenderer(graphics, _tiledMap);
 
             // Get Map width and height
@@ -378,7 +390,6 @@ namespace GameLab
             var buildingLayer = _tiledMap.GetLayer<TiledMapTileLayer>("buildings");
 
             // Go through building layer 
-            // TODO: Hanlde buildings that can be more than 1 tile big
             foreach (var tile in buildingLayer.Tiles)
             {
                 int x = tile.X;
@@ -505,7 +516,10 @@ namespace GameLab
             
                 y -= height - 1; // The y coordinate is the bottom left corner of the building
 
-                var building = new GenericBuilding(_game, x, y, width, height);
+                var localId = gid - _firstGIDs["generic-buildings"];
+                var columnCount = _tileSetCollumnCounts["generic-buildings"];
+
+                var building = new GenericBuilding(_game, x, y, localId % columnCount, localId / columnCount);
 
                 AddBuildingToMap(building, x, y, width, height);
             }
