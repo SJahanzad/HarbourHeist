@@ -255,6 +255,17 @@ namespace GameLab
             _spriteBatch.End();
         }
 
+        public void Apply()
+        {
+            DrawCRT();
+
+            GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
+            _spriteBatch.Begin();
+            _spriteBatch.Draw(CRTTarget, Vector2.Zero, Color.White);
+            _spriteBatch.End();
+        }
+
         public void EndDrawing()
         {
             if (_blurred)
@@ -318,8 +329,6 @@ namespace GameLab
                 GraphicsDevice.SetRenderTarget(SceneRenderTarget);
             }
 
-            DrawCRT();
-
             _blurred = false;
         }
 
@@ -337,12 +346,6 @@ namespace GameLab
                 effect: _game.CRTEffect
             );
             _spriteBatch.Draw(SceneRenderTarget, Vector2.Zero, Color.White);
-            _spriteBatch.End();
-
-            GraphicsDevice.SetRenderTarget(null);
-            GraphicsDevice.Clear(Color.Black);
-            _spriteBatch.Begin();
-            _spriteBatch.Draw(CRTTarget, Vector2.Zero, Color.White);
             _spriteBatch.End();
         }
     }

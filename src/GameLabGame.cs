@@ -409,6 +409,8 @@ namespace GameLab
             UI.Draw();
             spriteBatch.End();
 
+            spriteBatch.Apply();
+
             base.Draw(gameTime);
         }
 
