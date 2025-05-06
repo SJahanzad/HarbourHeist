@@ -185,9 +185,9 @@ namespace GameLab
             }
 
             // Create and load maps
-            MainMapManager = new MapManager(this, "port-gamui");
-            SecondMapManager = new MapManager(this, "island-hop");
-            ThirdMapManager = new MapManager(this, "four-villages");
+            MainMapManager = new MapManager(this, "port-gamui", config.NPC.NumNPCs);
+            SecondMapManager = new MapManager(this, "island-hop", config.NPC.NumNPCs);
+            ThirdMapManager = new MapManager(this, "four-villages", config.NPC.NumNPCs);
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
