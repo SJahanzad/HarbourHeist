@@ -27,6 +27,12 @@ float4 MainPS(PSInput input) : SV_Target
     p *= lerp(1.0, 1.01, r2);
     uv = p * 0.5 + 0.5;
 
+    // check if uv is out of bounds
+    if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1)
+    {
+        return float4(0, 0, 0, 1);
+    }
+
     float4 c = tex2D(s0, uv);
 
     // — scanlines & noise —
