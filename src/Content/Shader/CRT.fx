@@ -1,16 +1,14 @@
 // CRT.fx
 // ———————————————————————————————————————————————————————————————
-// 1) Declare the texture and sampler
 sampler2D s0;
 
-// 2) Your uniforms
 cbuffer CRTParams
 {
     float2 ScreenSize;   // backbuffer size in pixels
     float  Time;         // seconds since start
 }
 
-// 3) Entry point
+// Entry point
 struct PSInput
 {
     float4 Position : SV_POSITION;
@@ -27,6 +25,12 @@ float4 MainPS(PSInput input) : SV_Target
     p *= lerp(1.0, 1.01, r2);
     uv = p * 0.5 + 0.5;
 
+    // check if uv is out of bounds
+    if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1)
+    {
+        return float4(0, 0, 0, 1);
+    }
+
     float4 c = tex2D(s0, uv);
 
     // — scanlines & noise —
@@ -37,7 +41,6 @@ float4 MainPS(PSInput input) : SV_Target
     return c;
 }
 
-// 5) Technique targeting ps_4_0 (or level 9_1 if you need to support older hardware)
 technique CRT
 {
     pass P0
