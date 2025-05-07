@@ -674,6 +674,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/PowerUps/Powerup.png
 
+#begin Art/Buildings/Extras/Bottle.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Buildings/Extras/Bottle.png
+
 #begin Art/PowerUps/Speed.png
 /importer:TextureImporter
 /processor:TextureProcessor

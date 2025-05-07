@@ -90,6 +90,9 @@ namespace GameLab
         public static SpriteSheet BubblesAnimation { get; private set; }
         public static SpriteSheet FishAnimation { get; private set; }
 
+        //Generic
+        public static Texture2D Bottle { get; private set; }
+
         // Shader
         public static Effect BlurEffect { get; private set; }
 
@@ -179,6 +182,8 @@ namespace GameLab
             SpeedAnimation = LoadGenericAnimation(content, "Animations/SpeedAnimation", 5, 0.2f);
             BubblesAnimation = LoadGenericAnimation(content, "Animations/Bubbles", 6, config.Animation.bubblesFrameDuration);
             FishAnimation = LoadGenericAnimation(content, "Animations/Fish", 4, config.Animation.fishFrameDuration);
+
+            Bottle = content.Load<Texture2D>("Art/Buildings/Extras/Bottle");
 
             // Shader
             BlurEffect = content.Load<Effect>("Shader/Blur");
