@@ -144,5 +144,17 @@ namespace GameLab
 
             return _workshopConfigs[workshopType];
         }
+
+        /**
+         * Get the workshop type from an item.
+         */
+        public static WorkshopType GetWorkshopTypeFromItem(Item item) {
+            foreach (var workshop in _workshopConfigs) {
+                if (workshop.Value.Output == item) {
+                    return workshop.Key;
+                }
+            }
+            throw new Exception("Workshop config not found: " + item);
+        }
     }
 }

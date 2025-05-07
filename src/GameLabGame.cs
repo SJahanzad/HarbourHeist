@@ -400,7 +400,8 @@ namespace GameLab
             CurrentMapManager.Draw(gameTime); 
             DrawPlayers(spriteBatch, gameTime);
             PlayerInfo.Draw(spriteBatch, gameTime);
-             
+            CurrentMapManager.HighlightManager.DrawOverlay(gameTime);
+
             spriteBatch.End();
 
             spriteBatch.EndDrawing();

@@ -58,6 +58,9 @@ namespace GameLab
         public List<float> TextSizes { get; private set; }
         public CollisionLoader CollisionLoader { get; private set; }
 
+        public HighlightManager HighlightManager { get; private set; }
+        public Dictionary<WorkshopType, List<Vector2>> WorkshopLocations { get; private set; }
+
         private Dictionary<string, int> _tileSetCollumnCounts;
         private Dictionary<string, int> _firstGIDs = new Dictionary<string, int>();
 
@@ -67,6 +70,8 @@ namespace GameLab
             FixedPowerUps = new HashSet<PowerUpToCollect>();
             PowerUpsToCollect = new List<PowerUpToCollect>();
             AnimationManager = new AnimationManager();
+            HighlightManager = new HighlightManager(game);
+            WorkshopLocations = new Dictionary<WorkshopType, List<Vector2>>();
 
             NumNPCs = numNPCs;
             _mapName = mapName;
@@ -253,6 +258,7 @@ namespace GameLab
             UpdateNPCs(gameTime);
             UpdatePowerups(gameTime);
             UpdateDropped(gameTime);
+            HighlightManager.Update(gameTime);
             AnimationManager.GenerateMapAnimation(Map, gameTime);
             AnimationManager.UpdateAnimations(gameTime);
         }
@@ -429,28 +435,28 @@ namespace GameLab
                 switch (tileName)
                 {
                     case "cooper":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Cooper));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Cooper), this);
                         break;
                     case "well":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Well));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Well), this);
                         break;
                     case "smith":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Smith));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Smith), this);
                         break;
                     case "carpenter":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Carpenter), this);
                         break;
                     case "market":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Market));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Market), this);
                         break;
                     case "fishing_shop":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.FishingShop));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.FishingShop), this);
                         break;
                     case "anchor_smith":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.AnchorSmith));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.AnchorSmith), this);
                         break;
                     case "brewery":
-                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Brewery));
+                        building = new Workshop(_game, x, y, width, height, WorkshopConfigManager.GetConfig(WorkshopType.Brewery), this);
                         break;
                     case "mine":
                         building = new ItemSourceBuilding(_game, x, y, width, height, Item.Iron);
@@ -692,6 +698,49 @@ namespace GameLab
             }
 
             CollisionLoader.LoadCollisions();
+
+            // Add orderlist items to the highlight manager
+            int itemWidth = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            int itemHeight = itemWidth;
+            if (Ship0 != null) {
+                int itemX = (int)OrderListLocations[0].X;
+                int itemY = (int)OrderListLocations[0].Y;
+                itemX -= itemWidth / 2;
+                itemY -= itemHeight / 2;
+                var orderList = new List<Item>(Ship0.OrderList.Keys);
+                for (int i = 0; i < orderList.Count; i++) {
+                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, itemWidth, itemHeight), i);
+                    itemX += itemWidth;
+
+                    var workshop = WorkshopConfigManager.GetWorkshopTypeFromItem(orderList[i]);
+                    var workshopConfig = WorkshopConfigManager.GetConfig(workshop);
+                    int workshopWidth = workshopConfig.Width * Constants.TileSize;
+                    int workshopHeight = workshopConfig.Height * Constants.TileSize;
+                    if (WorkshopLocations.ContainsKey(workshop)) {
+                        foreach (var location in WorkshopLocations[workshop]) {
+                            HighlightManager.AddRectangle(new Rectangle(
+                                (int)location.X * Constants.TileSize - Constants.TileSize / 2, 
+                                (int)location.Y * Constants.TileSize - Constants.TileSize / 2, 
+                                workshopWidth + Constants.TileSize, 
+                                workshopHeight + Constants.TileSize
+                                ), 
+                                i
+                            );
+                        }
+                    }
+                }
+            }
+            if (Ship1 != null) {
+                int itemX = (int)OrderListLocations[1].X;
+                int itemY = (int)OrderListLocations[1].Y;
+                itemX -= itemWidth / 2;
+                itemY -= itemHeight / 2;
+                for (int i = 0; i < Ship1.OrderList.Count; i++) {
+                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, itemWidth, itemHeight), i);
+                    itemX += itemWidth;
+                }
+            }
+            HighlightManager.Start();
         }
 
         public void DeactivateMap()

@@ -78,7 +78,8 @@ namespace GameLab
             int squareY,
             int width,
             int height,
-            WorkshopConfig config
+            WorkshopConfig config,
+            MapManager mapManager = null
         ) : base(game, squareX, squareY, width, height)
         {
             _config = config;
@@ -108,6 +109,13 @@ namespace GameLab
             );
 
             _itemReadyIndicator = new ItemReadyIndicator(game, this);
+
+            if (mapManager != null) {
+                if (!mapManager.WorkshopLocations.ContainsKey(_config.Type)) {
+                    mapManager.WorkshopLocations[_config.Type] = new List<Vector2>();
+                }
+                mapManager.WorkshopLocations[_config.Type].Add(new Vector2(squareX, squareY));
+            }
         }
 
         public override void Update(GameTime gameTime)

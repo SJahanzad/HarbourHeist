@@ -98,7 +98,8 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(itemIconSize * i, 0)
+                    storagePosition + new Vector2(itemIconSize * i, 0),
+                    layer: LayerManager.GetOrderlistItemLayer()
                 );
 
                 // Draw how many more of this item is needed
@@ -115,7 +116,8 @@ namespace GameLab
                     countString,
                     stringPosition + new Vector2(i * itemIconSize, 0),
                     Color.Black,
-                    fontScale
+                    fontScale,
+                    layer: LayerManager.GetOrderlistItemLayer()
                 );
 
                 i++;
