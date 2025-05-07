@@ -1,16 +1,14 @@
 // CRT.fx
 // ———————————————————————————————————————————————————————————————
-// 1) Declare the texture and sampler
 sampler2D s0;
 
-// 2) Your uniforms
 cbuffer CRTParams
 {
     float2 ScreenSize;   // backbuffer size in pixels
     float  Time;         // seconds since start
 }
 
-// 3) Entry point
+// Entry point
 struct PSInput
 {
     float4 Position : SV_POSITION;
@@ -37,7 +35,6 @@ float4 MainPS(PSInput input) : SV_Target
     return c;
 }
 
-// 5) Technique targeting ps_4_0 (or level 9_1 if you need to support older hardware)
 technique CRT
 {
     pass P0
