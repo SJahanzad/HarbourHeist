@@ -88,6 +88,7 @@ namespace GameLab
         public GameState PreviousGameState;
 
         private Dictionary<Item, int> SharedOrderList;
+        public IReadOnlyDictionary<Item,int> CurrentOrderList => SharedOrderList;
 
         // Entities
         public NPC[] NPCs { get; private set; }
@@ -124,11 +125,11 @@ namespace GameLab
             WorkshopConfigManager.Initialize();
             LayerManager.Initialize(this);
 
-            SharedOrderList = Utils.GenerateRandomOrderList();
-            ConfigurationManager.GetConfig().OrderList = SharedOrderList.ToDictionary(
-                kvp => kvp.Key.ToString(),
-                kvp => kvp.Value
-            );
+            // SharedOrderList = Utils.GenerateRandomOrderList();
+            // ConfigurationManager.GetConfig().OrderList = SharedOrderList.ToDictionary(
+            //     kvp => kvp.Key.ToString(),
+            //     kvp => kvp.Value
+            // );
 
             // Set screen size
             if(true) {
@@ -328,6 +329,27 @@ namespace GameLab
                     if (activateMap)
                     {
                         CurrentMapManager.ActivateMap(gameTime);
+
+                        var config = ConfigurationManager.GetConfig();
+
+                        if (config.AllowedOrderItems.TryGetValue(CurrentMapManager.MapName, out var allowedNames)&& allowedNames.Any())
+                        {
+                            var allowedItems = allowedNames
+                            .Select(n => Enum.Parse<Item>(n))
+                            .ToList();
+                            SharedOrderList = Utils.GenerateRandomOrderList(allowedItems);
+                        }
+                        else
+                        {
+                            SharedOrderList = Utils.GenerateRandomOrderList();
+                        }
+                        // update JSON‐backed config so UI/serialization still uses it:
+                        config.OrderList = SharedOrderList.ToDictionary(kvp => kvp.Key.ToString(),kvp => kvp.Value);
+
+                        if (CurrentMapManager.Ship0 != null)
+                            CurrentMapManager.Ship0.SetOrderList(SharedOrderList);
+                        if (CurrentMapManager.Ship1 != null)
+                            CurrentMapManager.Ship1.SetOrderList(SharedOrderList);
                     }
                     if (clearPlayerInventory)
                     {

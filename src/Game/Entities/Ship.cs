@@ -37,10 +37,8 @@ namespace GameLab
             )
         {
 
-            _orderList = Utils.ConvertToEnumDictionary(
-                ConfigurationManager.GetConfig().OrderList
-            );
-            deltaOrderList = _orderList; //track progress on orderlist in both ways
+            _orderList    = new Dictionary<Item,int>();
+            deltaOrderList = new Dictionary<Item,int>();
             
             if (mapName == "tutorial") {
                 _orderList = new Dictionary<Item, int>();
@@ -158,6 +156,17 @@ namespace GameLab
             deltaOrderList[item]--;
 
             return true;
+        }
+
+        public void SetOrderList(Dictionary<Item,int> newList)
+        {
+            _orderList    = new Dictionary<Item,int>(newList);
+            deltaOrderList = new Dictionary<Item,int>(newList);
+            Storage.Clear();
+            foreach (var kvp in newList)
+            {
+                Storage[kvp.Key] = 0;
+            }
         }
         
         public void AddToWorld()
