@@ -19,6 +19,7 @@ namespace GameLab
 
         public bool GotItem;
         public Item GottenItem;
+        public bool IsActive { get; set; } = false;
 
         protected string Character {
             get

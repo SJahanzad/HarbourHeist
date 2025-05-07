@@ -48,7 +48,9 @@ namespace GameLab
             );
             foreach (Player player in Game.Players)
             {
-
+                if (!player.IsActive) 
+                    continue;
+                    
                 if (player.Team.TeamNumber != teamIndex) continue;
 
                 //draw stuff

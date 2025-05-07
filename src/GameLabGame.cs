@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using Microsoft.Xna.Framework.Input;
 
 
 namespace GameLab
@@ -177,8 +178,8 @@ namespace GameLab
             Players = new Player[4];
             // please do not change these following 4 lines, otherwise powerups start breaking:
             Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice, _rlMode);
-            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice, _rlMode);
-            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice, _rlMode);
+            Players[1] = new Player(PlayerIndex.Two, Team1, this, _graphics.GraphicsDevice, _rlMode);
+            Players[2] = new Player(PlayerIndex.Three, Team0, this, _graphics.GraphicsDevice, _rlMode);
             Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice, _rlMode);
 
             if(_rlMode) {
@@ -342,11 +343,22 @@ namespace GameLab
 
         private void UpdatePlayers(GameTime gameTime)
         {
-            foreach (Player player in Players)
-            {
-                player.Update(gameTime);
+            for (int i = 0; i < Players.Length; i++)
+            {   
+                if (i < 2)
+                {
+                    Players[i].IsActive = true;
+                }
+                else
+                {
+                    var pad = GamePad.GetState((PlayerIndex)i);
+                    Players[i].IsActive = pad.IsConnected;
+                }
             }
+            foreach (var player in Players.Where(p => p.IsActive))
+                    player.Update(gameTime);
         }
+
 
         private void UpdateNPCs(GameTime gameTime)
         {
@@ -416,10 +428,8 @@ namespace GameLab
 
         private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            foreach (Player player in Players)
-            {
+            foreach (var player in Players.Where(p => p.IsActive))
                 player.Draw(spriteBatch, gameTime);
-            }
         }
         
         // To ensure players don't take items from the lobby to the game:
