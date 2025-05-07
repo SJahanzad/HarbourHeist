@@ -96,7 +96,7 @@ namespace GameLab
             int i = 0;
             Vector2 storagePosition = startPos;
             Ship teamShip = teamIndex == 0 ? Game.CurrentMapManager.Ship0 : Game.CurrentMapManager.Ship1;
-            var orderList = teamShip._orderList;
+            var orderList = teamShip.OrderList;
             var storage = teamShip.Storage;
 
             foreach (KeyValuePair<Item, int> entry in orderList)
