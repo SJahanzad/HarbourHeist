@@ -14,7 +14,7 @@ namespace GameLab
         // items stored in the ship
         public Dictionary<Item, int> Storage;
 
-        private Dictionary<Item, int> _orderList;
+        public Dictionary<Item, int> _orderList; // for PlayerInfo UI orderlist drawing. change to property
         public Dictionary<Item, int> deltaOrderList;
         public int TeamIndex { get; private set;}
         public bool IsReady { get; set; }

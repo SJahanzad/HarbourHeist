@@ -13,7 +13,7 @@ namespace GameLab
          * Draw an item
          * Note that this function's position input is the *center* of the drawn item
          */
-        public static void Draw(SpriteBatchWrapper spriteBatch, Item item, Vector2 position)
+        public static void Draw(SpriteBatchWrapper spriteBatch, Item item, Vector2 position, float layer = 0.5f)
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
@@ -69,7 +69,8 @@ namespace GameLab
                         itemIconSize,
                         itemIconSize
                     ),
-                    Color.White
+                    Color.White,
+                    layer: layer
                 );
             }
         }

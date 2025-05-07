@@ -60,6 +60,7 @@ namespace GameLab
         public static Texture2D GenericBuildings { get; private set; }
 
         public static Texture2D UI { get; private set; }
+        public static SpriteSheet TutorialBook { get; private set; }
         public static Texture2D PowerUpBackground { get; private set; }
         public static Texture2D Overlay { get; private set; }
         public static Texture2D PickUpFlag { get; private set; }
@@ -151,6 +152,7 @@ namespace GameLab
             Overlay = content.Load<Texture2D>("Art/UI/Overlay");
             PickUpFlag = content.Load<Texture2D>("Art/UI/PickUpFlag");
             DropOffFlag = content.Load<Texture2D>("Art/UI/DropOffFlag");
+            TutorialBook = LoadTutorialBook(content);
 
             // Used for Progress Bar
             Pixel = new Texture2D(game.GraphicsDevice, 1, 1);
@@ -285,6 +287,41 @@ namespace GameLab
                 {
                     builder.AddFrame(regionIndex: i, duration: TimeSpan.FromSeconds(frameTime));
                 }                    
+            });
+            return result;
+        }
+
+        private static SpriteSheet LoadTutorialBook(ContentManager content)
+        {
+            Texture2D texture = content.Load<Texture2D>($"Art/UI/TutorialBook");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/UI/TutorialBook", texture, 114, 64);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/UI/TutorialBook", atlas);
+            result.DefineAnimation("closed", builder =>
+            {
+                builder.IsLooping(false)
+                .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(1.0));        
+            });
+            result.DefineAnimation("open", builder =>
+            {
+                builder.IsLooping(false)
+                .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(1.0))
+                .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(1.0));        
+            });
+            result.DefineAnimation("next_page", builder =>
+            {
+                builder.IsLooping(false)
+                .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.2))
+                .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
+                .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
+                .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(1.0));        
+            });
+            result.DefineAnimation("previous_page", builder =>
+            {
+                builder.IsLooping(false)
+                .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.2))
+                .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
+                .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
+                .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(1.0));        
             });
             return result;
         }
