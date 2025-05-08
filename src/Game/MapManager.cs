@@ -23,6 +23,7 @@ namespace GameLab
         public Vector2[] SpawnLocationsLight { get; private set; }
         public Vector2[] SpawnLocationsDark { get; private set; }
         public Vector2[] OrderListLocations { get; private set; }
+        public Vector2 OrderListItemSize { get; private set; }
         public List<Vector2> FixedPowerupLocations { get; private set; }
         public Building[,] Map { get; private set; }
 
@@ -148,6 +149,12 @@ namespace GameLab
             NumSquaresX = prototypeLayer.Width;
             NumSquaresY = prototypeLayer.Height;
 
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            OrderListItemSize = Vector2.One * itemIconSize * 3;
+            OrderListLocations = new Vector2[2];
+            OrderListLocations[0] = new Vector2(100, PixelHeight - OrderListItemSize.Y);
+            OrderListLocations[1] = new Vector2(PixelWidth - PixelWidth/3 - 50, PixelHeight - OrderListItemSize.Y);
+
             // Set camera zoom and position
             var viewportAdapter = new BoxingViewportAdapter(
                 window,
@@ -176,8 +183,6 @@ namespace GameLab
 
             FixedPowerupLocations = new List<Vector2>();
 
-            OrderListLocations = new Vector2[2];
-
             foreach (var obj in objectLayer.Objects)
             {
                 if (obj.Properties.ContainsKey("Name"))
@@ -205,10 +210,8 @@ namespace GameLab
                             }
                             break;
                         case "orderlist0":
-                            OrderListLocations[0] = location;
                             break;
                         case "orderlist1":
-                            OrderListLocations[1] = location;
                             break;
                         case "powerup":
                             FixedPowerupLocations.Add(location);
@@ -706,9 +709,10 @@ namespace GameLab
             int itemHeight = itemWidth;
             int drawWidth = itemWidth * 2;
             int drawHeight = itemHeight * 2;
+            Vector2 orderListOffset = new Vector2(Art.Font.MeasureString("P#").X + itemWidth * 3.5f, itemHeight);
             if (Ship0 != null) {
-                int itemX = (int)OrderListLocations[0].X;
-                int itemY = (int)OrderListLocations[0].Y;
+                int itemX = (int)OrderListLocations[0].X + (int)orderListOffset.X;
+                int itemY = (int)OrderListLocations[0].Y + (int)orderListOffset.Y;
                 itemX -= drawWidth / 2;
                 itemY -= drawHeight / 2;
                 var orderList = new List<Item>(Ship0.OrderList.Keys);
@@ -735,8 +739,8 @@ namespace GameLab
                 }
             }
             if (Ship1 != null) {
-                int itemX = (int)OrderListLocations[1].X;
-                int itemY = (int)OrderListLocations[1].Y;
+                int itemX = (int)OrderListLocations[1].X + (int)orderListOffset.X;
+                int itemY = (int)OrderListLocations[1].Y + (int)orderListOffset.Y;
                 itemX -= drawWidth / 2;
                 itemY -= drawHeight / 2;
                 for (int i = 0; i < Ship1.OrderList.Count; i++) {
