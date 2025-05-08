@@ -16,7 +16,8 @@ namespace GameLab
 
         public bool IsActive { get; private set; } = false;
 
-        private const float _highlightDuration = 1.5f;
+        private float _highlightDuration;
+        private bool _highlightEnabled;
 
         private float _timer = 0f;
 
@@ -43,11 +44,14 @@ namespace GameLab
 
             _overlayTexture = new Texture2D(_game.GraphicsDevice, 1, 1);
             _overlayTexture.SetData(new Color[] { _overlayColor });
+
+            _highlightDuration = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Duration;
+            _highlightEnabled = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Enabled;
         }
 
         public void Start()
         {
-            if (_rectangles.Count == 0) {
+            if (!_highlightEnabled || _rectangles.Count == 0) {
                 IsActive = false;
                 return;
             }
