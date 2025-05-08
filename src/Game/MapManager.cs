@@ -48,6 +48,7 @@ namespace GameLab
         public AnimationManager AnimationManager { get; private set; }
 
         private string _mapName;
+        public string MapName { get; }
 
         private GameLabGame _game;
 
@@ -78,6 +79,7 @@ namespace GameLab
 
             NumNPCs = numNPCs;
             _mapName = mapName;
+            MapName = mapName;
             _game = game;
 
             _tiledMapCS = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
