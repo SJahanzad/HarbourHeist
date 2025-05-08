@@ -19,6 +19,7 @@ namespace GameLab
 
         public bool GotItem;
         public Item GottenItem;
+        public bool IsActive { get; set; } = false;
 
         protected string Character {
             get
@@ -468,6 +469,10 @@ namespace GameLab
                         {
                             powerUp.Collect(gameTime);
                             PlayerSound("ChestOpen");
+                            //Initiate the power-up getting animation:
+                            SparkleAnimation anim = new(this, gameTime);
+                            Console.WriteLine("reached");
+                            _game.CurrentMapManager.AnimationManager.Animations.Add(anim);
                         }
                     }
                 }

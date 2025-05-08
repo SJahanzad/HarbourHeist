@@ -117,7 +117,8 @@ namespace GameLab
                 // If the random number is less than the cumulative probability, return the corresponding value
                 if (randomValue < cumulativeProbability)
                 {
-                    return powerup.Key;
+                    return PowerUp.InventoryUnion;
+                    //return powerup.Key;
                 }
             }
             return PowerUp.Speed;

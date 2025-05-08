@@ -92,6 +92,7 @@ namespace GameLab
         public static SpriteSheet SpeedAnimation { get; private set; }
         public static SpriteSheet BubblesAnimation { get; private set; }
         public static SpriteSheet FishAnimation { get; private set; }
+        public static SpriteSheet SparkleAnimation { get; private set; }
 
         //Generic
         public static Texture2D Bottle { get; private set; }
@@ -188,6 +189,7 @@ namespace GameLab
             SpeedAnimation = LoadGenericAnimation(content, "Animations/SpeedAnimation", 5, 0.2f);
             BubblesAnimation = LoadGenericAnimation(content, "Animations/Bubbles", 6, config.Animation.bubblesFrameDuration);
             FishAnimation = LoadGenericAnimation(content, "Animations/Fish", 4, config.Animation.fishFrameDuration);
+            SparkleAnimation = LoadGenericAnimation(content, "Animations/SparkleAnimation", 9, 0.2f);
 
             Bottle = content.Load<Texture2D>("Art/Buildings/Extras/Bottle");
 
@@ -269,18 +271,19 @@ namespace GameLab
             result.DefineAnimation("default", builder =>
             {
                 builder.IsLooping(true)
-                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.4))
-                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.4));
+                    .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 1, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 2, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 3, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 4, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 5, duration: TimeSpan.FromSeconds(0.2))
+                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.2));
             });
             result.DefineAnimation("open", builder =>
             {
                 builder.IsLooping(false)
                     .AddFrame(regionIndex: 0, duration: TimeSpan.FromSeconds(0.2))
-                    .AddFrame(regionIndex: 6, duration: TimeSpan.FromSeconds(0.5));
+                    .AddFrame(regionIndex: 7, duration: TimeSpan.FromSeconds(0.5));
             });
 
             return result;

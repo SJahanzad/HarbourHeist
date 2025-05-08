@@ -162,6 +162,17 @@ namespace GameLab
 
             return true;
         }
+
+        public void SetOrderList(Dictionary<Item,int> newList)
+        {
+            OrderList = new Dictionary<Item,int>(newList);
+            deltaOrderList = new Dictionary<Item,int>(newList);
+            Storage.Clear();
+            foreach (var kvp in newList)
+            {
+                Storage[kvp.Key] = 0;
+            }
+        }
         
         public void AddToWorld()
         {

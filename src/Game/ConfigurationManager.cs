@@ -100,7 +100,11 @@ namespace GameLab
             }
 
             // Order list configuration
-            public Dictionary<string, int> OrderList; //convert upon load, otherwise the json load gets messy
+            [JsonProperty("OrderList")]
+            public Dictionary<string, int> OrderList { get; set; }
+
+            [JsonProperty("AllowedOrderItems")]
+            public Dictionary<string, List<string>> AllowedOrderItems { get; set; }
 
             public class NPCConfig {
                 public int NumNPCs { get; set; }

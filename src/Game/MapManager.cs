@@ -48,6 +48,7 @@ namespace GameLab
         public AnimationManager AnimationManager { get; private set; }
 
         private string _mapName;
+        public string MapName { get; }
 
         private GameLabGame _game;
 
@@ -64,6 +65,8 @@ namespace GameLab
 
         private Dictionary<string, int> _tileSetCollumnCounts;
         private Dictionary<string, int> _firstGIDs = new Dictionary<string, int>();
+        
+        public List<Point> NPCTargets { get; private set; }
 
         public MapManager(GameLabGame game, string mapName, int numNPCs = 0)
         {
@@ -76,6 +79,7 @@ namespace GameLab
 
             NumNPCs = numNPCs;
             _mapName = mapName;
+            MapName = mapName;
             _game = game;
 
             _tiledMapCS = new TiledCS.TiledMap($"Content/map/{mapName}.tmx");
@@ -239,7 +243,101 @@ namespace GameLab
             }
 
             ComputeMap(_mapName);
+
+            PrecomputeAllNPCPaths();
         }
+
+        private void PrecomputeAllNPCPaths()
+        {
+            NPCTargets = new List<Point>();
+            for (int x = 0; x < NumSquaresX; x++)
+            {
+                for (int y = 0; y < NumSquaresY; y++)
+                {
+                    if (Map[y, x] is InteractiveBuilding)
+                    {
+                        NPCTargets.Add(new Point(x, y));
+                    }
+                }
+            }
+
+        }
+
+        // private void ComputeNPCTargets(int startX, int startY)
+        // {
+        //     var start = new Point(startX, startY);
+        //
+        //     // BFS from start location
+        //     var targets = new List<Point>();
+        //
+        //     bool[,] visited = new bool[Map.GetLength(0), Map.GetLength(1)];
+        //     var queue = new Queue<Point>();
+        //     int distance = 0;
+        //     int[,] distances = new int[Map.GetLength(0), Map.GetLength(1)];
+        //     Point[,] previousPoints = new Point[Map.GetLength(0), Map.GetLength(1)];
+        //
+        //     queue.Enqueue(start);
+        //
+        //     while (queue.Count != 0)
+        //     {
+        //         var nextQueue = new Queue<Point>();
+        //
+        //         while (queue.Count != 0)
+        //         {
+        //             var current = queue.Dequeue();
+        //
+        //             int currX = current.X;
+        //             int currY = current.Y;
+        //             
+        //             visited[currY, currX] = true;
+        //             distances[currY, currX] = distance;
+        //             _targets[currY, currX] = ref targets;
+        //
+        //             // Check if the current building is interactive
+        //             if (Map[currY, currX] is InteractiveBuilding)
+        //             {
+        //                 targets.Add(current);
+        //             }
+        //
+        //             if (Map[currY, currX].Solid)
+        //             {
+        //                 continue;
+        //             }
+        //
+        //             for (int deltaX = -1; deltaX <= 1; deltaX++) 
+        //             {
+        //                 for (int deltaY = -1; deltaY <= 1; deltaY++)
+        //                 {
+        //                     if (Math.Abs(deltaX) + Math.Abs(deltaY) != 1)
+        //                     {
+        //                         continue;
+        //                     }
+        //
+        //                     var newX = currX + deltaX;
+        //                     var newY = currY + deltaY;
+        //
+        //                     if (
+        //                         newX >= Map.GetLength(1) ||
+        //                         newX < 0 ||
+        //                         newY >= Map.GetLength(0) ||
+        //                         newY < 0 ||
+        //                         visited[newY, newX]
+        //                     )
+        //                     {
+        //                         continue;
+        //                     }
+        //
+        //                     var newPoint = new Point(newX, newY);
+        //                     nextQueue.Enqueue(newPoint);
+        //                     previousPoints[newY, newX] = current;
+        //                 }
+        //             }
+        //         }
+        //
+        //         queue = nextQueue;
+        //         distance++;
+        //     }
+        // }
 
         /**
          * Update the map and all the buildings on it.
@@ -669,27 +767,11 @@ namespace GameLab
 
             // NPCs
             NPCs = new NPC[NumNPCs];
-            Random random = new Random();
 
             for (int i = 0; i < NumNPCs; i++)
             {
-                int x = random.Next(NumSquaresX);
-                int y = random.Next(NumSquaresY);
-
-                while (
-                    Map[y, x].Solid ||
-                    x == 0 ||
-                    x == NumSquaresX - 1 ||
-                    y == 0 ||
-                    y == NumSquaresY - 1
-                )
-                {
-                    x = random.Next(NumSquaresX);
-                    y = random.Next(NumSquaresY);
-                }
-
                 NPCs[i] = new NPC(_game, Map);
-                NPCs[i].AddToWorld(new Vector2(x, y));
+                NPCs[i].AddToWorld(FindNPCSpawnLocation());
             }
 
             // Add fixed powerups
@@ -754,6 +836,28 @@ namespace GameLab
         public void DeactivateMap()
         {
             _game.World.Clear();
+        }
+
+        public Vector2 FindNPCSpawnLocation()
+        {
+            Random random = new Random();
+
+            int x = random.Next(NumSquaresX);
+            int y = random.Next(NumSquaresY);
+
+            while (
+                Map[y, x].Solid ||
+                x == 0 ||
+                x == NumSquaresX - 1 ||
+                y == 0 ||
+                y == NumSquaresY - 1
+            )
+            {
+                x = random.Next(NumSquaresX);
+                y = random.Next(NumSquaresY);
+            }
+
+            return new Vector2(x, y);
         }
     }
 }

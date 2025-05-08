@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using Microsoft.Xna.Framework.Input;
 
 
 namespace GameLab
@@ -87,6 +88,7 @@ namespace GameLab
         public GameState PreviousGameState;
 
         private Dictionary<Item, int> SharedOrderList;
+        public IReadOnlyDictionary<Item,int> CurrentOrderList => SharedOrderList;
 
         // Entities
         public NPC[] NPCs { get; private set; }
@@ -125,11 +127,11 @@ namespace GameLab
             WorkshopConfigManager.Initialize();
             LayerManager.Initialize(this);
 
-            SharedOrderList = Utils.GenerateRandomOrderList();
-            ConfigurationManager.GetConfig().OrderList = SharedOrderList.ToDictionary(
-                kvp => kvp.Key.ToString(),
-                kvp => kvp.Value
-            );
+            // SharedOrderList = Utils.GenerateRandomOrderList();
+            // ConfigurationManager.GetConfig().OrderList = SharedOrderList.ToDictionary(
+            //     kvp => kvp.Key.ToString(),
+            //     kvp => kvp.Value
+            // );
 
             // Set screen size
             if(true) {
@@ -179,8 +181,8 @@ namespace GameLab
             Players = new Player[4];
             // please do not change these following 4 lines, otherwise powerups start breaking:
             Players[0] = new Player(PlayerIndex.One, Team0, this, _graphics.GraphicsDevice, _rlMode);
-            Players[1] = new Player(PlayerIndex.Two, Team0, this, _graphics.GraphicsDevice, _rlMode);
-            Players[2] = new Player(PlayerIndex.Three, Team1, this, _graphics.GraphicsDevice, _rlMode);
+            Players[1] = new Player(PlayerIndex.Two, Team1, this, _graphics.GraphicsDevice, _rlMode);
+            Players[2] = new Player(PlayerIndex.Three, Team0, this, _graphics.GraphicsDevice, _rlMode);
             Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice, _rlMode);
 
             if(_rlMode) {
@@ -332,6 +334,27 @@ namespace GameLab
                     if (activateMap)
                     {
                         CurrentMapManager.ActivateMap(gameTime);
+
+                        var config = ConfigurationManager.GetConfig();
+
+                        if (config.AllowedOrderItems.TryGetValue(CurrentMapManager.MapName, out var allowedNames)&& allowedNames.Any())
+                        {
+                            var allowedItems = allowedNames
+                            .Select(n => Enum.Parse<Item>(n))
+                            .ToList();
+                            SharedOrderList = Utils.GenerateRandomOrderList(allowedItems);
+                        }
+                        else
+                        {
+                            SharedOrderList = Utils.GenerateRandomOrderList();
+                        }
+                        // update JSON‐backed config so UI/serialization still uses it:
+                        config.OrderList = SharedOrderList.ToDictionary(kvp => kvp.Key.ToString(),kvp => kvp.Value);
+
+                        if (CurrentMapManager.Ship0 != null)
+                            CurrentMapManager.Ship0.SetOrderList(SharedOrderList);
+                        if (CurrentMapManager.Ship1 != null)
+                            CurrentMapManager.Ship1.SetOrderList(SharedOrderList);
                     }
                     if (clearPlayerInventory)
                     {
@@ -347,11 +370,22 @@ namespace GameLab
 
         private void UpdatePlayers(GameTime gameTime)
         {
-            foreach (Player player in Players)
-            {
-                player.Update(gameTime);
+            for (int i = 0; i < Players.Length; i++)
+            {   
+                if (i < 2)
+                {
+                    Players[i].IsActive = true;
+                }
+                else
+                {
+                    var pad = GamePad.GetState((PlayerIndex)i);
+                    Players[i].IsActive = pad.IsConnected;
+                }
             }
+            foreach (var player in Players.Where(p => p.IsActive))
+                    player.Update(gameTime);
         }
+
 
         private void UpdateNPCs(GameTime gameTime)
         {
@@ -423,10 +457,8 @@ namespace GameLab
 
         private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            foreach (Player player in Players)
-            {
+            foreach (var player in Players.Where(p => p.IsActive))
                 player.Draw(spriteBatch, gameTime);
-            }
         }
         
         // To ensure players don't take items from the lobby to the game:
