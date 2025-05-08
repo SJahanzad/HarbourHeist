@@ -101,7 +101,9 @@ namespace GameLab
 
         public GameLabGame()
         {
-            _graphics = new GraphicsDeviceManager(this);
+            _graphics = new GraphicsDeviceManager(this) {
+                PreferredDepthStencilFormat = DepthFormat.Depth24Stencil8
+            };
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
             UI = new UI(this);
@@ -209,7 +211,10 @@ namespace GameLab
             int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
 
             SceneRenderTarget = new RenderTarget2D(
-                GraphicsDevice, width, height
+                GraphicsDevice, width, height,
+                false,
+                SurfaceFormat.Color,
+                DepthFormat.Depth24Stencil8
             );
 
             CRTEffect = Content.Load<Effect>("Shader/CRT");
@@ -400,7 +405,7 @@ namespace GameLab
             CurrentMapManager.Draw(gameTime); 
             DrawPlayers(spriteBatch, gameTime);
             PlayerInfo.Draw(spriteBatch, gameTime);
-             
+
             spriteBatch.End();
 
             spriteBatch.EndDrawing();
@@ -410,6 +415,8 @@ namespace GameLab
             spriteBatch.End();
 
             spriteBatch.Apply();
+
+            CurrentMapManager.HighlightManager.DrawOverlay(gameTime);
 
             base.Draw(gameTime);
         }

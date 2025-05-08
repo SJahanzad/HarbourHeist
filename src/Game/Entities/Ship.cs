@@ -14,7 +14,7 @@ namespace GameLab
         // items stored in the ship
         public Dictionary<Item, int> Storage;
 
-        public Dictionary<Item, int> _orderList; // for PlayerInfo UI orderlist drawing. change to property
+        public Dictionary<Item, int> OrderList; // for PlayerInfo UI orderlist drawing. change to property
         public Dictionary<Item, int> deltaOrderList;
         public int TeamIndex { get; private set;}
         public bool IsReady { get; set; }
@@ -37,19 +37,19 @@ namespace GameLab
             )
         {
 
-            _orderList = Utils.ConvertToEnumDictionary(
+            OrderList = Utils.ConvertToEnumDictionary(
                 ConfigurationManager.GetConfig().OrderList
             );
-            deltaOrderList = _orderList; //track progress on orderlist in both ways
+            deltaOrderList = OrderList; //track progress on orderlist in both ways
             
             if (mapName == "tutorial") {
-                _orderList = new Dictionary<Item, int>();
-                _orderList[Item.EmptyBarrel] = 2;
+                OrderList = new Dictionary<Item, int>();
+                OrderList[Item.EmptyBarrel] = 2;
             }
             
             Storage = new Dictionary<Item, int>();
 
-            foreach (Item item in _orderList.Keys)
+            foreach (Item item in OrderList.Keys)
             {
                 Storage[item] = 0;
             }
@@ -62,7 +62,7 @@ namespace GameLab
         public override void Update(GameTime gameTime) {
             
             //Check if all orders are satisfied
-            IsReady = _orderList.All(kvp => Storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
+            IsReady = OrderList.All(kvp => Storage.TryGetValue(kvp.Key, out int value) && value >= kvp.Value);
             AnimatedSprite.Update(gameTime);
         }
 
@@ -89,7 +89,7 @@ namespace GameLab
                 storagePosition = position + new Vector2(itemIconSize, itemIconSize);
             }
 
-            foreach (KeyValuePair<Item, int> entry in _orderList)
+            foreach (KeyValuePair<Item, int> entry in OrderList)
             {
                 Item item = entry.Key;
                 int requiredCount = entry.Value;
@@ -99,7 +99,8 @@ namespace GameLab
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition + new Vector2(itemIconSize * i, 0)
+                    storagePosition + new Vector2(itemIconSize * i, 0),
+                    layer: LayerManager.GetOrderlistItemLayer()
                 );
 
                 // Draw how many more of this item is needed
@@ -116,7 +117,8 @@ namespace GameLab
                     countString,
                     stringPosition + new Vector2(i * itemIconSize, 0),
                     Color.Black,
-                    fontScale
+                    fontScale,
+                    layer: LayerManager.GetOrderlistItemLayer()
                 );
 
                 i++;

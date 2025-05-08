@@ -237,18 +237,29 @@ namespace GameLab
             GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
         }
 
-        public void Begin(Effect effect = null)
+        public void Begin(
+            Effect effect = null,
+            SpriteSortMode sortMode = SpriteSortMode.FrontToBack,
+            BlendState blendState = null,
+            DepthStencilState depthStencilState = null,
+            RasterizerState rasterizerState = null,
+            bool useViewMatrix = true
+        )
         {
-            
+            if (blendState == null) {
+                blendState = BlendState.AlphaBlend;
+            }
             _spriteBatch.Begin(
-                sortMode: SpriteSortMode.FrontToBack,
+                sortMode: sortMode,
                 samplerState: SamplerState.PointClamp,
-                blendState: BlendState.AlphaBlend,
-                transformMatrix: _camera.GetViewMatrix(),
-                effect: effect
+                blendState: blendState,
+                transformMatrix: useViewMatrix ? _camera.GetViewMatrix() : null,
+                effect: effect,
+                depthStencilState: depthStencilState,
+                rasterizerState: rasterizerState
             );
         }
-        
+
         
         public void End()
         {

@@ -58,6 +58,16 @@ namespace GameLab
             return EmbeddedUILayer2;
         }
 
+        public static float GetOrderlistItemLayer()
+        {
+            return EmbeddedUILayer4;
+        }
+
+        public static float GetItemHighlightLayer()
+        {
+            return GetOrderlistItemLayer() - 0.001f;
+        }
+
         public static float GetItemReadyIndicatorLayer()
         {
             return ItemReadyIndicatorLayer;

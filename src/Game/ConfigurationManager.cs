@@ -47,6 +47,14 @@ namespace GameLab
                 }
 
                 public IteamReadyIndicatorConfig ItemReadyIndicator { get; set; }
+
+                public class WorkshopSpotlightConfig
+                {
+                    public bool Enabled { get; set; }
+                    public float Duration { get; set; }
+                }
+
+                public WorkshopSpotlightConfig WorkshopSpotlight { get; set; }
             }
 
             public class AudioConfig

@@ -15,15 +15,11 @@ namespace GameLab
 
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
-            Vector2 size = Vector2.One*itemIconSize*3;
-            int screenHeight = Game.CurrentMapManager.PixelHeight;
-            int screenWidth = Game.CurrentMapManager.PixelWidth;
-            Vector2 position1 = new Vector2(100, screenHeight - size.Y);
-            Vector2 position2 = new Vector2(screenWidth - screenWidth/3 - 50, screenHeight - size.Y);
             int scrollLength = Game.GameState == GameState.Lobby ? 0 : 2;
-            DrawUI(spriteBatch, 0, position1, size, scrollLength);
-            DrawUI(spriteBatch, 1, position2, size, scrollLength);
+            Vector2 position1 = Game.CurrentMapManager.OrderListLocations[0];
+            Vector2 position2 = Game.CurrentMapManager.OrderListLocations[1];
+            DrawUI(spriteBatch, 0, position1, Game.CurrentMapManager.OrderListItemSize, scrollLength);
+            DrawUI(spriteBatch, 1, position2, Game.CurrentMapManager.OrderListItemSize, scrollLength);
         }
 
         private void DrawUI(SpriteBatchWrapper spriteBatch, int teamIndex, Vector2 backgroundPosition, Vector2 backgroundSize, int scrollLength)
@@ -111,7 +107,7 @@ namespace GameLab
             // Draw items in ship storage
             int i = 0;
             Ship teamShip = teamIndex == 0 ? Game.CurrentMapManager.Ship0 : Game.CurrentMapManager.Ship1;
-            var orderList = teamShip._orderList;
+            var orderList = teamShip.OrderList;
             var storage = teamShip.Storage;
 
             foreach (KeyValuePair<Item, int> entry in orderList)
