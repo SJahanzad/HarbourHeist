@@ -158,7 +158,11 @@ namespace GameLab
 
         public bool MenuDownPressed()
         {
-            return IsButtonPressed(Keys.Down);
+            if(IsButtonPressed(Keys.Down)) {
+                Console.WriteLine("Input Received: Down");
+                return true;
+            }
+            return false;
         }
 
         public bool MenuSelectPressed()
@@ -169,6 +173,15 @@ namespace GameLab
         public bool MenuBackPressed()
         {
             return IsButtonPressed(Keys.Escape);
+        }
+
+        public bool MenuLeftPressed()
+        {
+            return IsButtonPressed(Keys.Left);
+        }
+        public bool MenuRightPressed()
+        {
+            return IsButtonPressed(Keys.Right);
         }
     }
 }

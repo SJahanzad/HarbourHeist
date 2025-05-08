@@ -38,5 +38,7 @@ namespace GameLab
         public bool MenuDownPressed();
         public bool MenuSelectPressed();
         public bool MenuBackPressed();
+        public bool MenuLeftPressed();
+        public bool MenuRightPressed();
     }
 }

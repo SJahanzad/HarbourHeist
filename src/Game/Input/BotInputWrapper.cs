@@ -153,5 +153,13 @@ namespace GameLab
         {
             return false;
         }
+        public bool MenuRightPressed()
+        {
+            return false;
+        }
+        public bool MenuLeftPressed()
+        {
+            return false;
+        }
     }
 }

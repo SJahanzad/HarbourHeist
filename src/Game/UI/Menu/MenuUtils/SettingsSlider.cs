@@ -33,10 +33,9 @@ namespace GameLab
 
             Slider.ValueChanged += (s, e) =>
             {
-                Slider.Value = SnapToStep(Slider.Value); // Snap
+                Slider.Value = SnapToStep(Slider.Value); 
                 Label.Text = $"{_labelText}: {Slider.Value:F0}";
 
-                // Custom callback (e.g., update game state)
                 OnValueChanged?.Invoke(Slider.Value);
             };
 
@@ -50,10 +49,32 @@ namespace GameLab
             Container = panel;
         }
 
+        public void Left()
+        {
+            if (Slider.Value > Slider.Minimum)
+            {
+                Slider.Value = SnapToStep(Slider.Value - _stepSize);
+            }
+        }
+
+        public void Right()
+        {
+            if (Slider.Value < Slider.Maximum)
+            {
+                Slider.Value = SnapToStep(Slider.Value + _stepSize);
+            }
+        }
+
         private float SnapToStep(float value)
         {
             return (float)Math.Round(value / _stepSize) * _stepSize;
         }
+
+        public void HighlightText(bool isHighlighted)
+        {
+            Label.TextColor = isHighlighted ? Color.Yellow : Color.White;
+        }
+
 
         public float Value => Slider.Value;
     }

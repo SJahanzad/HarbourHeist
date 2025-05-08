@@ -20,6 +20,7 @@ namespace GameLab
         public UI UI { get; set; }
         private SettingsSlider _musicVolumeSlider;
         private SettingsSlider _fxVolumeSlider;
+        private SettingsSlider _selectedSlider;
 
         public SettingsMenu(UI ui)
         {
@@ -61,15 +62,39 @@ namespace GameLab
             mainPanel.Widgets.Add(_musicVolumeSlider.Container);
             mainPanel.Widgets.Add(_fxVolumeSlider.Container);
 
+            // init selected slider
+            _selectedSlider = _musicVolumeSlider;
+            _selectedSlider.HighlightText(true);
+
             Window.Content = mainPanel;
         }
 
+        public void Up() {
+            if(_selectedSlider == _fxVolumeSlider)
+                changeSelectedSlider(_musicVolumeSlider);
+        }
 
+        public void Down() {
+            if(_selectedSlider == _musicVolumeSlider)
+                changeSelectedSlider(_fxVolumeSlider);
+        }
 
+        public void changeSelectedSlider(SettingsSlider NewSelectedSlider) {
+            _selectedSlider.HighlightText(false);
+            _selectedSlider = NewSelectedSlider;
+            _selectedSlider.HighlightText(true);
+        }
         public void Draw() { }
-        public void Update() {
-
-
+        public void Update()
+        {
+            if ( AllPlayerInput.MenuLeftPressed() )
+                _selectedSlider.Left();  
+            else if ( AllPlayerInput.MenuRightPressed() )
+                _selectedSlider.Right();  
+            else if ( AllPlayerInput.MenuDownPressed() ) 
+                Down();
+            else if ( AllPlayerInput.MenuUpPressed() )
+                Up();
         }
     }
 }

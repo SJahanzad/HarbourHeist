@@ -1,3 +1,6 @@
+using System;
+using Microsoft.Xna.Framework;
+
 namespace GameLab
 {
     public class LobbyPauseMenu : Menu
@@ -55,6 +58,12 @@ namespace GameLab
             _optionsMenu.Initialize();
             _settingsMenu.Initialize();
             base.Initialize(buttons, onEscapePressed);
+        }
+        public void Update(GameTime gameTime)
+        {
+            base.Update(gameTime); 
+            if (_panel.Widgets.Contains(_settingsMenu.Window))
+                _settingsMenu.Update();
         }
     }
 }

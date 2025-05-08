@@ -17,9 +17,11 @@ namespace GameLab
         private const Buttons USE_POWER_UP_KEY = Buttons.LeftTrigger;
         private const Buttons MENU_UP_KEY = Buttons.DPadUp;
         private const Buttons MENU_DOWN_KEY = Buttons.DPadDown;
+        private const Buttons MENU_LEFT_KEY = Buttons.DPadLeft;
+        private const Buttons MENU_RIGHT_KEY = Buttons.DPadRight;
         private const Buttons MENU_SELECT_KEY = Buttons.A;
         private const Buttons MENU_BACK_KEY = Buttons.Start;
-        
+
         // State variables
         private GamePadState _currentState;
         private GamePadState _oldState;
@@ -187,5 +189,13 @@ namespace GameLab
             return IsButtonPressed(MENU_BACK_KEY);
         }
 
+        public bool MenuLeftPressed()
+        {
+            return IsButtonPressed(MENU_LEFT_KEY);
+        }
+        public bool MenuRightPressed()
+        {
+            return IsButtonPressed(MENU_RIGHT_KEY);
+        }
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using System;
 
 namespace GameLab
 {
@@ -53,6 +54,28 @@ namespace GameLab
             foreach (var input in _inputs)
             {
                 if (input.MenuDownPressed())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        public static bool MenuRightPressed()
+        {
+            foreach (var input in _inputs)
+            {
+                if (input.MenuRightPressed())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        public static bool MenuLeftPressed()
+        {
+            foreach (var input in _inputs)
+            {
+                if (input.MenuLeftPressed())
                 {
                     return true;
                 }
