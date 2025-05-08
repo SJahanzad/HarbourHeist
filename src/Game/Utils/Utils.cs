@@ -260,9 +260,9 @@ namespace GameLab
                                 .ToList();
             var result = new Dictionary<Item, int>();
 
-            int minTotal    = 6;
-            int maxTotal    = 10;
-            int minPerItem  = 1;
+            int minTotal    = 9;
+            int maxTotal    = 11;
+            int minPerItem  = 0;
             int maxPerItem  = 3;
             var random      = new Random();
 
@@ -270,7 +270,7 @@ namespace GameLab
             foreach (var name in itemNames)
             {
                 var item = (Item)Enum.Parse(typeof(Item), name);
-                result[item] = 1;
+                result[item] = minPerItem;
             }
 
             int total = result.Values.Sum();
