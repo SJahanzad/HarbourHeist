@@ -69,7 +69,7 @@ namespace GameLab
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             //Draw ship
-            base.DrawAnimated(spriteBatch, AnimatedSprite);   
+            base.DrawAnimated(spriteBatch, AnimatedSprite, layer: LayerManager.GetEntityLayer(new Vector2(SquareX, SquareY) * Constants.TileSize));   
         }
 
         private void DrawOrder(SpriteBatchWrapper spriteBatch){
@@ -161,6 +161,17 @@ namespace GameLab
             deltaOrderList[item]--;
 
             return true;
+        }
+
+        public void SetOrderList(Dictionary<Item,int> newList)
+        {
+            OrderList = new Dictionary<Item,int>(newList);
+            deltaOrderList = new Dictionary<Item,int>(newList);
+            Storage.Clear();
+            foreach (var kvp in newList)
+            {
+                Storage[kvp.Key] = 0;
+            }
         }
         
         public void AddToWorld()

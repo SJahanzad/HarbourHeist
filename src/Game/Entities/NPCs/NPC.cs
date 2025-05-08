@@ -46,6 +46,7 @@ namespace GameLab
         private Vector2? _target;
         private Vector2? _futurePosition;
         private Vector2? _normalPoint;
+        private int _pathsComputed = 0;
 
         public NPC(GameLabGame game, Building[,] map) : base(game)
         {
@@ -67,36 +68,39 @@ namespace GameLab
         private float _lastStateChangeTime = 0; 
         private State _state = State.FollowingPath;
 
-        private Dictionary<Tuple<int, int>, double> _distances = new Dictionary<Tuple<int, int>, double>();
+        private Dictionary<Point, double> _distances = new Dictionary<Point, double>();
 
         public void Update(GameTime gameTime)
         {
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
 
-            if (currentTime - _lastPositionUpdateTime > 2f)
+            if (currentTime - _lastPositionUpdateTime > 3f)
             {
+                // Check if NPC is stuck
+                if (
+                    _state == State.FollowingPath &&
+                    Vector2.DistanceSquared(_positionLastSecond, PhysicsPosition) < 1f 
+                )
+                {
+                    ComputePathOrRespawn();
+                }
+
                 // Update position
                 _positionLastSecond = PhysicsPosition;
                 _lastPositionUpdateTime = currentTime;
+
             }
 
             if (_state == State.FollowingPath)
             {
                 // Check if not moving enough
                 var deltaTime = currentTime - _lastPositionUpdateTime;
-                if (
-                    Vector2.DistanceSquared(_positionLastSecond, PhysicsPosition) < 0.01f * deltaTime &&
-                    currentTime - _lastStateChangeTime > 2f
-                )
+
+                if (_path == null)
                 {
-                    // Compute new path
-                    ComputePath();
+                    ComputePathOrRespawn();
                 }
 
-                while (_path == null || _path.Segments.Count == 0)
-                {
-                    ComputePath();
-                }
 
                 var followForce = Follow(_path);
                 _body.ApplyForce(Utils.ToPhysicsVector(followForce));
@@ -119,10 +123,8 @@ namespace GameLab
                 if (currentTime- _lastStateChangeTime > 2f)
                 {
                     _state = State.FollowingPath;
-                    ComputePath();
+                    ComputePathOrRespawn();
                 }
-
-                
             }
 
             // var avoidForce = AvoidCollisions();
@@ -236,6 +238,13 @@ namespace GameLab
                 distance -= Vector2.Distance(startPoint, targetSegment.End);
                 startPoint = targetSegment.Start;
                 targetPoint = targetSegment.Start + targetSegment.Direction * distance;
+
+                // Move to the right side of the path
+                var normalVector = new Vector2(
+                    targetSegment.Direction.Y,
+                    -targetSegment.Direction.X
+                );
+                targetPoint += normalVector * path.Radius;
             }
 
             _target = targetPoint;
@@ -344,7 +353,7 @@ namespace GameLab
                     var coords = kvp.Key;
                     var distance = kvp.Value;
 
-                    Vector2 position = SquareCoordsToLocation(coords.Item1, coords.Item2);
+                    Vector2 position = SquareCoordsToLocation(coords.X, coords.Y);
                     var distanceRounded = Math.Round(distance, 1);
                     spriteBatch.DrawString(
                         Art.Font,
@@ -391,81 +400,56 @@ namespace GameLab
 
         private void ComputePath()
         {
+            _pathsComputed++;
+
             // Compute current location
             int startX = (int)Position.X / Constants.TileSize;
             int startY = (int)Position.Y / Constants.TileSize;
 
-            Tuple<int, int> start = new Tuple<int, int>(startX, startY);
+            var start = new Point(startX, startY);
 
             // Pick a target building
             Random random = new Random();
-            int targetX = startX;
-            int targetY = startY;
 
-            Building targetInteractiveBuilding = null;
+            var targets = _game.CurrentMapManager.NPCTargets;
+            var target = targets[random.Next(targets.Count)];
 
-            do
-            {
-                // Avoid targets on the edge of the map
-                targetX = random.Next(_map.GetLength(1) - 2) + 1;
-                targetY = random.Next(_map.GetLength(0) - 2) + 1;
-
-                targetInteractiveBuilding = null;
-                if (_map[targetY + 1, targetX] is InteractiveBuilding)
-                {
-                    targetInteractiveBuilding = _map[targetY + 1, targetX];
-                }
-                else if (_map[targetY - 1, targetX] is InteractiveBuilding)
-                {
-                    targetInteractiveBuilding = _map[targetY - 1, targetX];
-                }
-                else if (_map[targetY, targetX + 1] is InteractiveBuilding)
-                {
-                    targetInteractiveBuilding = _map[targetY, targetX + 1];
-                }
-                else if (_map[targetY, targetX - 1] is InteractiveBuilding)
-                {
-                    targetInteractiveBuilding = _map[targetY, targetX - 1];
-                }
-            }
+            // Don't pick target that is too close
             while (
-                (targetX == startX && targetY == startY) ||
-                _map[targetY, targetX].Solid ||
-                targetInteractiveBuilding == null
-            );
-            
-            var target = new Tuple<int, int>(targetX, targetY);
+                Math.Abs(startX - target.X) + Math.Abs(startY - target.Y) < 2
+            )
+            {
+                target = targets[random.Next(targets.Count)];
+            }
 
             // Compute path using Dijkstra's algorithm
-            var queue = new PriorityQueue<Tuple<int, int>, double>();
+            var queue = new PriorityQueue<Point, double>();
 
-            var previous = new Dictionary<Tuple<int, int>, Tuple<int, int>>();
-            var distance = new Dictionary<Tuple<int, int>, double>();
+            var previous = new Dictionary<Point, Point>();
+            var distance = new Dictionary<Point, double>();
 
             // Initialize distances and previous nodes
             distance[start] = 0;
             queue.Enqueue(start, 0);
 
+            bool found = false;
+
             // Dijkstra's algorithm
             while (queue.Count > 0)
             {
                 var current = queue.Dequeue();
-                int currX = current.Item1;
-                int currY = current.Item2;
+                int currX = current.X;
+                int currY = current.Y;
 
                 if (current.Equals(target))
                 {
+                    found = true;
                     break;
                 }
 
-                // Check if you're next to the target interactive building
-                if (
-                    Math.Abs(currX - targetInteractiveBuilding.SquareX) + 
-                    Math.Abs(currX - targetInteractiveBuilding.SquareY) == 1
-                )
+                if (_map[currY, currX].Solid)
                 {
-                    target = current;
-                    break;
+                    continue;
                 }
 
                 for (int deltaX = -1; deltaX <= 1; deltaX++)
@@ -481,26 +465,13 @@ namespace GameLab
                             neighbourX < 0 ||
                             neighbourY >= _map.GetLength(0) ||
                             neighbourY < 0 ||
-                            _map[neighbourY, neighbourX].Solid ||
-                            (deltaX == 0 && deltaY == 0)
+                            Math.Abs(deltaX) + Math.Abs(deltaY) != 1
                         )
                         {
                             continue;
                         }
 
-                        // If going diagonally, check whether the path is blocked
-                        if (Math.Abs(deltaX) + Math.Abs(deltaY) == 2)
-                        {
-                            if (
-                                _map[currY, neighbourX].Solid ||
-                                _map[neighbourY, currX].Solid
-                            )
-                            {
-                                continue;
-                            }
-                        }
-
-                        var neighbour = new Tuple<int, int>(neighbourX, neighbourY);
+                        var neighbour = new Point(neighbourX, neighbourY);
                         double additionalCost = Math.Sqrt(deltaX * deltaX + deltaY * deltaY);
 
                         double alt = distance[current] + additionalCost;
@@ -516,21 +487,22 @@ namespace GameLab
                 }
             }
 
+            if (!found)
+            {
+                _path = null;
+                return;
+            }
+
             _distances = distance;
 
             // Reconstruct path
             var points = new Deque<Vector2>();
 
-            var curr = target;
+            var curr = previous[target];
             while (curr != start)
             {
-                if (!previous.ContainsKey(curr))
-                {
-                    return;
-                }
-
                 var prev = previous[curr];
-                points.AddToFront(new Vector2(curr.Item1 + 0.5f, curr.Item2 + 0.5f));
+                points.AddToFront(new Vector2(curr.X + 0.5f, curr.Y + 0.5f));
                 curr = prev;
             }
 
@@ -540,14 +512,22 @@ namespace GameLab
                 pointsList.Add(point);
             }
 
-            if (pointsList.Count == 0)
+            _path = new NPCPath(pointsList, 0.25f);
+        }
+        
+        private void ComputePathOrRespawn()
+        {
+            ComputePath();
+            while (_path == null || _path.Segments.Count == 0)
             {
-                return;
+                Respawn();
+                ComputePath();
             }
+        }
 
-            // TODO: Get radius from config
-            _path = new NPCPath(pointsList, 0.5f);
-
+        private void Respawn()
+        {
+            PhysicsPosition = _game.CurrentMapManager.FindNPCSpawnLocation();
         }
 
         private Vector2 SquareCoordsToLocation(int x, int y)

@@ -31,7 +31,7 @@
   </properties>
   <image source="../Art/Ship/ShipDark.png" width="512" height="64"/>
   <objectgroup draworder="index" id="2">
-   <object id="1" x="14.8402" y="40.0278">
+   <object id="1" x="15" y="8">
     <polygon points="0,0 -0.181818,12.0909 7.45455,20.8182 46.1818,21.1818 49,17.7273 49,-3.18182 45.8182,-4.90909 9,-4.90909"/>
    </object>
   </objectgroup>
@@ -55,7 +55,7 @@
   </properties>
   <image source="../Art/Ship/ShipLight.png" width="512" height="64"/>
   <objectgroup draworder="index" id="2">
-   <object id="1" x="14.4692" y="40.0452">
+   <object id="1" x="15" y="8">
     <polygon points="0,0 -0.181818,12.0909 7.45455,20.8182 46.1818,21.1818 49,17.7273 49,-3.18182 45.8182,-4.90909 9,-4.90909"/>
    </object>
   </objectgroup>
@@ -68,7 +68,7 @@
   </properties>
   <image source="../Art/Ship/LobbyShipDark.png" width="512" height="64"/>
   <objectgroup draworder="index" id="2">
-   <object id="1" x="14.5642" y="40.3641">
+   <object id="1" x="15" y="8">
     <polygon points="0,0 -0.181818,12.0909 7.45455,20.8182 46.1818,21.1818 49,17.7273 49,-3.18182 45.8182,-4.90909 9,-4.90909"/>
    </object>
   </objectgroup>
@@ -81,7 +81,7 @@
   </properties>
   <image source="../Art/Ship/LobbyShipLight.png" width="512" height="64"/>
   <objectgroup draworder="index" id="2">
-   <object id="1" x="14.7273" y="40.1653">
+   <object id="1" x="15" y="8">
     <polygon points="0,0 -0.181818,12.0909 7.45455,20.8182 46.1818,21.1818 49,17.7273 49,-3.18182 45.8182,-4.90909 9,-4.90909"/>
    </object>
   </objectgroup>

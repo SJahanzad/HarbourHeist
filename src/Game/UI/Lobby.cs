@@ -68,7 +68,7 @@ namespace GameLab
 
             WarningLabel = new Label
             {
-                Text                = "Gather an even crew (2 vs 2) ‘fore we set sail!",
+                Text                = "Gather an even crew ‘fore we set sail!",
                 Font                = UI.FontSystem.GetFont(40),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Visible             = false
@@ -111,9 +111,9 @@ namespace GameLab
             if (UI.Desktop.Root != Panel)
                 UI.Desktop.Root = Panel;
 
-            int t0 = Game.Players.Count(p => p.Team == Game.Team0);
-            int t1 = Game.Players.Count(p => p.Team == Game.Team1);
-            bool canStart = (t0 == 2 && t1 == 2);
+            int t0 = Game.Players.Count(p => p.IsActive && p.Team == Game.Team0);
+            int t1 = Game.Players.Count(p => p.IsActive && p.Team == Game.Team1);
+            bool canStart = (t0 > 0 && t0 == t1);
 
             foreach (var b in buttons)
             {

@@ -35,6 +35,13 @@
     "FishingRod": 2,
     "Anchor": 2
   },
+  "AllowedOrderItems": {
+    "port-gamui":    [ "EmptyBarrel", "FilledBarrel", "RumBarrel", "PegLeg", "Compass", "Weapon", "Anchor", "FishingRod" ],
+    "island-hop":    [ "EmptyBarrel", "FilledBarrel", "PegLeg", "Compass", "Weapon" ],
+    "four-villages": [ "EmptyBarrel", "FilledBarrel", "RumBarrel", "PegLeg", "Compass", "Weapon" ],
+    "lobby":         [],  
+    "tutorial":      []   
+  },
   "npc": {
     "numNPCs": 10,
     "maxSpeed": 2,

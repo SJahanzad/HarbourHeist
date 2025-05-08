@@ -243,43 +243,53 @@ namespace GameLab
 
         public static Dictionary<Item, int> GenerateRandomOrderList()
         {
-            var itemNames = ConfigurationManager.GetConfig().OrderList.Keys.ToList(); // Get keys from config to define available items
+            // pull all the keys from the config OrderList and parse them into Item enums
+            var allItems = ConfigurationManager
+                                .GetConfig()
+                                .OrderList
+                                .Keys
+                                .Select(name => Enum.Parse<Item>(name));
+            return GenerateRandomOrderList(allItems);
+        }
+
+        public static Dictionary<Item, int> GenerateRandomOrderList(IEnumerable<Item> allowedItems)
+        {
+            // convert to list of names for random selection
+            var itemNames = allowedItems
+                                .Select(i => i.ToString())
+                                .ToList();
             var result = new Dictionary<Item, int>();
 
-            int minTotal = 6;
-            int maxTotal = 10;
-            int minPerItem = 1;
-            int maxPerItem = 3;
+            int minTotal    = 9;
+            int maxTotal    = 11;
+            int minPerItem  = 0;
+            int maxPerItem  = 3;
+            var random      = new Random();
 
-            Random random = new Random();
-
-            // Start with 1 of each item
+            // start with one of each allowed item
             foreach (var name in itemNames)
             {
-                if (Enum.TryParse(name, out Item item))
-                {
-                    result[item] = 1;
-                }
+                var item = (Item)Enum.Parse(typeof(Item), name);
+                result[item] = minPerItem;
             }
 
             int total = result.Values.Sum();
 
-            // Add more items until total is within range
+            // add random extra items until we hit maxTotal (with occasional early exit)
             while (total < maxTotal)
             {
-                string name = itemNames[random.Next(itemNames.Count)];
+                var name = itemNames[random.Next(itemNames.Count)];
+                var item = (Item)Enum.Parse(typeof(Item), name);
 
-                if (Enum.TryParse(name, out Item item))
+                if (result[item] < maxPerItem)
                 {
-                    if (result[item] < maxPerItem)
-                    {
-                        result[item]++;
-                        total++;
-                    }
+                    result[item]++;
+                    total++;
                 }
 
-                // If we already hit min total, randomly stop early
-                if (total >= minTotal && random.NextDouble() < 0.2) break;
+                // if we've passed minTotal, 20% chance to break early
+                if (total >= minTotal && random.NextDouble() < 0.2)
+                    break;
             }
 
             return result;

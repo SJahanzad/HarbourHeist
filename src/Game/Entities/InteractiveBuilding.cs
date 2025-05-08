@@ -65,7 +65,7 @@ namespace GameLab
             Focused = false;
         }
 
-        protected void DrawAnimated(SpriteBatchWrapper spriteBatch, AnimatedSprite texture)
+        protected void DrawAnimated(SpriteBatchWrapper spriteBatch, AnimatedSprite texture, float layer=0.5f)
         {
             Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
 
@@ -80,7 +80,8 @@ namespace GameLab
                 new Vector2(
                     position.X,
                     position.Y - Constants.TileSize * (Height - 1) //Fix for weird y-offset. Why is this needed?
-                )
+                ),
+                layer: layer
                 //normalTint
             );
             spriteBatch.DrawAnimated(
@@ -88,8 +89,8 @@ namespace GameLab
                 new Vector2(
                     position.X,
                     position.Y - Constants.TileSize * (Height - 1) //Fix for weird y-offset. Why is this needed?
-                    
-                )
+                ),
+                layer: layer + 0.001f
                 //Focused ? focusedTint : normalTint
             );
 
