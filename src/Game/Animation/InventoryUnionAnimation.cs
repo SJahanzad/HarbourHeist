@@ -31,7 +31,7 @@ namespace GameLab
                 TargetPlayer.Position.Y - Constants.TileSize/2
             );
             Vector2 direction = targetPosition - Position;
-            if (direction.Length() < 1f)
+            if (direction.Length() < 1.5f)
             {
                 TargetPlayer.GiveItem(gameTime, Item);
                 Finished = true;
@@ -44,6 +44,18 @@ namespace GameLab
         public override void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             ItemDrawer.Draw(spriteBatch, Item, Position);
+            DrawShadow(spriteBatch);
+            
+        }
+
+        private void DrawShadow(SpriteBatchWrapper spriteBatch)
+        {
+            spriteBatch.Draw(
+                Art.Shadow,
+                Position - new Vector2(Constants.TileSize/2, 0),
+                Color.White,
+                layer: LayerManager.GetEntityLayer(Position)-0.01f
+            );
         }
     }
 }
