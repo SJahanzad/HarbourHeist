@@ -416,7 +416,7 @@ namespace GameLab
 
             spriteBatch.Apply();
 
-            CurrentMapManager.HighlightManager.DrawOverlay(gameTime);
+            CurrentMapManager.IntroHighlightManager.DrawOverlay(gameTime);
 
             base.Draw(gameTime);
         }

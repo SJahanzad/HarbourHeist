@@ -59,7 +59,7 @@ namespace GameLab
         public List<float> TextSizes { get; private set; }
         public CollisionLoader CollisionLoader { get; private set; }
 
-        public HighlightManager HighlightManager { get; private set; }
+        public HighlightManager IntroHighlightManager { get; private set; }
         public Dictionary<WorkshopType, List<Vector2>> WorkshopLocations { get; private set; }
 
         private Dictionary<string, int> _tileSetCollumnCounts;
@@ -71,7 +71,7 @@ namespace GameLab
             FixedPowerUps = new HashSet<PowerUpToCollect>();
             PowerUpsToCollect = new List<PowerUpToCollect>();
             AnimationManager = new AnimationManager();
-            HighlightManager = new HighlightManager(game);
+            IntroHighlightManager = new HighlightManager(game, Color.Black * 0.7f, fadeIn: false);
             WorkshopLocations = new Dictionary<WorkshopType, List<Vector2>>();
 
             NumNPCs = numNPCs;
@@ -261,7 +261,7 @@ namespace GameLab
             UpdateNPCs(gameTime);
             UpdatePowerups(gameTime);
             UpdateDropped(gameTime);
-            HighlightManager.Update(gameTime);
+            IntroHighlightManager.Update(gameTime);
             AnimationManager.GenerateMapAnimation(Map, gameTime);
             AnimationManager.UpdateAnimations(gameTime);
         }
@@ -703,7 +703,7 @@ namespace GameLab
             CollisionLoader.LoadCollisions();
 
             // Add orderlist items to the highlight manager
-            HighlightManager.Reset();
+            IntroHighlightManager.Reset();
             
             int itemWidth = ConfigurationManager.GetConfig().UI.ItemIconSize;
             int itemHeight = itemWidth;
@@ -717,7 +717,7 @@ namespace GameLab
                 itemY -= drawHeight / 2;
                 var orderList = new List<Item>(Ship0.OrderList.Keys);
                 for (int i = 0; i < orderList.Count; i++) {
-                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, drawWidth, drawHeight), i);
+                    IntroHighlightManager.AddRectangle(new Rectangle(itemX, itemY, drawWidth, drawHeight), i);
                     itemX += itemWidth;
 
                     var workshop = WorkshopConfigManager.GetWorkshopTypeFromItem(orderList[i]);
@@ -726,7 +726,7 @@ namespace GameLab
                     int workshopHeight = workshopConfig.Height * Constants.TileSize;
                     if (WorkshopLocations.ContainsKey(workshop)) {
                         foreach (var location in WorkshopLocations[workshop]) {
-                            HighlightManager.AddRectangle(new Rectangle(
+                            IntroHighlightManager.AddRectangle(new Rectangle(
                                 (int)location.X * Constants.TileSize - Constants.TileSize, 
                                 (int)location.Y * Constants.TileSize - Constants.TileSize, 
                                 workshopWidth + 2 * Constants.TileSize, 
@@ -744,11 +744,11 @@ namespace GameLab
                 itemX -= drawWidth / 2;
                 itemY -= drawHeight / 2;
                 for (int i = 0; i < Ship1.OrderList.Count; i++) {
-                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, drawWidth, drawHeight), i);
+                    IntroHighlightManager.AddRectangle(new Rectangle(itemX, itemY, drawWidth, drawHeight), i);
                     itemX += itemWidth;
                 }
             }
-            HighlightManager.Start();
+            IntroHighlightManager.Start();
         }
 
         public void DeactivateMap()
