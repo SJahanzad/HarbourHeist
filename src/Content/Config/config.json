@@ -90,7 +90,7 @@
     "itemFlag": {
       "animationSpeed": 5.0,
       "animationScale": 2.0,
-      "textureScale": 0.8
+      "textureScale": 1.5
     },
     "workshopProgressBar": {
       "height": 5,
