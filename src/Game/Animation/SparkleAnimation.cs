@@ -23,18 +23,16 @@ namespace GameLab
             AnimatedSprite.Update(gameTime);
             if (Player.PowerUpManager.CollectedPowerUp == PowerUp.None)
             {
-                Console.WriteLine("SparkleAnimation: Player has no active powerup, removing animation");
                 Finished = true;
             }
         }
 
         public override void Draw(SpriteBatchWrapper spriteBatchWrapper, GameTime gameTime)
         {
-            Console.WriteLine("SparkleAnimation: Drawing animation");
             spriteBatchWrapper.DrawAnimated(
                 AnimatedSprite,
                 Player.Position - new Vector2(Constants.TileSize/2, Constants.TileSize),
-                LayerManager.GetEntityLayer(Player.Position) + 0.0001f
+                LayerManager.GetEntityLayer(Player.Position) + 0.001f
             );
         }
     }

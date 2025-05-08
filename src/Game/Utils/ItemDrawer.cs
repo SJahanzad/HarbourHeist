@@ -121,29 +121,11 @@ namespace GameLab
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
 
-            // Draw the item background
-            spriteBatch.Draw(
-                Art.PowerUpBackground, 
-                new Rectangle(
-                    (int) position.X,
-                    (int) position.Y,
-                    itemIconSize,
-                    itemIconSize
-                ),
-                Color.White,
-                layer: backgroundLayer + 0.004f
-            );
-
             if (powerUp == PowerUp.None)
             {
-                return;
-            }
-
-            Texture2D texture = Utils.GetPowerUpTexture(powerUp);
-            if (texture != null)
-            {
-                spriteBatch.DrawPartialOverlaid(
-                    texture, 
+                // Draw only the normal background
+                spriteBatch.Draw(
+                    Art.PowerUpBackground, 
                     new Rectangle(
                         (int) position.X,
                         (int) position.Y,
@@ -151,10 +133,41 @@ namespace GameLab
                         itemIconSize
                     ),
                     Color.White,
-                    percent,
-                    layer: backgroundLayer
+                    layer: backgroundLayer + 0.004f
                 );
             }
+            else
+            {
+                // Draw only the normal background
+                spriteBatch.Draw(
+                    Art.PowerUpBackgroundAvailable, 
+                    new Rectangle(
+                        (int) position.X,
+                        (int) position.Y,
+                        itemIconSize,
+                        itemIconSize
+                    ),
+                    Color.White,
+                    layer: backgroundLayer + 0.004f
+                );
+
+                Texture2D texture = Utils.GetPowerUpTexture(powerUp);
+                if (texture != null)
+                {
+                    spriteBatch.DrawPartialOverlaid(
+                        texture, 
+                        new Rectangle(
+                            (int) position.X,
+                            (int) position.Y,
+                            itemIconSize,
+                            itemIconSize
+                        ),
+                        Color.White,
+                        percent,
+                        layer: backgroundLayer
+                    );
+                }
+                }
         }
     }
 }
