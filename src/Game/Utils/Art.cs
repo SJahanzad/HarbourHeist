@@ -59,7 +59,10 @@ namespace GameLab
 
         public static Texture2D GenericBuildings { get; private set; }
 
-        public static Texture2D UI { get; private set; }
+        public static Texture2D MainMenuScroll { get; private set; }
+        public static Texture2D UILeftEdge { get; private set; }
+        public static Texture2D UIRightEdge { get; private set; }
+        public static Texture2D UIFiller { get; private set; }
         public static SpriteSheet TutorialBook { get; private set; }
         public static Texture2D PowerUpBackground { get; private set; }
         public static Texture2D Overlay { get; private set; }
@@ -89,6 +92,9 @@ namespace GameLab
         public static SpriteSheet SpeedAnimation { get; private set; }
         public static SpriteSheet BubblesAnimation { get; private set; }
         public static SpriteSheet FishAnimation { get; private set; }
+
+        //Generic
+        public static Texture2D Bottle { get; private set; }
 
         // Shader
         public static Effect BlurEffect { get; private set; }
@@ -147,7 +153,10 @@ namespace GameLab
             GenericBuildings = content.Load<Texture2D>("map/generic-buildings");
 
             // UI
-            UI = content.Load<Texture2D>("Art/UI/UI");
+            MainMenuScroll = content.Load<Texture2D>("Art/UI/MainMenuScroll");
+            UILeftEdge = content.Load<Texture2D>("Art/UI/UILeftEdge");
+            UIRightEdge = content.Load<Texture2D>("Art/UI/UIRightEdge");
+            UIFiller = content.Load<Texture2D>("Art/UI/UIFiller");
             PowerUpBackground = content.Load<Texture2D>("Art/UI/PowerUpBackground");
             Overlay = content.Load<Texture2D>("Art/UI/Overlay");
             PickUpFlag = content.Load<Texture2D>("Art/UI/PickUpFlag");
@@ -179,6 +188,8 @@ namespace GameLab
             SpeedAnimation = LoadGenericAnimation(content, "Animations/SpeedAnimation", 5, 0.2f);
             BubblesAnimation = LoadGenericAnimation(content, "Animations/Bubbles", 6, config.Animation.bubblesFrameDuration);
             FishAnimation = LoadGenericAnimation(content, "Animations/Fish", 4, config.Animation.fishFrameDuration);
+
+            Bottle = content.Load<Texture2D>("Art/Buildings/Extras/Bottle");
 
             // Shader
             BlurEffect = content.Load<Effect>("Shader/Blur");

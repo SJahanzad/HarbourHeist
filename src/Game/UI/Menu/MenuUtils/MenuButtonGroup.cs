@@ -28,7 +28,7 @@ namespace GameLab
                 BorderThickness = UI.BORDER_THICKNESS,
             };
 
-            scrollPanel.Background = new TextureRegion(Art.UI);
+            scrollPanel.Background = new TextureRegion(Art.MainMenuScroll);
 
             VerticalStackPanel menuButtons = new()
             {

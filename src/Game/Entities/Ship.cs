@@ -68,14 +68,15 @@ namespace GameLab
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
+            //Draw ship
+            base.DrawAnimated(spriteBatch, AnimatedSprite);   
+        }
+
+        private void DrawOrder(SpriteBatchWrapper spriteBatch){
             Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
 
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
             float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
-
-            //Draw ship
-            base.DrawAnimated(spriteBatch, AnimatedSprite);
-
             // Draw items in ship storage
             int i = 0;
             Vector2 storagePosition = Vector2.Zero;

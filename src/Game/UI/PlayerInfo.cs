@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Microsoft.Xna.Framework;
 
 namespace GameLab
@@ -14,27 +15,44 @@ namespace GameLab
 
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            int vertOffset = 10;
-            Vector2 position1 = new Vector2(30, Game.CurrentMapManager.PixelHeight - Constants.TileSize*vertOffset);
-            Vector2 position2 = new Vector2(Game.CurrentMapManager.PixelWidth + Constants.TileSize - 80 - 30, Game.CurrentMapManager.PixelHeight - Constants.TileSize*vertOffset);
-            DrawUI(spriteBatch, 0, position1);
-            DrawUI(spriteBatch, 1, position2);
+            int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            Vector2 size = Vector2.One*itemIconSize*3;
+            int screenHeight = Game.CurrentMapManager.PixelHeight;
+            int screenWidth = Game.CurrentMapManager.PixelWidth;
+            Vector2 position1 = new Vector2(100, screenHeight - size.Y);
+            Vector2 position2 = new Vector2(screenWidth - screenWidth/3 - 50, screenHeight - size.Y);
+            int scrollLength = Game.GameState == GameState.Lobby ? 0 : 2;
+            DrawUI(spriteBatch, 0, position1, size, scrollLength);
+            DrawUI(spriteBatch, 1, position2, size, scrollLength);
         }
 
-        private void DrawUI(SpriteBatchWrapper spriteBatch, int teamIndex, Vector2 backgroundPosition)
+        private void DrawUI(SpriteBatchWrapper spriteBatch, int teamIndex, Vector2 backgroundPosition, Vector2 backgroundSize, int scrollLength)
         {
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            
             // Background
-            Rectangle dest = new Rectangle((int)backgroundPosition.X, (int)backgroundPosition.Y, 80, Constants.TileSize*10);
+            Rectangle current = new Rectangle((int) backgroundPosition.X, (int)backgroundPosition.Y, (int) backgroundSize.Y, (int) backgroundSize.Y);
             var baseLayer = LayerManager.GetOverlayUILayer();
-            spriteBatch.Draw(Art.UI, dest, Color.White, layer: baseLayer);
+            spriteBatch.Draw(Art.UILeftEdge, current, Color.White, layer: baseLayer);
+            current.X += (int) backgroundSize.Y;
+            for (int i = 0; i < scrollLength; i++)
+            {
+                spriteBatch.Draw(Art.UIFiller, current, Color.White, layer: baseLayer + i * 0.00001f);
+                current.X += (int) backgroundSize.Y;
+            }
+            spriteBatch.Draw(Art.UIRightEdge, current, Color.White, layer: baseLayer + 0.0001f);
+            
+
+            //Indent everything slightly for the scroll
+            backgroundPosition.X += itemIconSize/2;
+            backgroundPosition.Y += itemIconSize/2;
 
             // Team text
-            string teamString = $"Team {teamIndex}";
+            /*string teamString = $"Team {teamIndex}";
             Vector2 teamStringSize = Art.Font.MeasureString(teamString);
             Vector2 textPosition = new Vector2(
-                backgroundPosition.X + (80 - teamStringSize.X) / 2,
-                backgroundPosition.Y + 10
+                backgroundPosition.X,
+                backgroundPosition.Y
             );
             spriteBatch.DrawString(
                 Art.Font,
@@ -42,12 +60,10 @@ namespace GameLab
                 textPosition,
                 Color.BurlyWood,
                 layer: baseLayer + 0.001f
-            );
+            );*/
 
-            Vector2 currentPlayerPosition = new Vector2(
-                backgroundPosition.X + 20,
-                backgroundPosition.Y + 30
-            );
+            Vector2 currentPlayerPosition = backgroundPosition;
+
             foreach (Player player in Game.Players)
             {
 
@@ -60,15 +76,16 @@ namespace GameLab
                     Art.Font,
                     playerString,
                     currentPlayerPosition,
-                    Color.BurlyWood,
-                    scale: 1f,
+                    teamIndex == 0 ? Color.Black : Color.White,
+                    scale: ConfigurationManager.GetConfig().UI.ItemFontScale,
                     layer: baseLayer + 0.001f
                 );
 
                 Vector2 powerUpPosition = new Vector2(
-                    currentPlayerPosition.X + 15,
-                    currentPlayerPosition.Y - itemIconSize/2 + playerStringSize.Y/2
+                    currentPlayerPosition.X + playerStringSize.X + itemIconSize,
+                    currentPlayerPosition.Y
                 );
+
                 ItemDrawer.DrawForPowerUp(
                     spriteBatch,
                     player.PowerUpManager.CollectedPowerUp,
@@ -77,14 +94,13 @@ namespace GameLab
                     backgroundLayer: baseLayer + 0.002f
                 );
 
-                currentPlayerPosition.Y += 30;
+                currentPlayerPosition.Y += itemIconSize;
             }
-            currentPlayerPosition.X += itemIconSize/2;
-            currentPlayerPosition.Y += itemIconSize/2;
-            DrawOrders(spriteBatch, currentPlayerPosition, teamIndex);
+            backgroundPosition.X += Art.Font.MeasureString("P#").X + itemIconSize*3;
+            DrawOrders(spriteBatch, backgroundPosition, teamIndex);
         }
 
-        private void DrawOrders(SpriteBatchWrapper spriteBatch, Vector2 startPos, int teamIndex)
+        private void DrawOrders(SpriteBatchWrapper spriteBatch, Vector2 startPosition, int teamIndex)
         {
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
             var baseLayer = LayerManager.GetOverlayUILayer();
@@ -94,7 +110,6 @@ namespace GameLab
             }
             // Draw items in ship storage
             int i = 0;
-            Vector2 storagePosition = startPos;
             Ship teamShip = teamIndex == 0 ? Game.CurrentMapManager.Ship0 : Game.CurrentMapManager.Ship1;
             var orderList = teamShip.OrderList;
             var storage = teamShip.Storage;
@@ -105,33 +120,32 @@ namespace GameLab
                 int requiredCount = entry.Value;
                 int currentCount = storage.TryGetValue(item, out int count) ? count : 0;
 
-                // Draw item
+                Vector2 itemPosition = startPosition + new Vector2(0, itemIconSize/2);
                 ItemDrawer.Draw(
                     spriteBatch,
                     item,
-                    storagePosition,
+                    itemPosition,
                     layer: baseLayer + 0.001f
                 );
-
                 // Draw how many more of this item is needed
                 float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
                 int remaining = requiredCount - currentCount;
                 string countString = remaining <= 0 ? "-" : remaining.ToString();
                 Vector2 stringSize = Art.Font.MeasureString(countString) * fontScale;
-                Vector2 stringPosition = new(
-                    storagePosition.X + itemIconSize/2,
-                    storagePosition.Y - stringSize.Y/2
+                Vector2 stringPosition = new Vector2(
+                    itemPosition.X - stringSize.X/2,
+                    itemPosition.Y + itemIconSize - stringSize.Y/2
                 );
                 spriteBatch.DrawString(
                     Art.Font,
                     countString,
                     stringPosition,
-                    Color.Black,
+                    teamIndex == 0 ? Color.Black : Color.White,
                     fontScale,
-                    layer: baseLayer + 0.001f
+                    layer: baseLayer + 0.002f
                 );
 
-                storagePosition.Y += itemIconSize;
+                startPosition.X += itemIconSize;
                 i++;
             }
         }
