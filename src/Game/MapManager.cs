@@ -700,16 +700,20 @@ namespace GameLab
             CollisionLoader.LoadCollisions();
 
             // Add orderlist items to the highlight manager
+            HighlightManager.Reset();
+            
             int itemWidth = ConfigurationManager.GetConfig().UI.ItemIconSize;
             int itemHeight = itemWidth;
+            int drawWidth = itemWidth * 2;
+            int drawHeight = itemHeight * 2;
             if (Ship0 != null) {
                 int itemX = (int)OrderListLocations[0].X;
                 int itemY = (int)OrderListLocations[0].Y;
-                itemX -= itemWidth / 2;
-                itemY -= itemHeight / 2;
+                itemX -= drawWidth / 2;
+                itemY -= drawHeight / 2;
                 var orderList = new List<Item>(Ship0.OrderList.Keys);
                 for (int i = 0; i < orderList.Count; i++) {
-                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, itemWidth, itemHeight), i);
+                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, drawWidth, drawHeight), i);
                     itemX += itemWidth;
 
                     var workshop = WorkshopConfigManager.GetWorkshopTypeFromItem(orderList[i]);
@@ -719,10 +723,10 @@ namespace GameLab
                     if (WorkshopLocations.ContainsKey(workshop)) {
                         foreach (var location in WorkshopLocations[workshop]) {
                             HighlightManager.AddRectangle(new Rectangle(
-                                (int)location.X * Constants.TileSize - Constants.TileSize / 2, 
-                                (int)location.Y * Constants.TileSize - Constants.TileSize / 2, 
-                                workshopWidth + Constants.TileSize, 
-                                workshopHeight + Constants.TileSize
+                                (int)location.X * Constants.TileSize - Constants.TileSize, 
+                                (int)location.Y * Constants.TileSize - Constants.TileSize, 
+                                workshopWidth + 2 * Constants.TileSize, 
+                                workshopHeight + 2 * Constants.TileSize
                                 ), 
                                 i
                             );
@@ -733,10 +737,10 @@ namespace GameLab
             if (Ship1 != null) {
                 int itemX = (int)OrderListLocations[1].X;
                 int itemY = (int)OrderListLocations[1].Y;
-                itemX -= itemWidth / 2;
-                itemY -= itemHeight / 2;
+                itemX -= drawWidth / 2;
+                itemY -= drawHeight / 2;
                 for (int i = 0; i < Ship1.OrderList.Count; i++) {
-                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, itemWidth, itemHeight), i);
+                    HighlightManager.AddRectangle(new Rectangle(itemX, itemY, drawWidth, drawHeight), i);
                     itemX += itemWidth;
                 }
             }

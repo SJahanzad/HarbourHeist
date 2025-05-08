@@ -11,6 +11,8 @@ namespace GameLab
         private readonly List<List<Rectangle>> _rectangles = new List<List<Rectangle>>();
 
         private Texture2D _highlightTexture;
+        private Texture2D _overlayTexture;
+        private Color _overlayColor = Color.Black * 0.7f;
 
         public bool IsActive { get; private set; } = false;
 
@@ -24,8 +26,23 @@ namespace GameLab
         {
             _game = game;
 
-            _highlightTexture = new Texture2D(game.GraphicsDevice, 1, 1);
-            _highlightTexture.SetData(new[] { Color.White });
+            // create a texture with a circular gradient from white to black
+            _highlightTexture = new Texture2D(game.GraphicsDevice, Constants.TileSize, Constants.TileSize);
+            Color[] data = new Color[Constants.TileSize * Constants.TileSize];
+            for (int i = 0; i < Constants.TileSize; i++) {
+                for (int j = 0; j < Constants.TileSize; j++) {
+                    int a = i - Constants.TileSize / 2;
+                    int b = j - Constants.TileSize / 2;
+                    float distance = (float)Math.Sqrt(a * a + b * b);
+                    data[i * Constants.TileSize + j] = distance < Constants.TileSize / 2 ? Color.Transparent : _overlayColor;
+                    // float normalizedDistance = 2 * distance / Constants.TileSize;
+                    // data[i * Constants.TileSize + j] = Color.Lerp(Color.Transparent, _overlayColor, normalizedDistance);
+                }
+            }
+            _highlightTexture.SetData(data);
+
+            _overlayTexture = new Texture2D(_game.GraphicsDevice, 1, 1);
+            _overlayTexture.SetData(new Color[] { _overlayColor });
         }
 
         public void Start()
@@ -66,8 +83,7 @@ namespace GameLab
             _game.SpriteBatchWrapper.Draw(
                 _highlightTexture, 
                 rectangle, 
-                Color.Purple * 0.5f,
-                layer: LayerManager.GetItemHighlightLayer()
+                Color.White
             );
         }
         
@@ -90,10 +106,64 @@ namespace GameLab
         public void DrawOverlay(GameTime gameTime)
         {
             if (!IsActive) return;
+
+            _game.GraphicsDevice.SetRenderTarget(null);
+
+            _game.GraphicsDevice.Clear(
+                ClearOptions.Stencil,
+                Color.Black,
+                0,
+                0
+            );
+
+            var stencilWrite = new DepthStencilState() {
+                StencilEnable = true,
+                StencilFunction = CompareFunction.Always,
+                StencilPass = StencilOperation.Replace,
+                ReferenceStencil = 1,
+                DepthBufferEnable = false
+            };
+            var stencilCompare = new DepthStencilState() {
+                StencilEnable = true,
+                StencilFunction = CompareFunction.NotEqual,
+                StencilPass = StencilOperation.Keep,
+                ReferenceStencil = 1,
+                DepthBufferEnable = false
+            };
+
+            _game.SpriteBatchWrapper.Begin(
+                sortMode: SpriteSortMode.Immediate,
+                depthStencilState: stencilWrite,
+                rasterizerState: RasterizerState.CullNone
+            );
+
             var rectangles = _rectangles[_currentIndex];
             foreach (var rectangle in rectangles) {
                 DrawHighlight(rectangle);
             }
+            _game.SpriteBatchWrapper.End();
+
+            _game.SpriteBatchWrapper.Begin(
+                sortMode: SpriteSortMode.Immediate,
+                blendState: BlendState.AlphaBlend,
+                depthStencilState: stencilCompare,
+                rasterizerState: RasterizerState.CullNone,
+                useViewMatrix: false
+            );
+            _game.SpriteBatchWrapper.Draw(
+                _overlayTexture, 
+                new Rectangle(0, 0, _game.Window.ClientBounds.Width, _game.Window.ClientBounds.Height), 
+                Color.White,
+                layer: 1f
+            );
+            _game.SpriteBatchWrapper.End();
+            _game.GraphicsDevice.DepthStencilState = DepthStencilState.None;
+        }
+
+        public void Reset()
+        {
+            IsActive = false;
+            _rectangles.Clear();
         }
     }
 }
