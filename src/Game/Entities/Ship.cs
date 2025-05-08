@@ -69,7 +69,7 @@ namespace GameLab
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
             //Draw ship
-            base.DrawAnimated(spriteBatch, AnimatedSprite);   
+            base.DrawAnimated(spriteBatch, AnimatedSprite, layer: LayerManager.GetEntityLayer(new Vector2(SquareX, SquareY) * Constants.TileSize));   
         }
 
         private void DrawOrder(SpriteBatchWrapper spriteBatch){

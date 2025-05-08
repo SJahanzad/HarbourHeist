@@ -29,7 +29,7 @@ namespace GameLab
 
         public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
         {
-            base.DrawAnimated(spriteBatch, AnimatedSprite);
+            base.DrawAnimated(spriteBatch, AnimatedSprite, layer: LayerManager.GetEntityLayer(new Vector2(SquareX, SquareY) * Constants.TileSize));
         }
 
         public void AddToWorld()
