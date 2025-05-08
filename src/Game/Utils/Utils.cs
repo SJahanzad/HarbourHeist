@@ -295,6 +295,11 @@ namespace GameLab
             return result;
         }
 
+        public static SpriteSheet GetRandomNPCSpriteSheet()
+        {
+            return Art.NPCPirate[new Random().Next(Art.NPCPirate.Length)];
+        }
+
         public static void SetAnimationImmediate(AnimatedSprite animatedSprite, string animationName, GameTime gameTime)
         {
             animatedSprite.SetAnimation(animationName);
