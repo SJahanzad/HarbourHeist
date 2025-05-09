@@ -393,7 +393,7 @@ namespace GameLab
             {
                 interGameStateDraw = false;
             }
-            spriteBatch.BeginDrawing(GameState == GameState.GameOver | interGameStateDraw );
+            spriteBatch.BeginDrawing(GameState == GameState.GameOver);
             CurrentMapManager.DrawMap(gameTime);
 
             spriteBatch.Begin();
