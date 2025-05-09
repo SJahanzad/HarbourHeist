@@ -131,7 +131,7 @@
       "animationSpeed": 2
     },
     "workshopSpotlight": {
-      "enabled": false,
+      "enabled": true,
       "duration": 1.5
     }
   },
