@@ -51,7 +51,8 @@ namespace GameLab
         public NPC(GameLabGame game, Building[,] map) : base(game)
         {
             _map = map;
-            AnimatedSprite = new AnimatedSprite(Art.NPCPirate, "idle");
+            var spriteSheet = Utils.GetRandomNPCSpriteSheet();
+            AnimatedSprite = new AnimatedSprite(spriteSheet, "idle");
             AnimationState = AnimationState.Idle;
         }
 

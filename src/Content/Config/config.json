@@ -36,11 +36,33 @@
     "Anchor": 2
   },
   "AllowedOrderItems": {
-    "port-gamui":    [ "EmptyBarrel", "FilledBarrel", "RumBarrel", "PegLeg", "Compass", "Weapon", "Anchor", "FishingRod" ],
-    "island-hop":    [ "EmptyBarrel", "FilledBarrel", "PegLeg", "Compass", "Weapon" ],
-    "four-villages": [ "EmptyBarrel", "FilledBarrel", "RumBarrel", "PegLeg", "Compass", "Weapon" ],
-    "lobby":         [],  
-    "tutorial":      []   
+    "port-gamui": [
+      "EmptyBarrel",
+      "FilledBarrel",
+      "RumBarrel",
+      "PegLeg",
+      "Compass",
+      "Weapon",
+      "Anchor",
+      "FishingRod"
+    ],
+    "island-hop": [
+      "EmptyBarrel",
+      "FilledBarrel",
+      "PegLeg",
+      "Compass",
+      "Weapon"
+    ],
+    "four-villages": [
+      "EmptyBarrel",
+      "FilledBarrel",
+      "RumBarrel",
+      "PegLeg",
+      "Compass",
+      "Weapon"
+    ],
+    "lobby": [],
+    "tutorial": []
   },
   "npc": {
     "numNPCs": 10,
@@ -54,8 +76,8 @@
   },
   "powerUp": {
     "despawnTime": 15,
-    "maxPowerUpsOnMap": 2,
-    "spawnsPerSecond": 0.1,
+    "maxPowerUpsOnMap": 3,
+    "spawnsPerSecond": 0.5,
     "speed": {
       "factor": 2,
       "duration": 5
@@ -109,7 +131,7 @@
       "animationSpeed": 2
     },
     "workshopSpotlight": {
-      "enabled": true,
+      "enabled": false,
       "duration": 1.5
     }
   },

@@ -12,7 +12,7 @@ namespace GameLab
 
         private Texture2D _highlightTexture;
         private Texture2D _overlayTexture;
-        private Color _overlayColor = Color.Black * 0.7f;
+        private Color _overlayColor;
 
         public bool IsActive { get; private set; } = false;
 
@@ -23,9 +23,14 @@ namespace GameLab
 
         private int _currentIndex = 0;
 
-        public HighlightManager(GameLabGame game)
+        public HighlightManager(
+            GameLabGame game,
+            Color overlayColor,
+            bool fadeIn = false
+        )
         {
             _game = game;
+            _overlayColor = overlayColor;
 
             // create a texture with a circular gradient from white to black
             _highlightTexture = new Texture2D(game.GraphicsDevice, Constants.TileSize, Constants.TileSize);
@@ -35,18 +40,28 @@ namespace GameLab
                     int a = i - Constants.TileSize / 2;
                     int b = j - Constants.TileSize / 2;
                     float distance = (float)Math.Sqrt(a * a + b * b);
-                    data[i * Constants.TileSize + j] = distance < Constants.TileSize / 2 ? Color.Transparent : _overlayColor;
-                    // float normalizedDistance = 2 * distance / Constants.TileSize;
-                    // data[i * Constants.TileSize + j] = Color.Lerp(Color.Transparent, _overlayColor, normalizedDistance);
+                    if (fadeIn) {
+                        float normalizedDistance = 2 * distance / Constants.TileSize;
+                        data[i * Constants.TileSize + j] = Color.Lerp(Color.Transparent, Color.White, normalizedDistance);
+                    }
+                    else {
+                        data[i * Constants.TileSize + j] = distance < Constants.TileSize / 2 ? Color.Transparent : Color.White;
+                    }
                 }
             }
             _highlightTexture.SetData(data);
 
             _overlayTexture = new Texture2D(_game.GraphicsDevice, 1, 1);
-            _overlayTexture.SetData(new Color[] { _overlayColor });
+            _overlayTexture.SetData(new Color[] { Color.White });
 
             _highlightDuration = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Duration;
             _highlightEnabled = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Enabled;
+        }
+
+        public void SetOverlayColor(Color color)
+        {
+            _overlayColor = color;
+            _overlayTexture.SetData(new Color[] { _overlayColor });
         }
 
         public void Start()

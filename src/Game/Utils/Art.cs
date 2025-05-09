@@ -18,7 +18,8 @@ namespace GameLab
         public static SpriteSheet DarkRunner { get; private set;}
         public static SpriteSheet LightPirate { get; private set;}
         public static SpriteSheet LightRunner { get; private set;}
-        public static SpriteSheet NPCPirate { get; private set;}
+        public static SpriteSheet[] NPCPirate { get; private set;}
+
         public static Texture2D Shadow { get; private set; }
 
         // NPC textures
@@ -100,7 +101,7 @@ namespace GameLab
 
         // Shader
         public static Effect BlurEffect { get; private set; }
-
+        
         // Fonts
         public static SpriteFont Font { get; private set; }
 
@@ -119,7 +120,10 @@ namespace GameLab
             DarkRunner = LoadPirateAnimation(content, "DarkRunner", 32, 64);
             LightRunner = LoadPirateAnimation(content, "LightRunner", 32, 64);
             Shadow = content.Load<Texture2D>("Art/Pirate/Shadow");
-            NPCPirate = LoadPirateAnimation(content, "NPC", 32, 32);
+            NPCPirate = new SpriteSheet[] {
+                LoadPirateAnimation(content, "NPC/NPC1", 32, 32),
+                LoadPirateAnimation(content, "NPC/NPC2", 32, 32)
+            };
 
             // Item textures
             ItemWood = content.Load<Texture2D>("Art/Items/Wood");
@@ -202,10 +206,8 @@ namespace GameLab
             Font = content.Load<SpriteFont>("Font/Font");
         }
 
-        private static SpriteSheet LoadPirateAnimation(ContentManager content, string pirateName, int width, int height){
-            Texture2D texture = content.Load<Texture2D>($"Art/Pirate/{pirateName}");
-            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, width, height);
-            SpriteSheet result = new SpriteSheet($"SpriteSheet/{pirateName}", atlas);
+        public static void AddPirateAnimations(SpriteSheet spriteSheet){
+            var result = spriteSheet;
             result.DefineAnimation("idle", builder =>
             {
                 builder.IsLooping(true)
@@ -243,6 +245,13 @@ namespace GameLab
                     .AddFrame(regionIndex: 11, duration: TimeSpan.FromSeconds(0.2))
                     .AddFrame(regionIndex: 12, duration: TimeSpan.FromSeconds(0.2));
             });
+        }
+
+        private static SpriteSheet LoadPirateAnimation(ContentManager content, string pirateName, int width, int height){
+            Texture2D texture = content.Load<Texture2D>($"Art/Pirate/{pirateName}");
+            Texture2DAtlas atlas = Texture2DAtlas.Create($"Atlas/{pirateName}", texture, width, height);
+            SpriteSheet result = new SpriteSheet($"SpriteSheet/{pirateName}", atlas);
+            AddPirateAnimations(result);
             return result;
         }
 
