@@ -279,6 +279,10 @@ namespace GameLab
          */
         public void Update(GameTime gameTime)
         {
+            if (_game.interGameStateDraw)
+            {
+                return;
+            }
             GotItem = false; 
             _playerInput.Update(gameTime);
 

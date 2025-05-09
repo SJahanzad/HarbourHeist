@@ -81,7 +81,7 @@ namespace GameLab
         PlayerInfo PlayerInfo { get; set; }
         IPlayerInputWrapper _inputs;
 
-        private bool interGameStateDraw { get; set; }
+        public bool interGameStateDraw { get; set; }
         private int interGameStatetick { get; set; }
         // State management
         public GameState GameState { get; private set; }
@@ -406,26 +406,26 @@ namespace GameLab
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
-            if (interGameStateDraw & interGameStatetick > 100)
+            if (interGameStateDraw & interGameStatetick > 120)
             {
                 
                 interGameStateDraw = false;
             }
             else if(interGameStateDraw)
             {
-                string getrdy = "1";
+                string getrdy = "3";
                 Vector2 drawpos = new Vector2(
                      CurrentMapManager.PixelWidth/2,
                      CurrentMapManager.PixelHeight/2
                     );
-                if (interGameStatetick > 100)
+                if (interGameStatetick > (120/3))
                 {
                     getrdy = "2";
                 }
 
-                if (interGameStatetick > 200)
+                if (interGameStatetick > (120/3*2))
                 {
-                    getrdy = "3";
+                    getrdy = "1";
                 }
                 spriteBatch.Begin(); 
                 spriteBatch.DrawString(Art.Font,getrdy,drawpos,Color.Black,scale:4f);
