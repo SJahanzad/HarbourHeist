@@ -84,11 +84,11 @@ namespace GameLab
 
         public void DrawHighlight(Rectangle rectangle)
         {
-            _game.SpriteBatchWrapper.Draw(
-                _highlightTexture, 
-                rectangle, 
-                Color.White
-            );
+            // _game.SpriteBatchWrapper.Draw(
+            //     _highlightTexture, 
+            //     rectangle, 
+            //     Color.White
+            // );
         }
         
         public void Update(GameTime gameTime)
@@ -143,7 +143,7 @@ namespace GameLab
 
             var rectangles = _rectangles[_currentIndex];
             foreach (var rectangle in rectangles) {
-                DrawHighlight(rectangle);
+                //DrawHighlight(rectangle);
             }
             _game.SpriteBatchWrapper.End();
 
@@ -154,12 +154,12 @@ namespace GameLab
                 rasterizerState: RasterizerState.CullNone,
                 useViewMatrix: false
             );
-            _game.SpriteBatchWrapper.Draw(
-                _overlayTexture, 
-                new Rectangle(0, 0, _game.Window.ClientBounds.Width, _game.Window.ClientBounds.Height), 
-                Color.White,
-                layer: 1f
-            );
+            // _game.SpriteBatchWrapper.Draw(
+            //     _overlayTexture, 
+            //     new Rectangle(0, 0, _game.Window.ClientBounds.Width, _game.Window.ClientBounds.Height), 
+            //     Color.White,
+            //     layer: 1f
+            // );
             _game.SpriteBatchWrapper.End();
             _game.GraphicsDevice.DepthStencilState = DepthStencilState.None;
         }
