@@ -82,11 +82,13 @@ namespace GameLab
         PlayerInfo PlayerInfo { get; set; }
         IPlayerInputWrapper _inputs;
 
+        public bool interGameStateDraw { get; set; }
+        private int interGameStatetick { get; set; }
         // State management
         public GameState GameState { get; private set; }
         public GameState NextGameState { get; private set; }
         public GameState PreviousGameState;
-
+        
         private Dictionary<Item, int> SharedOrderList;
         public IReadOnlyDictionary<Item,int> CurrentOrderList => SharedOrderList;
 
@@ -119,7 +121,8 @@ namespace GameLab
             // Initialize the physics world
             World = new World();
             World.Gravity = AetherPhysics.Vector2.Zero;
-
+            interGameStateDraw = false;
+            interGameStatetick = 0;
             Console.WriteLine("Game.Initialize");
 
             // Load configuration files
@@ -313,6 +316,11 @@ namespace GameLab
                 bool activateMap = true;
                 bool clearPlayerInventory = true;
                 bool clearPlayerPowerUps = true;
+                if (NextGameState != GameState.Lobby)
+                {
+                    interGameStateDraw = true;
+                    interGameStatetick = 0;
+                }
 
                 // Exiting paused screen
                 if (GameState == GameState.Paused)
@@ -430,7 +438,10 @@ namespace GameLab
             }
 
             var spriteBatch = CurrentMapManager.SpriteBatch;
-
+            if (GameState == GameState.Lobby)
+            {
+                interGameStateDraw = false;
+            }
             spriteBatch.BeginDrawing(GameState == GameState.GameOver);
             CurrentMapManager.DrawMap(gameTime);
 
@@ -447,11 +458,43 @@ namespace GameLab
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
+         
+            if (interGameStateDraw & interGameStatetick > 160)
+            {
+                
+                interGameStateDraw = false;
+            }
+            else if(interGameStateDraw)
+            {
+                string getrdy = "3";
+                Vector2 drawpos = new Vector2(
+                    CurrentMapManager.PixelWidth/2-CurrentMapManager.PixelWidth/60 ,
+                    CurrentMapManager.PixelHeight/2-CurrentMapManager.PixelHeight/70
+                );
+                if (interGameStatetick > (160/3))
+                {
+                    getrdy = "2";
+                }
+
+                if (interGameStatetick > (160/3*2))
+                {
+                    getrdy = "1";
+                }
+                if (interGameStatetick > 150)
+                {
+                    getrdy = "GO";
+                    drawpos.X=drawpos.X-CurrentMapManager.PixelWidth/45;
+                 
+                }
+                spriteBatch.Begin(); 
+                spriteBatch.DrawString(Art.Font,getrdy,drawpos,Color.Black,scale: CurrentMapManager.PixelHeight/90 );
+                spriteBatch.End();
+                interGameStatetick++;
+            }
 
             spriteBatch.Apply();
 
             CurrentMapManager.IntroHighlightManager.DrawOverlay(gameTime);
-
             base.Draw(gameTime);
         }
 
