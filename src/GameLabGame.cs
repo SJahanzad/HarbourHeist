@@ -528,10 +528,16 @@ namespace GameLab
          */
         public void StartGame()
         {
+            var config = ConfigurationManager.GetConfig();
+
+            int activeCount = Players.Count(p => p.IsActive);
+            if (activeCount == 2)
+                config.PowerUp.Distribution[PowerUp.InventoryUnion] = 0;
+            else
+                config.PowerUp.Distribution[PowerUp.InventoryUnion] = 1;
+
             if (GameState != GameState.Lobby)
-            {
                 throw new InvalidOperationException("Game can only be started from Lobby state.");
-            }
 
             NextGameState = GameState.InGame;
         }
