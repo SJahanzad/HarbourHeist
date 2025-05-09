@@ -461,34 +461,40 @@ namespace GameLab
          
             if (interGameStateDraw & interGameStatetick > 160)
             {
-                
                 interGameStateDraw = false;
             }
             else if(interGameStateDraw)
             {
-                string getrdy = "3";
-                Vector2 drawpos = new Vector2(
-                    CurrentMapManager.PixelWidth/2-CurrentMapManager.PixelWidth/60 ,
-                    CurrentMapManager.PixelHeight/2-CurrentMapManager.PixelHeight/70
+                string getReadyString = "3";
+                Vector2 drawPosition = new Vector2(
+                    CurrentMapManager.PixelWidth / 2 - CurrentMapManager.PixelWidth / 60,
+                    CurrentMapManager.PixelHeight / 2 - CurrentMapManager.PixelHeight / 70
                 );
+
                 if (interGameStatetick > (160/3))
                 {
-                    getrdy = "2";
+                    getReadyString = "2";
                 }
-
                 if (interGameStatetick > (160/3*2))
                 {
-                    getrdy = "1";
+                    getReadyString = "1";
                 }
                 if (interGameStatetick > 150)
                 {
-                    getrdy = "GO";
-                    drawpos.X=drawpos.X-CurrentMapManager.PixelWidth/45;
-                 
+                    getReadyString = "GO";
+                    drawPosition.X = drawPosition.X-CurrentMapManager.PixelWidth/45;
                 }
+
                 spriteBatch.Begin(); 
-                spriteBatch.DrawString(Art.Font,getrdy,drawpos,Color.Black,scale: CurrentMapManager.PixelHeight/90 );
+                spriteBatch.DrawString(
+                    Art.Font, 
+                    getReadyString, 
+                    drawPosition, 
+                    Color.White, 
+                    scale: CurrentMapManager.PixelHeight/90 
+                );
                 spriteBatch.End();
+
                 interGameStatetick++;
             }
 
