@@ -156,8 +156,8 @@ namespace GameLab
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
             OrderListItemSize = Vector2.One * itemIconSize * 3;
             OrderListLocations = new Vector2[2];
-            OrderListLocations[0] = new Vector2(100, PixelHeight - OrderListItemSize.Y);
-            OrderListLocations[1] = new Vector2(PixelWidth - PixelWidth/3 - 50, PixelHeight - OrderListItemSize.Y);
+            OrderListLocations[0] = new Vector2(100, PixelHeight - OrderListItemSize.Y + 10);
+            OrderListLocations[1] = new Vector2(PixelWidth - PixelWidth/3 - 50, PixelHeight - OrderListItemSize.Y + 10);
 
             // Set camera zoom and position
             var viewportAdapter = new BoxingViewportAdapter(
