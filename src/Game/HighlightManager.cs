@@ -16,8 +16,11 @@ namespace GameLab
 
         public bool IsActive { get; private set; } = false;
 
+        private HighlightState _highlightState = HighlightState.None;
+
         private float _highlightDuration;
         private bool _highlightEnabled;
+        private float _countdownDuration;
 
         private float _timer = 0f;
 
@@ -56,6 +59,7 @@ namespace GameLab
 
             _highlightDuration = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Duration;
             _highlightEnabled = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Enabled;
+            _countdownDuration = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.CountdownDuration;
         }
 
         public void SetOverlayColor(Color color)
@@ -66,10 +70,10 @@ namespace GameLab
         public void Start()
         {
             if (!_highlightEnabled || _rectangles.Count == 0) {
-                IsActive = false;
+                _highlightState = HighlightState.None;
                 return;
             }
-            IsActive = true;
+            _highlightState = HighlightState.Spotlights;
             _timer = 0f;
             _currentIndex = 0;
         }
@@ -107,7 +111,7 @@ namespace GameLab
         
         public void Update(GameTime gameTime)
         {
-            if (!IsActive) return;
+            if (_highlightState == HighlightState.None) return;
 
             _timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (_timer >= _highlightDuration)
@@ -116,14 +120,14 @@ namespace GameLab
                 _currentIndex++;
                 if (_currentIndex >= _rectangles.Count)
                 {
-                    IsActive = false;
+                    _highlightState = HighlightState.None;
                 }
             }
         }
 
         public void DrawOverlay(GameTime gameTime)
         {
-            if (!IsActive) return;
+            if (_highlightState == HighlightState.None) return;
 
             _game.GraphicsDevice.SetRenderTarget(null);
 
@@ -180,8 +184,15 @@ namespace GameLab
 
         public void Reset()
         {
-            IsActive = false;
+            _highlightState = HighlightState.None;
             _rectangles.Clear();
         }
+    }
+
+    public enum HighlightState
+    {
+        None,
+        Countdown,
+        Spotlights
     }
 }

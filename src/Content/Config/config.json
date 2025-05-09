@@ -132,7 +132,8 @@
     },
     "workshopSpotlight": {
       "enabled": true,
-      "duration": 1.5
+      "duration": 1.5,
+      "countdownDuration": 1
     }
   },
   "audio": {

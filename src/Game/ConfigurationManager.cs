@@ -52,6 +52,7 @@ namespace GameLab
                 {
                     public bool Enabled { get; set; }
                     public float Duration { get; set; }
+                    public float CountdownDuration { get; set; }
                 }
 
                 public WorkshopSpotlightConfig WorkshopSpotlight { get; set; }
