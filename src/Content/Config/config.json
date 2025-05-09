@@ -103,11 +103,11 @@
     "distribution": {
       "speed": 4,
       "inventoryUnion": 1,
-      "itemDestroy": 1,
+      "itemDestroy": 2,
       "itemWildcard": 1,
-      "stealReadyItem": 0,
-      "brawl": 3,
-      "stealing": 1
+      "brawl": 2,
+      "stealing": 1,
+      "stealReadyItem": 0
     }
   },
   "ui": {

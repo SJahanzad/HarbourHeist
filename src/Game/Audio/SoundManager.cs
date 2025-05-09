@@ -51,7 +51,7 @@ public static class SoundManager
                                             "rumBarrelCrafted"
                                             } },
             { "Pirates", _PirateSounds },
-            { "Gamestate", new List<string> { "GameBegin", "GameOver" } },
+            { "Gamestate", new List<string> { "GameBegin", "GameOver", "GameOverMusic" } },
             { "PowerUps", new List<string> { "PowerUpPickUp", 
                                             "InventoryUnion", 
                                             "ChestOpen",
@@ -59,7 +59,8 @@ public static class SoundManager
                                             "SpeedUpStart",
                                             "StealReadyItem",
                                             "ItemWildCard",
-                                            "DestroyItem"
+                                            "DestroyItem",
+                                            "BrawlerPunch"
                                             } },
         };
     
@@ -146,7 +147,7 @@ public static class SoundManager
     }
 
     public static void PlayGameOverSound() {
-        SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict["InventoryUnion"];
+        SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict["GameOverMusic"];
 
         Console.WriteLine("GAMEOVER SOUND");
         StopMusic();

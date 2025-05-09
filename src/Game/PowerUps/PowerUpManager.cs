@@ -223,8 +223,8 @@ namespace GameLab
             if (closestPlayer != null && minDistance <= 2) {
                 closestPlayer.Stun(gameTime, 5);
                 this.UsePowerUp(gameTime);
+                PlayPowerUpSound(PowerUp.Brawl, game, player.Position.X); 
             }
-            // TODO: PlayPowerUpSound(PowerUp.Brawl, game, player.Position.X); 
         }
 
         public void UseStealingPowerUp(GameTime gameTime, Player player, GameLabGame game) {
@@ -302,14 +302,14 @@ namespace GameLab
                 case PowerUp.StealReadyItem:
                     name = "StealReadyItem";
                     break;
-                case PowerUp.Brawl:
-                    name = "Brawl";
-                    break;
                 case PowerUp.Stealing:
                     name = "Stealing";
                     break;
                 case PowerUp.ItemDestroy:
                     name = "DestroyItem";
+                    break;
+                case PowerUp.Brawl:
+                    name = "BrawlerPunch";
                     break;
                 default:
                     name = "PowerUpPickUp";
