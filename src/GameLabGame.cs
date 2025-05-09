@@ -299,8 +299,12 @@ namespace GameLab
                 bool activateMap = true;
                 bool clearPlayerInventory = true;
                 bool clearPlayerPowerUps = true;
-                interGameStateDraw = true;
-                interGameStatetick = 0;
+                if (NextGameState != GameState.Lobby)
+                {
+                    interGameStateDraw = true;
+                    interGameStatetick = 0;
+                }
+
                 // Exiting paused screen
                 if (GameState == GameState.Paused)
                 {
@@ -402,12 +406,30 @@ namespace GameLab
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
-            if (interGameStateDraw & interGameStatetick > 10)
+            if (interGameStateDraw & interGameStatetick > 100)
             {
+                
                 interGameStateDraw = false;
             }
-            else
+            else if(interGameStateDraw)
             {
+                string getrdy = "1";
+                Vector2 drawpos = new Vector2(
+                     CurrentMapManager.PixelWidth/2,
+                     CurrentMapManager.PixelHeight/2
+                    );
+                if (interGameStatetick > 100)
+                {
+                    getrdy = "2";
+                }
+
+                if (interGameStatetick > 200)
+                {
+                    getrdy = "3";
+                }
+                spriteBatch.Begin(); 
+                spriteBatch.DrawString(Art.Font,getrdy,drawpos,Color.Black,scale:4f);
+                spriteBatch.End();
                 interGameStatetick++;
             }
             base.Draw(gameTime);
