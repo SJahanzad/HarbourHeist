@@ -410,7 +410,7 @@ namespace GameLab
             UI.Draw();
             spriteBatch.End();
          
-            if (interGameStateDraw & interGameStatetick > 120)
+            if (interGameStateDraw & interGameStatetick > 160)
             {
                 
                 interGameStateDraw = false;
