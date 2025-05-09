@@ -351,10 +351,10 @@ namespace GameLab
                         // update JSON‐backed config so UI/serialization still uses it:
                         config.OrderList = SharedOrderList.ToDictionary(kvp => kvp.Key.ToString(),kvp => kvp.Value);
 
-                        if (CurrentMapManager.Ship0 != null)
-                            CurrentMapManager.Ship0.SetOrderList(SharedOrderList);
-                        if (CurrentMapManager.Ship1 != null)
-                            CurrentMapManager.Ship1.SetOrderList(SharedOrderList);
+                        if (CurrentMapManager != null)
+                        {
+                            CurrentMapManager.SetOrderList(SharedOrderList);
+                        }
                     }
                     if (clearPlayerInventory)
                     {

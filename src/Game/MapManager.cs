@@ -428,6 +428,19 @@ namespace GameLab
             DroppedItems.RemoveAll(d => d.CurrentState != DroppedItem.State.Present);
         }
 
+        public void SetOrderList(Dictionary<Item, int> orderList)
+        {
+            if (Ship0 != null)
+            {
+                Ship0.SetOrderList(orderList);
+            }
+            if (Ship1 != null)
+            {
+                Ship1.SetOrderList(orderList);
+            }
+            UpdateIntroHighlightOrderListLocations();
+            IntroHighlightManager.Start();
+        }
         /**
          * Draw the map and all the buildings on it.
          * @param gameTime The game time.
@@ -785,6 +798,17 @@ namespace GameLab
             CollisionLoader.LoadCollisions();
 
             // Add orderlist items to the highlight manager
+            UpdateIntroHighlightOrderListLocations();
+            IntroHighlightManager.Start();
+        }
+
+        public void DeactivateMap()
+        {
+            _game.World.Clear();
+        }
+
+        public void UpdateIntroHighlightOrderListLocations()
+        {
             IntroHighlightManager.Reset();
             
             int itemWidth = ConfigurationManager.GetConfig().UI.ItemIconSize;
@@ -830,12 +854,6 @@ namespace GameLab
                     itemX += itemWidth;
                 }
             }
-            IntroHighlightManager.Start();
-        }
-
-        public void DeactivateMap()
-        {
-            _game.World.Clear();
         }
 
         public Vector2 FindNPCSpawnLocation()
