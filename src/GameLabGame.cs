@@ -389,7 +389,10 @@ namespace GameLab
             }
 
             var spriteBatch = CurrentMapManager.SpriteBatch;
-
+            if (GameState == GameState.Lobby)
+            {
+                interGameStateDraw = false;
+            }
             spriteBatch.BeginDrawing(GameState == GameState.GameOver | interGameStateDraw );
             CurrentMapManager.DrawMap(gameTime);
 
@@ -406,6 +409,7 @@ namespace GameLab
             spriteBatch.Begin();
             UI.Draw();
             spriteBatch.End();
+         
             if (interGameStateDraw & interGameStatetick > 120)
             {
                 
@@ -415,8 +419,8 @@ namespace GameLab
             {
                 string getrdy = "3";
                 Vector2 drawpos = new Vector2(
-                     CurrentMapManager.PixelWidth/2,
-                     CurrentMapManager.PixelHeight/2
+                     CurrentMapManager.PixelWidth/2-CurrentMapManager.PixelWidth/90 ,
+                     CurrentMapManager.PixelHeight/2-CurrentMapManager.PixelHeight/90
                     );
                 if (interGameStatetick > (120/3))
                 {
@@ -427,8 +431,9 @@ namespace GameLab
                 {
                     getrdy = "1";
                 }
+                 
                 spriteBatch.Begin(); 
-                spriteBatch.DrawString(Art.Font,getrdy,drawpos,Color.Black,scale:4f);
+                spriteBatch.DrawString(Art.Font,getrdy,drawpos,Color.Black,scale: CurrentMapManager.PixelHeight/90 );
                 spriteBatch.End();
                 interGameStatetick++;
             }
