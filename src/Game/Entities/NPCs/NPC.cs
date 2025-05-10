@@ -73,6 +73,10 @@ namespace GameLab
 
         public void Update(GameTime gameTime)
         {
+            if (_game.CurrentMapManager.IntroHighlightManager.HighlightState != HighlightState.None) {
+                return;
+            }
+
             var currentTime = (float)gameTime.TotalGameTime.TotalSeconds;
 
             if (currentTime - _lastPositionUpdateTime > 3f)
