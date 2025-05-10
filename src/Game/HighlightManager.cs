@@ -174,11 +174,16 @@ namespace GameLab
                     return;
                 }
             }
-            else if (HighlightState == HighlightState.Countdown && _timer >= _countdownDuration)
+            else if (HighlightState == HighlightState.Countdown)
             {
-                _timer = 0;
-                _currentIndex++;
-                if (_currentIndex > _countdownFrom)
+                bool shouldGoToNextIndex = _currentIndex < _countdownFrom && _timer >= _countdownDuration;
+                shouldGoToNextIndex = shouldGoToNextIndex || (_currentIndex == _countdownFrom && _timer >= _countdownDuration / 5);
+                if (shouldGoToNextIndex)
+                {
+                    _timer = 0;
+                    _currentIndex++;
+                }
+                else if (_currentIndex > _countdownFrom)
                 {
                     HighlightState = HighlightState.None;
                     _currentIndex = 0;
