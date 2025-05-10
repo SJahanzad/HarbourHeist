@@ -20,6 +20,10 @@ namespace GameLab
         public override void Update(GameTime gameTime)
         {
             base.Update(gameTime);
+            if (gameTime.TotalGameTime.TotalSeconds - StartTime > LifeTime) {
+                SoundManager.PlaySound("SpeedUpOver");
+            }
+
             AnimatedSprite.Update(gameTime);
         }
 

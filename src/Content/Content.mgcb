@@ -1088,6 +1088,12 @@
 /processorParam:Quality=Best
 /build:Audio/PowerUps/ItemWildCard.wav
 
+#begin Audio/PowerUps/Stealing.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Audio/PowerUps/Stealing.wav
+
 #begin Audio/PowerUps/PowerUpPickUp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor

@@ -356,14 +356,7 @@ namespace GameLab
                     name = "itemPickUp";
                     break;
             }
-
-            // pass relevant values for sound panning
-            //float squareX = (Location.X / Constants.TileSize);
-            float squareX = 1f;
-            //float mapWidth = _game.Map.GetLength(1);
-            float mapWidth = 1f;
-
-            SoundManager.PlaySound(name, squareX, mapWidth);
+            SoundManager.PlaySound(name);
         }
     }
 }

@@ -60,7 +60,8 @@ public static class SoundManager
                                             "StealReadyItem",
                                             "ItemWildCard",
                                             "DestroyItem",
-                                            "BrawlerPunch"
+                                            "BrawlerPunch",
+                                            "Stealing"
                                             } },
         };
     
@@ -83,7 +84,7 @@ public static class SoundManager
         MediaPlayer.Volume = GetMusicVolume();
         MediaPlayer.IsRepeating = true;
     }
-    public static void PlaySound(string name, float x, float width)
+    public static void PlaySound(string name)
     {
         if (_SoundEffectInstanceDict.ContainsKey(name))
         {
@@ -97,13 +98,6 @@ public static class SoundManager
 
             curSoundEffectInstance.Volume = GetSoundFXVolume();
 
-
-            float panFactor = 1f;
-;
-            float nx = 2 * (x / width) - 1; //calculate panning
-            nx = nx * panFactor; //limit max pan
-            // add later:
-            //curSoundEffectInstance.Pan = nx;
             curSoundEffectInstance.Play();
         }
     }

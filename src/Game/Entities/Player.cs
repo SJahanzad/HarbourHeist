@@ -303,8 +303,10 @@ namespace GameLab
             base.Update(gameTime, movementDirection);
             UpdateInventoryIndex(gameTime);
             UpdateDash(gameTime);
+            // DO NOT CHANGE ORDER of these two
             UpdateBuildingInteraction(gameTime);
             UpdatePowerUpInteraction(gameTime);
+            //item wildcard rumble logic depends on it
             UpdateDroppedItemsInteraction(gameTime);
             UpdateAnimation(gameTime);
         }
@@ -780,18 +782,11 @@ namespace GameLab
                     name = "itemPickUp";
                     break;
             }
-            // pass relevant values for sound panning
-            float squareX = (Position.X / Constants.TileSize);
-            float mapWidth = _game.Map.GetLength(1);
-
-            SoundManager.PlaySound(name, squareX, mapWidth);
+            SoundManager.PlaySound(name);
         }
 
         public void PlayerSound(string name) {
-            // pass relevant values for sound panning
-            float squareX = (Position.X / Constants.TileSize);
-            float mapWidth = _game.Map.GetLength(1);
-            SoundManager.PlaySound(name, squareX, mapWidth);
+            SoundManager.PlaySound(name);
         }
 
         /**
