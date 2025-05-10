@@ -112,6 +112,33 @@ namespace GameLab
             _rectangles.Add(rectangles);
         }
 
+        private void DrawText(string text, float scale = 1f, int row = 0) {
+            Vector2 drawPosition = new Vector2(
+                _pixelWidth / 2,
+                _pixelHeight / 2
+            );
+
+            // Center the text
+            drawPosition.X -= Art.Font.MeasureString(text).X * scale / 2;
+            drawPosition.Y -= Art.Font.MeasureString(text).Y * scale / 2;
+
+            // Center the text vertically
+            drawPosition.Y += Art.Font.MeasureString(text).Y * scale * row;
+
+            _game.SpriteBatchWrapper.Begin(
+                sortMode: SpriteSortMode.Immediate,
+                rasterizerState: RasterizerState.CullNone
+            );
+            _game.SpriteBatchWrapper.DrawString(
+                Art.Font,
+                text,
+                drawPosition,
+                Color.White,
+                scale: scale
+            );
+            _game.SpriteBatchWrapper.End();
+        }
+
         public void DrawHighlight(Rectangle rectangle)
         {
             _game.SpriteBatchWrapper.Draw(
@@ -127,25 +154,8 @@ namespace GameLab
             if (getReadyString == "0") {
                 getReadyString = "GO!";
             }
-            Vector2 drawPosition = new Vector2(
-                _pixelWidth / 2 - _pixelWidth / 60,
-                _pixelHeight / 2 - _pixelHeight / 70
-            );
 
-
-
-            _game.SpriteBatchWrapper.Begin(
-                sortMode: SpriteSortMode.Immediate,
-                rasterizerState: RasterizerState.CullNone
-            );
-            _game.SpriteBatchWrapper.DrawString(
-                Art.Font,
-                getReadyString,
-                drawPosition,
-                Color.White,
-                scale: _pixelHeight / 90
-            );
-            _game.SpriteBatchWrapper.End();
+            DrawText(getReadyString, _pixelHeight / 90);
         }
         
         public void Update(GameTime gameTime)
@@ -194,6 +204,11 @@ namespace GameLab
             {
                 DrawSpotlights(gameTime);
                 DrawOverlay(gameTime);
+                var string1 = "Check your targets!";
+                var string2 = "Craft and deliver them to the ship to win!";
+
+                DrawText(string1, _pixelHeight / 200, -1);
+                DrawText(string2, _pixelHeight / 200, 1);
             }
             else if (HighlightState == HighlightState.Countdown)
             {

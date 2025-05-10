@@ -133,7 +133,7 @@
     },
     "workshopSpotlight": {
       "enabled": true,
-      "duration": 1.5,
+      "duration": 2,
       "countdownDuration": 1
     }
   },
