@@ -235,22 +235,22 @@ namespace GameLab
          * @param player The player picking up the item
          * @return The item picked up, or null if no item is available
          */
-        public bool DropOff(GameTime gameTime, Player player, Item item)
+        public int DropOff(GameTime gameTime, Player player, Item[] inventory)
         {   
             if (orders.Count > 0)
             {
-                return false;
+                return -1;
             }
-
-            // Check if item is currently required
-            if (!_currentRequiredIngredients.Contains(item))
-            {
-                return false;
+            for (int i = 0; i < inventory.Length; i++)  {
+                Item item =  inventory[i];
+                // Check if item is currently required
+                if (_currentRequiredIngredients.Contains(item))
+                {
+                    AcceptItem(gameTime, player, item);
+                    return i;
+                }
             }
-
-            AcceptItem(gameTime, player, item);
-
-            return true;
+            return -1; 
         }
 
         public bool AcceptItemWildcard(GameTime gameTime, Player player)
@@ -356,14 +356,7 @@ namespace GameLab
                     name = "itemPickUp";
                     break;
             }
-
-            // pass relevant values for sound panning
-            //float squareX = (Location.X / Constants.TileSize);
-            float squareX = 1f;
-            //float mapWidth = _game.Map.GetLength(1);
-            float mapWidth = 1f;
-
-            SoundManager.PlaySound(name, squareX, mapWidth);
+            SoundManager.PlaySound(name);
         }
     }
 }

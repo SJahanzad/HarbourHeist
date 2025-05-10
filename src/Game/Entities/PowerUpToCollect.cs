@@ -27,6 +27,8 @@ namespace GameLab
         // Type of power-up
         public PowerUp PowerUp { get; private set; }
         private AnimatedSprite AnimatedSprite { get; set; }
+        private Dictionary<PowerUp, double> _powerUpProbabilities { get; set; } = new();
+
 
         // Constructor
         public PowerUpToCollect(Building[,] Map, GameTime gameTime, Vector2? location=null)
@@ -100,18 +102,20 @@ namespace GameLab
             // Compute the cumulative probability
             double cumulativeProbability = 0.0;
             double totalProbability = 0;
-            Dictionary<PowerUp, double> powerupProbabilities = new Dictionary<PowerUp, double>();
-            foreach (KeyValuePair<PowerUp, double> powerup in config.PowerUp.Distribution)
-            {
-                powerupProbabilities.Add(powerup.Key, powerup.Value);
-                totalProbability += powerup.Value;
+            if (_powerUpProbabilities.Count == 0) { // no need to compute it every time
+                _powerUpProbabilities = new Dictionary<PowerUp, double>();
+                foreach (KeyValuePair<PowerUp, double> powerup in config.PowerUp.Distribution)
+                {
+                    _powerUpProbabilities.Add(powerup.Key, powerup.Value);
+                    totalProbability += powerup.Value;
+                }
+                // Normalize the probabilities
+                foreach (KeyValuePair<PowerUp, double> powerup in _powerUpProbabilities)
+                {
+                    _powerUpProbabilities[powerup.Key] = powerup.Value / totalProbability;
+                }
             }
-            // Normalize the probabilities
-            foreach (KeyValuePair<PowerUp, double> powerup in powerupProbabilities)
-            {
-                powerupProbabilities[powerup.Key] = powerup.Value / totalProbability;
-            }
-            foreach (KeyValuePair<PowerUp, double> powerup in powerupProbabilities)
+            foreach (KeyValuePair<PowerUp, double> powerup in _powerUpProbabilities)
             {
                 cumulativeProbability += powerup.Value;
                 // If the random number is less than the cumulative probability, return the corresponding value
