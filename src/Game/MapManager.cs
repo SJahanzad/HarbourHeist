@@ -74,7 +74,6 @@ namespace GameLab
             FixedPowerUps = new HashSet<PowerUpToCollect>();
             PowerUpsToCollect = new List<PowerUpToCollect>();
             AnimationManager = new AnimationManager();
-            IntroHighlightManager = new HighlightManager(game, Color.Black * 0.7f, fadeIn: false);
             WorkshopLocations = new Dictionary<WorkshopType, List<Vector2>>();
 
             NumNPCs = numNPCs;
@@ -149,6 +148,8 @@ namespace GameLab
             var mapHeight = (mapLayer.Height - 1) * mapLayer.TileHeight;
             PixelWidth = mapWidth;
             PixelHeight = mapHeight;
+
+            IntroHighlightManager = new HighlightManager(_game, Color.Black * 0.7f, fadeIn: false, pixelWidth: PixelWidth, pixelHeight: PixelHeight);
 
             NumSquaresX = prototypeLayer.Width;
             NumSquaresY = prototypeLayer.Height;
@@ -438,8 +439,10 @@ namespace GameLab
             {
                 Ship1.SetOrderList(orderList);
             }
-            UpdateIntroHighlightOrderListLocations();
-            IntroHighlightManager.Start();
+            if (MapName != "tutorial" && MapName != "lobby") {
+                UpdateIntroHighlightOrderListLocations();
+                IntroHighlightManager.Start();
+            }
         }
         /**
          * Draw the map and all the buildings on it.
@@ -798,8 +801,10 @@ namespace GameLab
             CollisionLoader.LoadCollisions();
 
             // Add orderlist items to the highlight manager
-            UpdateIntroHighlightOrderListLocations();
-            IntroHighlightManager.Start();
+            if (MapName != "tutorial" && MapName != "lobby") {
+                UpdateIntroHighlightOrderListLocations();
+                IntroHighlightManager.Start();
+            }
         }
 
         public void DeactivateMap()

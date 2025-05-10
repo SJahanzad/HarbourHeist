@@ -16,20 +16,26 @@ namespace GameLab
 
         public bool IsActive { get; private set; } = false;
 
-        private HighlightState _highlightState = HighlightState.None;
+        public HighlightState HighlightState { get; private set; } = HighlightState.None;
 
         private float _highlightDuration;
         private bool _highlightEnabled;
         private float _countdownDuration;
+        private int _countdownFrom = 3;
 
         private float _timer = 0f;
 
         private int _currentIndex = 0;
 
+        private int _pixelWidth = 0;
+        private int _pixelHeight = 0;
+
         public HighlightManager(
             GameLabGame game,
             Color overlayColor,
-            bool fadeIn = false
+            bool fadeIn = false,
+            int pixelWidth = 0,
+            int pixelHeight = 0
         )
         {
             _game = game;
@@ -60,6 +66,9 @@ namespace GameLab
             _highlightDuration = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Duration;
             _highlightEnabled = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.Enabled;
             _countdownDuration = ConfigurationManager.GetConfig().UI.WorkshopSpotlight.CountdownDuration;
+
+            _pixelWidth = pixelWidth;
+            _pixelHeight = pixelHeight;
         }
 
         public void SetOverlayColor(Color color)
@@ -69,11 +78,14 @@ namespace GameLab
 
         public void Start()
         {
+            if (HighlightState != HighlightState.None) return;
+
             if (!_highlightEnabled || _rectangles.Count == 0) {
-                _highlightState = HighlightState.None;
-                return;
+                HighlightState = HighlightState.Countdown;
             }
-            _highlightState = HighlightState.Spotlights;
+            else {
+                HighlightState = HighlightState.Spotlights;
+            }
             _timer = 0f;
             _currentIndex = 0;
         }
@@ -108,26 +120,66 @@ namespace GameLab
                 _overlayColor
             );
         }
+
+        private void DrawCountdown()
+        {
+            string getReadyString = (_countdownFrom - _currentIndex).ToString();
+            if (getReadyString == "0") {
+                getReadyString = "GO!";
+            }
+            Vector2 drawPosition = new Vector2(
+                _pixelWidth / 2 - _pixelWidth / 60,
+                _pixelHeight / 2 - _pixelHeight / 70
+            );
+
+
+
+            _game.SpriteBatchWrapper.Begin(
+                sortMode: SpriteSortMode.Immediate,
+                rasterizerState: RasterizerState.CullNone
+            );
+            _game.SpriteBatchWrapper.DrawString(
+                Art.Font,
+                getReadyString,
+                drawPosition,
+                Color.White,
+                scale: _pixelHeight / 90
+            );
+            _game.SpriteBatchWrapper.End();
+        }
         
         public void Update(GameTime gameTime)
         {
-            if (_highlightState == HighlightState.None) return;
+            if (HighlightState == HighlightState.None) return;
 
             _timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (_timer >= _highlightDuration)
+            if (HighlightState == HighlightState.Spotlights && _timer >= _highlightDuration)
             {
                 _timer = 0;
                 _currentIndex++;
                 if (_currentIndex >= _rectangles.Count)
                 {
-                    _highlightState = HighlightState.None;
+                    HighlightState = HighlightState.Countdown;
+                    _currentIndex = 0;
+                    return;
+                }
+            }
+            else if (HighlightState == HighlightState.Countdown && _timer >= _countdownDuration)
+            {
+                _timer = 0;
+                _currentIndex++;
+                if (_currentIndex > _countdownFrom)
+                {
+                    HighlightState = HighlightState.None;
+                    _currentIndex = 0;
+                    return;
                 }
             }
         }
 
-        public void DrawOverlay(GameTime gameTime)
+        public void Draw(GameTime gameTime)
         {
-            if (_highlightState == HighlightState.None) return;
+            if (HighlightState == HighlightState.None) return;
 
             _game.GraphicsDevice.SetRenderTarget(null);
 
@@ -137,18 +189,27 @@ namespace GameLab
                 0,
                 0
             );
+            
+            if (HighlightState == HighlightState.Spotlights)
+            {
+                DrawSpotlights(gameTime);
+                DrawOverlay(gameTime);
+            }
+            else if (HighlightState == HighlightState.Countdown)
+            {
+                DrawOverlay(gameTime);
+                DrawCountdown();
+            }
 
+            _game.GraphicsDevice.DepthStencilState = DepthStencilState.None;
+        }
+
+        private void DrawSpotlights(GameTime gameTime)
+        {
             var stencilWrite = new DepthStencilState() {
                 StencilEnable = true,
                 StencilFunction = CompareFunction.Always,
                 StencilPass = StencilOperation.Replace,
-                ReferenceStencil = 1,
-                DepthBufferEnable = false
-            };
-            var stencilCompare = new DepthStencilState() {
-                StencilEnable = true,
-                StencilFunction = CompareFunction.NotEqual,
-                StencilPass = StencilOperation.Keep,
                 ReferenceStencil = 1,
                 DepthBufferEnable = false
             };
@@ -163,7 +224,19 @@ namespace GameLab
             foreach (var rectangle in rectangles) {
                 DrawHighlight(rectangle);
             }
+
             _game.SpriteBatchWrapper.End();
+        }
+
+        public void DrawOverlay(GameTime gameTime)
+        {
+            var stencilCompare = new DepthStencilState() {
+                StencilEnable = true,
+                StencilFunction = CompareFunction.NotEqual,
+                StencilPass = StencilOperation.Keep,
+                ReferenceStencil = 1,
+                DepthBufferEnable = false
+            };
 
             _game.SpriteBatchWrapper.Begin(
                 sortMode: SpriteSortMode.Immediate,
@@ -179,12 +252,11 @@ namespace GameLab
                 layer: 1f
             );
             _game.SpriteBatchWrapper.End();
-            _game.GraphicsDevice.DepthStencilState = DepthStencilState.None;
         }
 
         public void Reset()
         {
-            _highlightState = HighlightState.None;
+            HighlightState = HighlightState.None;
             _rectangles.Clear();
         }
     }

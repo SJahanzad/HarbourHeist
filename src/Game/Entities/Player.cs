@@ -280,7 +280,7 @@ namespace GameLab
          */
         public void Update(GameTime gameTime)
         {
-            if (_game.interGameStateDraw)
+            if (_game.CurrentMapManager.IntroHighlightManager.HighlightState != HighlightState.None)
             {
                 return;
             }
