@@ -625,10 +625,11 @@ namespace GameLab
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
-                    bool droppedOff = workshop.DropOff(gameTime, this, Inventory[_inventoryIndex]);
+                    int droppedIndex = workshop.DropOff(gameTime, this, Inventory);
 
-                    if (droppedOff)
+                    if (droppedIndex > -1)
                     {
+                        _inventoryIndex = droppedIndex;
                         RemoveSelectedItem();
                         PlayerSound("itemDrop");
                     }
