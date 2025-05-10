@@ -78,7 +78,7 @@ namespace GameLab
 
         public void Start()
         {
-            if (HighlightState != HighlightState.None) return;
+            if (_game.GameState != GameState.InGame || HighlightState != HighlightState.None) return;
 
             if (!_highlightEnabled || _rectangles.Count == 0) {
                 HighlightState = HighlightState.Countdown;
