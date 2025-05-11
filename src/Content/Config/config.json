@@ -15,7 +15,10 @@
     "playerRange": 1,
     "inventorySize": 3,
     "characters": {
-      "runner": {},
+      "runner": {
+        "maxSpeed": 7.5,
+        "maxForce": 12
+      },
       "carrier": {
         "inventorySize": 4
       }
