@@ -153,6 +153,7 @@ namespace GameLab
             string getReadyString = (_countdownFrom - _currentIndex).ToString();
             if (getReadyString == "0") {
                 getReadyString = "GO!";
+                SoundManager.PlayGoSound("GameBegin");
             }
 
             DrawText(getReadyString, _pixelHeight / 90);

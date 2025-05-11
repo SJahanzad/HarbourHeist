@@ -140,6 +140,18 @@ public static class SoundManager
         GameMusicPlaying = false;
     }
 
+    // slightly modified version of PlaySound
+    // reason: set this in a loop without replaying the sound
+    public static void PlayGoSound(string name) 
+    {
+        SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict[name];
+        if (curSoundEffectInstance.State == SoundState.Playing)
+        {
+            return;
+        }
+        curSoundEffectInstance.Volume = GetSoundFXVolume();
+        curSoundEffectInstance.Play();
+    }
     public static void PlayGameOverSound() {
         SoundEffectInstance curSoundEffectInstance = _SoundEffectInstanceDict["GameOverMusic"];
 
