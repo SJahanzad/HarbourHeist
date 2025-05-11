@@ -21,7 +21,7 @@ namespace GameLab
         private float _highlightDuration;
         private bool _highlightEnabled;
         private float _countdownDuration;
-        private int _countdownFrom = 3;
+        private int _countdownFrom = 0;
 
         private float _timer = 0f;
 
