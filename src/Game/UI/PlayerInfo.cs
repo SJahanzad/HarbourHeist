@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using Microsoft.Xna.Framework;
 
 namespace GameLab
@@ -15,7 +14,10 @@ namespace GameLab
 
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
-            int scrollLength = Game.GameState == GameState.Lobby ? 0 : 2;
+            int scrollLength = 0;
+            if (Game.GameState == GameState.InGame && Game.CurrentMapManager.Ship0 != null) {
+                scrollLength = (Game.CurrentMapManager.Ship0.OrderList.Count + 2) / 4;
+            }
             Vector2 position1 = Game.CurrentMapManager.OrderListLocations[0];
             Vector2 position2 = Game.CurrentMapManager.OrderListLocations[1];
             DrawUI(spriteBatch, 0, position1, Game.CurrentMapManager.OrderListItemSize, scrollLength);
