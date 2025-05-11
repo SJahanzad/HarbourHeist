@@ -306,6 +306,7 @@ namespace GameLab
             if (_stunStartTime != 0) {
                 if (gameTime.TotalGameTime.TotalSeconds - _stunStartTime > _stunDuration) {
                     AnimationState = AnimationState.Idle;
+                    Utils.SetAnimationImmediate(AnimatedSprite, "idle", gameTime);
                     _stunStartTime = 0;
                     _stunDuration = 0;
                 }
