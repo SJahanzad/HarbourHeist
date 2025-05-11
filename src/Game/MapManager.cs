@@ -822,7 +822,8 @@ namespace GameLab
             int itemHeight = itemWidth;
             int drawWidth = itemWidth * 2;
             int drawHeight = itemHeight * 2;
-            Vector2 orderListOffset = new Vector2(Art.Font.MeasureString("P#").X + itemWidth * 3.5f, itemHeight);
+            float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
+            Vector2 orderListOffset = new Vector2(Art.Font.MeasureString("P#").X * fontScale + itemWidth * 2.5f, itemHeight);
             if (Ship0 != null) {
                 int itemX = (int)OrderListLocations[0].X + (int)orderListOffset.X;
                 int itemY = (int)OrderListLocations[0].Y + (int)orderListOffset.Y;
