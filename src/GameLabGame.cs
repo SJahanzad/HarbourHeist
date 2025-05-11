@@ -96,9 +96,6 @@ namespace GameLab
         // Physics
         public World World { get; private set; }
 
-        // Render targets
-        public RenderTarget2D SceneRenderTarget { get; private set; }
-
         public Effect CRTEffect;
 
         public GameLabGame()
@@ -208,16 +205,6 @@ namespace GameLab
             // Sound
             SoundManager.LoadContent(Content, _rlMode);
 
-            // Render targets
-            int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
-            int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
-
-            SceneRenderTarget = new RenderTarget2D(
-                GraphicsDevice, width, height,
-                false,
-                SurfaceFormat.Color,
-                DepthFormat.Depth24Stencil8
-            );
 
             CRTEffect = Content.Load<Effect>("Shader/CRT");
 
@@ -458,9 +445,10 @@ namespace GameLab
             UI.Draw();
             spriteBatch.End();
 
+            CurrentMapManager.IntroHighlightManager.Draw(gameTime);
+
             spriteBatch.Apply();
 
-            CurrentMapManager.IntroHighlightManager.Draw(gameTime);
             base.Draw(gameTime);
         }
 
