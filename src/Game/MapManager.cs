@@ -441,7 +441,7 @@ namespace GameLab
             {
                 Ship1.SetOrderList(orderList);
             }
-            if (MapName != "tutorial" && MapName != "lobby") {
+            if (!MapName.StartsWith("tutorial") && !MapName.StartsWith("lobby")) {
                 UpdateIntroHighlightOrderListLocations();
                 IntroHighlightManager.Start();
             }
@@ -803,7 +803,7 @@ namespace GameLab
             CollisionLoader.LoadCollisions();
 
             // Add orderlist items to the highlight manager
-            if (MapName != "tutorial" && MapName != "lobby") {
+            if (!MapName.StartsWith("tutorial") && !MapName.StartsWith("lobby")) {
                 UpdateIntroHighlightOrderListLocations();
                 IntroHighlightManager.Start();
             }

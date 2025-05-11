@@ -37,6 +37,7 @@ namespace GameLab
         private MapManager SecondMapManager { get; set; }
         private MapManager ThirdMapManager { get; set; }
         private MapManager TutorialMapManager { get; set; }
+        private MapManager TutorialLobbyMapManager { get; set; }
         private MapManager _selectedMapManager;
         public MapManager? CurrentMapManager
         {
@@ -49,6 +50,10 @@ namespace GameLab
                 else if (GameState == GameState.Tutorial)
                 {
                     return TutorialMapManager;
+                }
+                else if (GameState == GameState.TutorialLobby)
+                {
+                    return TutorialLobbyMapManager;
                 }
                 else if (GameState == GameState.InGame || GameState == GameState.GameOver)
                 {
@@ -192,12 +197,13 @@ namespace GameLab
             ThirdMapManager = new MapManager(this, "four-villages", config.NPC.NumNPCs);
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
+            TutorialLobbyMapManager = new MapManager(this, "tutorial-lobby");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             SecondMapManager.LoadContent(Content, GraphicsDevice, Window);
             ThirdMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialMapManager.LoadContent(Content, GraphicsDevice, Window);
-
+            TutorialLobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -263,7 +269,7 @@ namespace GameLab
             // In game stuff
             if (
                 GameState == GameState.InGame ||
-                GameState == GameState.Tutorial ||
+                GameState.IsTutorial() ||
                 GameState == GameState.Lobby
             )
             {
@@ -524,7 +530,7 @@ namespace GameLab
          */
         public void PauseGame()
         {
-            if (GameState != GameState.InGame && GameState != GameState.Tutorial && GameState != GameState.Lobby)
+            if (GameState != GameState.InGame && !GameState.IsTutorial() && GameState != GameState.Lobby)
             {
                 throw new InvalidOperationException("Invalid state transition to Paused.");
             }
@@ -572,7 +578,7 @@ namespace GameLab
          */
         public void WinGame(int winnerIndex)
         {
-            if (GameState == GameState.Tutorial) {
+            if (GameState.IsTutorial()) {
                 this.EnterLobby();
             } else {
                 NextGameState = GameState.GameOver;
