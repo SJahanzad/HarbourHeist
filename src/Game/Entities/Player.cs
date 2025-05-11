@@ -13,6 +13,7 @@ namespace GameLab
         // Player's index (used for gamepad input)
         public PlayerIndex _playerIndex { get; private set; }
         private IPlayerInputWrapper _playerInput;
+        private bool _isUsingGamepad;
         public int _playerNumber;
 
         private string _character;
@@ -230,16 +231,19 @@ namespace GameLab
                 Inventory[i] = Item.None;
             }
 
-            if (GamePad.GetState(_playerIndex).IsConnected || _playerIndex == PlayerIndex.Two)
+            if (GamePad.GetState(_playerIndex).IsConnected)
             {
                 _playerInput = new GamePadWrapper(_playerIndex);
+                _isUsingGamepad = true;
             }
             else if (rlMode && (_playerIndex == PlayerIndex.Three || _playerIndex == PlayerIndex.Four)) {
                 _playerInput = new BotInputWrapper();
+                _isUsingGamepad = false;
             }
             else 
             {
                 _playerInput = new KeyboardInputWrapper();
+                _isUsingGamepad = false;
             }
 
 
@@ -284,6 +288,16 @@ namespace GameLab
             {
                 return;
             }
+
+            // Switch to gamepad if it's connected
+            if (!_isUsingGamepad && GamePad.GetState(_playerIndex).IsConnected) {
+                _isUsingGamepad = true;
+                _playerInput = new GamePadWrapper(_playerIndex);
+            } else if (_isUsingGamepad && !GamePad.GetState(_playerIndex).IsConnected) {
+                _isUsingGamepad = false;
+                _playerInput = new KeyboardInputWrapper();
+            }
+
             GotItem = false; 
             _playerInput.Update(gameTime);
 
