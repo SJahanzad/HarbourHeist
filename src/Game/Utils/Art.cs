@@ -67,6 +67,7 @@ namespace GameLab
         public static SpriteSheet TutorialBook { get; private set; }
         public static Texture2D PowerUpBackground { get; private set; }
         public static Texture2D PowerUpBackgroundAvailable { get; private set; }
+        public static Texture2D PowerUpBackgroundWhite { get; private set; }
         public static Texture2D Overlay { get; private set; }
         public static Texture2D PickUpFlag { get; private set; }
         public static Texture2D DropOffFlag { get; private set; }
@@ -165,6 +166,7 @@ namespace GameLab
             UIFiller = content.Load<Texture2D>("Art/UI/UIFiller");
             PowerUpBackground = content.Load<Texture2D>("Art/UI/PowerUpBackground");
             PowerUpBackgroundAvailable = content.Load<Texture2D>("Art/UI/PowerUpBackgroundAvailable");
+            PowerUpBackgroundWhite = content.Load<Texture2D>("Art/UI/PowerUpBackgroundWhite");
             Overlay = content.Load<Texture2D>("Art/UI/Overlay");
             PickUpFlag = content.Load<Texture2D>("Art/UI/PickUpFlag");
             DropOffFlag = content.Load<Texture2D>("Art/UI/DropOffFlag");

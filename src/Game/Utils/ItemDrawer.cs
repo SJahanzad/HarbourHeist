@@ -116,16 +116,18 @@ namespace GameLab
             PowerUp powerUp,
             Vector2 position,
             float percent,
+            int teamIndex,
             float backgroundLayer
         )
         {            
             int itemIconSize = ConfigurationManager.GetConfig().UI.ItemIconSize;
+            var backgroundArt = teamIndex == 0 ? Art.PowerUpBackground : Art.PowerUpBackgroundWhite;
 
             if (powerUp == PowerUp.None)
             {
                 // Draw only the normal background
                 spriteBatch.Draw(
-                    Art.PowerUpBackground, 
+                    backgroundArt,
                     new Rectangle(
                         (int) position.X,
                         (int) position.Y,
