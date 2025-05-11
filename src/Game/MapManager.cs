@@ -215,8 +215,10 @@ namespace GameLab
                             }
                             break;
                         case "orderlist0":
+                            OrderListLocations[0] = location;
                             break;
                         case "orderlist1":
+                            OrderListLocations[1] = location;
                             break;
                         case "powerup":
                             FixedPowerupLocations.Add(location);
