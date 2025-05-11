@@ -211,7 +211,7 @@ namespace GameLab
                 DrawSpotlights(gameTime);
                 DrawOverlay(gameTime);
                 var string1 = "Check your targets!";
-                var string2 = "Craft and deliver them to the ship to win!";
+                var string2 = "Craft and deliver them to your ship to win!";
 
                 DrawText(string1, _pixelHeight / 200, -1);
                 DrawText(string2, _pixelHeight / 200, 1);
