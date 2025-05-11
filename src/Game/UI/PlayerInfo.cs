@@ -16,9 +16,9 @@ namespace GameLab
         {
             int scrollLength = 0;
             if (Game.GameState == GameState.InGame && Game.CurrentMapManager.Ship0 != null) {
-                scrollLength = (Game.CurrentMapManager.Ship0.OrderList.Count+2) / 2;
+                scrollLength = (Game.CurrentMapManager.Ship0.OrderList.Count+4) / 2;
             }else if (Game.GameState == GameState.Lobby) {
-                scrollLength = 0;
+                scrollLength = 1;
             }
             Vector2 position1 = Game.CurrentMapManager.OrderListLocations[0];
             Vector2 position2 = Game.CurrentMapManager.OrderListLocations[1];
@@ -44,8 +44,8 @@ namespace GameLab
             spriteBatch.Draw(Art.UIRightEdge, current, Color.White, layer: baseLayer + 0.0001f);
             
             //Indent everything slightly for the scroll
-            backgroundPosition.X += itemIconSize/2.5f;
-            backgroundPosition.Y += itemIconSize/2.5f;
+            backgroundPosition.X += itemIconSize;
+            backgroundPosition.Y += itemIconSize/2;
 
             Vector2 currentPlayerPosition = backgroundPosition;
 
