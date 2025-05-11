@@ -130,31 +130,36 @@ namespace GameLab
 
             if (canStart)
             {
-                var local     = Game.Players[0];
-                Vector2 world = local.Position;
-
-                var mapArray  = Game.Map;
-                float ts      = Constants.TileSize;
-                float wWorld  = mapArray.GetLength(1) * ts;
-
-                Vector2 trigLeft   = new Vector2(wWorld * 0.25f, ts);
-                Vector2 trigCenter = new Vector2(wWorld * 0.50f, ts);
-                Vector2 trigRight  = new Vector2(wWorld * 0.75f, ts);
-
-                const float radius = 64f;
-                float dL = Vector2.Distance(world, trigLeft);
-                float dC = Vector2.Distance(world, trigCenter);
-                float dR = Vector2.Distance(world, trigRight);
-
-                int newSel = -1;
-                if (dL <= radius) newSel = 0;
-                else if (dC <= radius) newSel = 1;
-                else if (dR <= radius) newSel = 2;
-
-                if (newSel != _selectedIndex)
+                foreach (var player in Game.Players)
                 {
-                    _selectedIndex = newSel;
-                    HighlightButtons();
+                    var local     = player;
+                    Vector2 world = local.Position;
+
+                    var mapArray  = Game.Map;
+                    float ts      = Constants.TileSize;
+                    float wWorld  = mapArray.GetLength(1) * ts;
+
+                    Vector2 trigLeft   = new Vector2(wWorld * 0.25f, ts);
+                    Vector2 trigCenter = new Vector2(wWorld * 0.50f, ts);
+                    Vector2 trigRight  = new Vector2(wWorld * 0.75f, ts);
+
+                    const float radius = 64f;
+                    float dL = Vector2.Distance(world, trigLeft);
+                    float dC = Vector2.Distance(world, trigCenter);
+                    float dR = Vector2.Distance(world, trigRight);
+
+                    int newSel = -1;
+                    if (dL <= radius) newSel = 0;
+                    else if (dC <= radius) newSel = 1;
+                    else if (dR <= radius) newSel = 2;
+
+                    if (newSel != _selectedIndex)
+                    {
+                        _selectedIndex = newSel;
+                        HighlightButtons();
+                    }
+
+                    if (newSel != -1) break;
                 }
 
                 var kb = Keyboard.GetState();
