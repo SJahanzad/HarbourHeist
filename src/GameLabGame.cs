@@ -370,16 +370,26 @@ namespace GameLab
 
         private void UpdatePlayers(GameTime gameTime)
         {
+            int activePlayers = 0;
             for (int i = 0; i < Players.Length; i++)
             {   
-                if (i < 4) //
+                if (i < 2)
                 {
                     Players[i].IsActive = true;
+                    activePlayers++;
                 }
                 else
                 {
                     var pad = GamePad.GetState((PlayerIndex)i);
                     Players[i].IsActive = pad.IsConnected;
+                    if (Players[i].IsActive) {
+                        activePlayers++;
+                    }
+                }
+            }
+            if (activePlayers == 3) {
+                for (int i = 0; i < Players.Length; i++) {
+                    Players[i].IsActive = true;
                 }
             }
             foreach (var player in Players.Where(p => p.IsActive))
