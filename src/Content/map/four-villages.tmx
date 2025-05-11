@@ -157,7 +157,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <objectgroup id="17" name="objects" visible="0">
+ <objectgroup id="17" name="objects">
   <object id="6" x="576.015" y="234.111">
    <properties>
     <property name="Name" value="spawn"/>
@@ -186,12 +186,12 @@
    </properties>
    <point/>
   </object>
-  <object id="15" x="449.053" y="267.931" width="84.6518" height="29.7741">
+  <object id="15" x="704" y="736" width="84.6518" height="29.7741">
    <properties>
     <property name="Name" value="orderlist0"/>
    </properties>
   </object>
-  <object id="16" x="448.861" y="653.116" width="94.5764" height="30.9417">
+  <object id="16" x="128" y="736" width="94.5764" height="30.9417">
    <properties>
     <property name="Name" value="orderlist1"/>
    </properties>
