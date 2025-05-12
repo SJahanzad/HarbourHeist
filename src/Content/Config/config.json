@@ -9,7 +9,7 @@
       "maxSpeedMultiplier": 2,
       "maxForceMultiplier": 10,
       "duration": 0.25,
-      "cooldown": 1
+      "cooldown": 10
     },
     "hitboxRadius": 0.25,
     "playerRange": 1,
