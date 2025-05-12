@@ -16,7 +16,7 @@ namespace GameLab
 
         public void Initialize() 
         {
-            var buttons = new MenuButton[4];
+            var buttons = new MenuButton[3];
             _optionsMenu = new OptionsMenu(_ui);
             _settingsMenu = new SettingsMenu(_ui);
 
@@ -37,11 +37,7 @@ namespace GameLab
                 (sender, args) => { _game.Exit(); }
             );
 
-            buttons[3] = new MenuButton(
-                "Config",
-                _ui, 
-                (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); }
-            );
+            // buttons[3] = new MenuButton( "Config", _ui, (sender, args) => { _panel.Widgets.Add(_optionsMenu.Window); } );
 
             var onEscapePressed = () =>
             {
