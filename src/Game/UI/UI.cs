@@ -96,8 +96,10 @@ namespace GameLab
                 GamePauseMenu.Update(gameTime);
             else if (Game.GameState == GameState.Paused && _lobbyPause)
                 LobbyPauseMenu.Update(gameTime);
-            else if (Game.GameState == GameState.InGame)
+            else if (Game.GameState == GameState.InGame) {
                 Desktop.Root = null;
+                GameOver = null;
+            }
             else if (Game.GameState == GameState.Lobby)
                 Lobby.Update();
             else if (Game.GameState == GameState.Tutorial)
