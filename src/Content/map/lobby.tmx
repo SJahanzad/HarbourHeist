@@ -118,7 +118,7 @@
    </properties>
    <text wrap="1" color="#ffffff">Change</text>
   </object>
-  <object id="8" x="611.651" y="388" width="80.2344" height="18.8438">
+  <object id="8" x="611.651" y="380" width="80.2344" height="18.8438">
    <properties>
     <property name="Size" value="1.5"/>
     <property name="Text" value="Character"/>

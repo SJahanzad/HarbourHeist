@@ -197,7 +197,7 @@ namespace GameLab
         {
             if (HighlightState == HighlightState.None) return;
 
-            _game.GraphicsDevice.SetRenderTarget(null);
+            _game.GraphicsDevice.SetRenderTarget(_game.SpriteBatchWrapper.SceneRenderTarget);
 
             _game.GraphicsDevice.Clear(
                 ClearOptions.Stencil,

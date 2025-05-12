@@ -111,7 +111,7 @@ public static class SoundManager
 
     public static void PlayMusic(GameState gameState)
     {
-        if(gameState == GameState.MainMenu || gameState == GameState.Lobby || gameState == GameState.Tutorial) {
+        if(gameState == GameState.MainMenu || gameState == GameState.Lobby || gameState.IsTutorial()) {
             PlayMenuMusic();
         }
         else if (gameState == GameState.InGame || gameState == GameState.GameOver) 

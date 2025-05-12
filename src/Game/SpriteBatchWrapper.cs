@@ -37,7 +37,10 @@ namespace GameLab
             System.Console.WriteLine($"Width: {width}, Height: {height}");
 
             SceneRenderTarget = new RenderTarget2D(
-                GraphicsDevice, width, height
+                GraphicsDevice, width, height,
+                false,
+                SurfaceFormat.Color,
+                DepthFormat.Depth24Stencil8
             );
             VerticalBlurRenderTarget = new RenderTarget2D(
                 GraphicsDevice, width, height

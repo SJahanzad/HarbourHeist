@@ -8,6 +8,15 @@ namespace GameLab
         Paused,
         InGame,
         GameOver,
-        Tutorial
+        Tutorial,
+        TutorialLobby
+    }
+
+    public static class GameStateExtensions
+    {
+        public static bool IsTutorial(this GameState gameState)
+        {
+            return gameState == GameState.Tutorial || gameState == GameState.TutorialLobby;
+        }
     }
 }

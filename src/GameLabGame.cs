@@ -37,6 +37,7 @@ namespace GameLab
         private MapManager SecondMapManager { get; set; }
         private MapManager ThirdMapManager { get; set; }
         private MapManager TutorialMapManager { get; set; }
+        private MapManager TutorialLobbyMapManager { get; set; }
         private MapManager _selectedMapManager;
         public MapManager? CurrentMapManager
         {
@@ -49,6 +50,10 @@ namespace GameLab
                 else if (GameState == GameState.Tutorial)
                 {
                     return TutorialMapManager;
+                }
+                else if (GameState == GameState.TutorialLobby)
+                {
+                    return TutorialLobbyMapManager;
                 }
                 else if (GameState == GameState.InGame || GameState == GameState.GameOver)
                 {
@@ -95,9 +100,6 @@ namespace GameLab
 
         // Physics
         public World World { get; private set; }
-
-        // Render targets
-        public RenderTarget2D SceneRenderTarget { get; private set; }
 
         public Effect CRTEffect;
 
@@ -195,12 +197,13 @@ namespace GameLab
             ThirdMapManager = new MapManager(this, "four-villages", config.NPC.NumNPCs);
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
+            TutorialLobbyMapManager = new MapManager(this, "tutorial-lobby");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             SecondMapManager.LoadContent(Content, GraphicsDevice, Window);
             ThirdMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialMapManager.LoadContent(Content, GraphicsDevice, Window);
-
+            TutorialLobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -208,16 +211,6 @@ namespace GameLab
             // Sound
             SoundManager.LoadContent(Content, _rlMode);
 
-            // Render targets
-            int width = GraphicsDevice.PresentationParameters.BackBufferWidth;
-            int height = GraphicsDevice.PresentationParameters.BackBufferHeight;
-
-            SceneRenderTarget = new RenderTarget2D(
-                GraphicsDevice, width, height,
-                false,
-                SurfaceFormat.Color,
-                DepthFormat.Depth24Stencil8
-            );
 
             CRTEffect = Content.Load<Effect>("Shader/CRT");
 
@@ -276,7 +269,7 @@ namespace GameLab
             // In game stuff
             if (
                 GameState == GameState.InGame ||
-                GameState == GameState.Tutorial ||
+                GameState.IsTutorial() ||
                 GameState == GameState.Lobby
             )
             {
@@ -370,16 +363,26 @@ namespace GameLab
 
         private void UpdatePlayers(GameTime gameTime)
         {
+            int activePlayers = 0;
             for (int i = 0; i < Players.Length; i++)
             {   
                 if (i < 2) //
                 {
                     Players[i].IsActive = true;
+                    activePlayers++;
                 }
                 else
                 {
                     var pad = GamePad.GetState((PlayerIndex)i);
                     Players[i].IsActive = pad.IsConnected;
+                    if (Players[i].IsActive) {
+                        activePlayers++;
+                    }
+                }
+            }
+            if (activePlayers == 3) {
+                for (int i = 0; i < Players.Length; i++) {
+                    Players[i].IsActive = true;
                 }
             }
             foreach (var player in Players.Where(p => p.IsActive))
@@ -448,9 +451,10 @@ namespace GameLab
             UI.Draw();
             spriteBatch.End();
 
+            CurrentMapManager.IntroHighlightManager.Draw(gameTime);
+
             spriteBatch.Apply();
 
-            CurrentMapManager.IntroHighlightManager.Draw(gameTime);
             base.Draw(gameTime);
         }
 
@@ -498,7 +502,7 @@ namespace GameLab
         public void EnterLobby()
         {
             if (
-                !(GameState != GameState.Paused && PreviousGameState != GameState.Tutorial) &&
+                !(GameState != GameState.Paused && PreviousGameState != GameState.TutorialLobby) &&
                 !(GameState != GameState.MainMenu || GameState != GameState.GameOver)
             )
             {
@@ -518,7 +522,7 @@ namespace GameLab
                 throw new InvalidOperationException("Invalid state transition to Tutorial.");
             }
 
-            NextGameState = GameState.Tutorial;
+            NextGameState = GameState.TutorialLobby;
         }
 
         /*
@@ -526,7 +530,7 @@ namespace GameLab
          */
         public void PauseGame()
         {
-            if (GameState != GameState.InGame && GameState != GameState.Tutorial && GameState != GameState.Lobby)
+            if (GameState != GameState.InGame && !GameState.IsTutorial() && GameState != GameState.Lobby)
             {
                 throw new InvalidOperationException("Invalid state transition to Paused.");
             }
@@ -574,7 +578,7 @@ namespace GameLab
          */
         public void WinGame(int winnerIndex)
         {
-            if (GameState == GameState.Tutorial) {
+            if (GameState.IsTutorial()) {
                 this.EnterLobby();
             } else {
                 NextGameState = GameState.GameOver;

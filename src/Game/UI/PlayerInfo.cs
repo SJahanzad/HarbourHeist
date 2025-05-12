@@ -17,13 +17,15 @@ namespace GameLab
             int scrollLength = 0;
             if (Game.GameState == GameState.InGame && Game.CurrentMapManager.Ship0 != null) {
                 scrollLength = (Game.CurrentMapManager.Ship0.OrderList.Count+4) / 2;
-            }else if (Game.GameState == GameState.Lobby) {
+            } else if (Game.GameState == GameState.Lobby || Game.GameState == GameState.TutorialLobby) {
                 scrollLength = 1;
             }
             Vector2 position1 = Game.CurrentMapManager.OrderListLocations[0];
             Vector2 position2 = Game.CurrentMapManager.OrderListLocations[1];
-            DrawUI(spriteBatch, 0, position1, Game.CurrentMapManager.OrderListItemSize, scrollLength);
-            DrawUI(spriteBatch, 1, position2, Game.CurrentMapManager.OrderListItemSize, scrollLength);
+            if (Game.GameState != GameState.TutorialLobby) {
+                DrawUI(spriteBatch, 0, position1, Game.CurrentMapManager.OrderListItemSize, scrollLength);
+                DrawUI(spriteBatch, 1, position2, Game.CurrentMapManager.OrderListItemSize, scrollLength);
+            }
         }
 
         private void DrawUI(SpriteBatchWrapper spriteBatch, int teamIndex, Vector2 backgroundPosition, Vector2 backgroundSize, int scrollLength)
@@ -104,6 +106,10 @@ namespace GameLab
             // Draw items in ship storage
             int i = 0;
             Ship teamShip = teamIndex == 0 ? Game.CurrentMapManager.Ship0 : Game.CurrentMapManager.Ship1;
+            if (teamShip == null) {
+                return;
+            }
+
             var orderList = teamShip.OrderList;
             var storage = teamShip.Storage;
 

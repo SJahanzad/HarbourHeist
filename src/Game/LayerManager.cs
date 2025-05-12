@@ -18,7 +18,7 @@ namespace GameLab
 
         // Embedded UI: all of the UI components that are tied to the
         // map or entities, e.g. item flags, player inventory, etc.
-        private readonly static float EmbeddedUILayer1 = 0.5f;
+        private readonly static float EmbeddedUILayer1 = 0.5001f;
         private readonly static float EmbeddedUILayer2 = 0.51f;
         private readonly static float EmbeddedUILayer3 = 0.52f;
         private readonly static float EmbeddedUILayer4 = 0.54f;
@@ -27,7 +27,7 @@ namespace GameLab
         // of the map and entities, e.g. player info
         private readonly static float OverlayUILayer = 0.9f;
 
-        // Important: layers should always be at leats 0.001f apart.
+        // Important: layers should always be at least 0.001f apart.
         // This means that to draw things with a background such as 
         // labels with a background, the text can be drawn at 0.001f
         // higher than the background layer.
@@ -71,6 +71,11 @@ namespace GameLab
         public static float GetItemReadyIndicatorLayer()
         {
             return ItemReadyIndicatorLayer;
+        }
+
+        public static float GetEmbeddedMapTextLayer()
+        {
+            return MapLayer + 0.001f;
         }
 
         public static float GetWorkshopProgressBarLayer()

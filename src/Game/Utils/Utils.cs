@@ -310,6 +310,28 @@ namespace GameLab
             animatedSprite.Controller.Speed = 1;
         }
 
+        public static bool IsMiddleUIButtonSelected(GameLabGame game)
+        {
+            foreach (var player in game.Players)
+            {
+                var local     = player;
+                Vector2 world = local.Position;
+
+                var mapArray  = game.Map;
+                float ts      = Constants.TileSize;
+                float wWorld  = mapArray.GetLength(1) * ts;
+
+                Vector2 trigCenter = new Vector2(wWorld * 0.50f, ts);
+
+                const float radius = 64f;
+                float dC = Vector2.Distance(world, trigCenter);
+
+                if (dC <= radius) return true;
+            }
+
+            return false;
+        }
+
         public static Dictionary<Item, int> ConvertToEnumDictionary(Dictionary<string, int> input)
         {
             var result = new Dictionary<Item, int>();

@@ -25,6 +25,7 @@ namespace GameLab
         private Lobby Lobby { get; set; }
         private GameOver GameOver { get; set; }
         private Tutorial Tutorial { get; set; }
+        private TutorialLobby TutorialLobby { get; set; }
         public UI(GameLabGame game)
         {
             Game = game;
@@ -43,12 +44,14 @@ namespace GameLab
             LobbyPauseMenu = new LobbyPauseMenu(Game, this);
             Lobby = new Lobby(Game, this);
             Tutorial = new Tutorial(Game, this);
+            TutorialLobby = new TutorialLobby(Game, this);
 
             MainMenu.Initialize();
             GamePauseMenu.Initialize();
             LobbyPauseMenu.Initialize();
             Lobby.Initialize();
             Tutorial.Initialize();
+            TutorialLobby.Initialize();
         }
 
         public void Draw()
@@ -68,6 +71,8 @@ namespace GameLab
                 Lobby.Draw();
             else if (Game.GameState == GameState.Tutorial)
                 Tutorial.Draw();
+            else if (Game.GameState == GameState.TutorialLobby)
+                TutorialLobby.Draw();
             else if (Game.GameState == GameState.GameOver && GameOver != null)
                 GameOver.Draw();
 
@@ -88,6 +93,8 @@ namespace GameLab
                 Lobby.Update();
             else if (Game.GameState == GameState.Tutorial)
                 Tutorial.Update();
+            else if (Game.GameState == GameState.TutorialLobby)
+                TutorialLobby.Update();
             else if (Game.GameState == GameState.GameOver)
             {
                 if (GameOver == null)

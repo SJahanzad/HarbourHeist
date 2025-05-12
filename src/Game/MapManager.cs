@@ -386,7 +386,7 @@ namespace GameLab
             
             // Manage power-ups: remove despawned power-ups, add new power-ups
             PowerUpsToCollect.RemoveAll(p => p.CurrentState == PowerUpToCollect.State.Despawned || p.CurrentState == PowerUpToCollect.State.Collected);
-            if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
+            if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap && !_game.GameState.IsTutorial())
             {
                 Random random = new Random();
 
@@ -441,7 +441,7 @@ namespace GameLab
             {
                 Ship1.SetOrderList(orderList);
             }
-            if (MapName != "tutorial" && MapName != "lobby") {
+            if (!MapName.StartsWith("tutorial") && !MapName.StartsWith("lobby")) {
                 UpdateIntroHighlightOrderListLocations();
                 IntroHighlightManager.Start();
             }
@@ -478,7 +478,7 @@ namespace GameLab
             AnimationManager.DrawAnimations(SpriteBatch, gameTime);
 
             for (int i = 0; i < Texts.Count; i++) {
-                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, TextSizes[i]);
+                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, TextSizes[i], layer: LayerManager.GetEmbeddedMapTextLayer());
             }
 
             DrawPowerups(gameTime);
@@ -803,7 +803,7 @@ namespace GameLab
             CollisionLoader.LoadCollisions();
 
             // Add orderlist items to the highlight manager
-            if (MapName != "tutorial" && MapName != "lobby") {
+            if (!MapName.StartsWith("tutorial") && !MapName.StartsWith("lobby")) {
                 UpdateIntroHighlightOrderListLocations();
                 IntroHighlightManager.Start();
             }
@@ -822,7 +822,8 @@ namespace GameLab
             int itemHeight = itemWidth;
             int drawWidth = itemWidth * 2;
             int drawHeight = itemHeight * 2;
-            Vector2 orderListOffset = new Vector2(Art.Font.MeasureString("P#").X + itemWidth * 3.5f, itemHeight);
+            float fontScale = ConfigurationManager.GetConfig().UI.ItemFontScale;
+            Vector2 orderListOffset = new Vector2(Art.Font.MeasureString("P#").X * fontScale + itemWidth * 2.5f, itemHeight);
             if (Ship0 != null) {
                 int itemX = (int)OrderListLocations[0].X + (int)orderListOffset.X;
                 int itemY = (int)OrderListLocations[0].Y + (int)orderListOffset.Y;
