@@ -502,7 +502,7 @@ namespace GameLab
         public void EnterLobby()
         {
             if (
-                !(GameState != GameState.Paused && PreviousGameState != GameState.Tutorial) &&
+                !(GameState != GameState.Paused && PreviousGameState != GameState.TutorialLobby) &&
                 !(GameState != GameState.MainMenu || GameState != GameState.GameOver)
             )
             {
@@ -522,7 +522,7 @@ namespace GameLab
                 throw new InvalidOperationException("Invalid state transition to Tutorial.");
             }
 
-            NextGameState = GameState.Tutorial;
+            NextGameState = GameState.TutorialLobby;
         }
 
         /*

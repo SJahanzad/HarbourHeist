@@ -386,7 +386,7 @@ namespace GameLab
             
             // Manage power-ups: remove despawned power-ups, add new power-ups
             PowerUpsToCollect.RemoveAll(p => p.CurrentState == PowerUpToCollect.State.Despawned || p.CurrentState == PowerUpToCollect.State.Collected);
-            if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap)
+            if (PowerUpsToCollect.Count < config.PowerUp.MaxPowerUpsOnMap && !_game.GameState.IsTutorial())
             {
                 Random random = new Random();
 
@@ -478,7 +478,7 @@ namespace GameLab
             AnimationManager.DrawAnimations(SpriteBatch, gameTime);
 
             for (int i = 0; i < Texts.Count; i++) {
-                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, TextSizes[i]);
+                SpriteBatch.DrawString(Art.Font, Texts[i], TextPositions[i], Color.Black, TextSizes[i], layer: LayerManager.GetEmbeddedMapTextLayer());
             }
 
             DrawPowerups(gameTime);
