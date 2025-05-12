@@ -425,12 +425,10 @@ namespace GameLab
 
             if (ship0.IsReady)
             {
-                System.Console.WriteLine("Ship 0 is ready");
                 WinGame(0);
             }
             else if(ship1.IsReady)
             {
-                System.Console.WriteLine("Ship 1 is ready");
                 WinGame(1);
             }
         }
