@@ -380,7 +380,7 @@ namespace GameLab
             int activePlayers = 0;
             for (int i = 0; i < Players.Length; i++)
             {   
-                if (i < 2)
+                if (i < 2) //
                 {
                     Players[i].IsActive = true;
                     activePlayers++;

@@ -210,6 +210,12 @@ namespace GameLab
                     indicator = _requiredIngredientIndicators[i];
                 }
 
+                if (indicator == _outputIndicator && orders.Count != 0)
+                {
+                    // Don't draw the output indicator if there is an order in progress
+                    continue;
+                }
+
                 var position = new Vector2(
                     buildingMiddleX - allIndicatorsWidth / 2 + margin * (i + 1) + ItemFlag.Width * i,
                     screenPosition.Y - ItemFlag.Height * 0.75f
