@@ -37,6 +37,8 @@ namespace GameLab
         public int PixelHeight { get; private set; }    
         public Ship Ship0 { get; private set; }
         public Ship Ship1 { get; private set; }
+    
+        private Dictionary<Item, int> _mockOrderList;
 
         // Dropped items
         public List<DroppedItem> DroppedItems { get; set; } = new List<DroppedItem>();
@@ -419,6 +421,17 @@ namespace GameLab
             // Remove collected or despawned fixed power-ups
             FixedPowerUps.RemoveWhere(p => p.CurrentState != PowerUpToCollect.State.OnFloor);
         }
+
+        public void SetToMockOrderList()
+        {
+            if (Ship0 != null) {
+                Ship0.SetOrderList(_mockOrderList);
+            }
+            if (Ship1 != null) {
+                Ship1.SetOrderList(_mockOrderList);
+            }
+        }
+
         private void UpdateDropped(GameTime gameTime)
         {
             var config = ConfigurationManager.GetConfig();
@@ -433,6 +446,12 @@ namespace GameLab
 
         public void SetOrderList(Dictionary<Item, int> orderList)
         {
+            _mockOrderList = orderList;
+            if (MapName == "tutorial") {
+                orderList = new Dictionary<Item, int> {
+                    { Item.EmptyBarrel, 1 }
+                };
+            }
             if (Ship0 != null)
             {
                 Ship0.SetOrderList(orderList);

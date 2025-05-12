@@ -351,12 +351,6 @@ namespace GameLab
                             .ToList();
                             SharedOrderList = Utils.GenerateRandomOrderList(allowedItems);
                         }
-                        else if (CurrentMapManager.MapName == "tutorial")
-                        {
-                            SharedOrderList = new Dictionary<Item, int> {
-                                { Item.EmptyBarrel, 1 },
-                            };
-                        }
                         else
                         {
                             SharedOrderList = Utils.GenerateRandomOrderList();

@@ -64,6 +64,7 @@ namespace GameLab
 
             BackButton.Click += (sender, args) =>
             {
+                Game.CurrentMapManager.SetToMockOrderList();
                 Game.GoToPreviousGameState();
             };
 
