@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="17" columns="0">
+<tileset version="1.10" tiledversion="1.11.2" name="buildings" tilewidth="64" tileheight="64" tilecount="20" columns="0">
  <grid orientation="orthogonal" width="1" height="1"/>
  <tile id="0">
   <properties>
@@ -193,6 +193,39 @@
   <objectgroup draworder="index" id="2">
    <object id="2" x="11.25" y="29.875">
     <polygon points="0,0 9.375,0 15.625,-4 15.5,-7 15.5,-9 8.875,-11.625 -0.125,-11.375 -6.25,-8.875 -6.25,-4.25"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="36">
+  <properties>
+   <property name="Name" value="bottle-full-tutorial"/>
+  </properties>
+  <image source="../Art/Buildings/Extras/Bottle.png" width="32" height="32"/>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="8.09353" y="24.8201">
+    <polygon points="0,0 4.67626,4.31655 10.7914,4.31655 15.8273,-0.179856 11.6906,-4.4964 4.4964,-4.4964"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="37">
+  <properties>
+   <property name="Name" value="bottle-workshop-tutorial"/>
+  </properties>
+  <image source="../Art/Buildings/Extras/BottleWorkshop.png" width="32" height="32"/>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="8.45324" y="23.9209">
+    <polygon points="0,0 4.67626,4.31655 10.7914,4.31655 15.8273,-0.179856 11.6906,-4.4964 4.4964,-4.4964"/>
+   </object>
+  </objectgroup>
+ </tile>
+ <tile id="38">
+  <properties>
+   <property name="Name" value="bottle-powerup-tutorial"/>
+  </properties>
+  <image source="../Art/Buildings/Extras/BottlePowerup.png" width="32" height="32"/>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="8.27338" y="24.2806">
+    <polygon points="0,0 4.67626,4.31655 10.7914,4.31655 15.8273,-0.179856 11.6906,-4.4964 4.4964,-4.4964"/>
    </object>
   </objectgroup>
  </tile>

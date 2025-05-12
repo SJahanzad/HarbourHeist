@@ -26,6 +26,8 @@ namespace GameLab
         private GameOver GameOver { get; set; }
         private Tutorial Tutorial { get; set; }
         private TutorialLobby TutorialLobby { get; set; }
+        private TutorialWorkshop TutorialWorkshop { get; set; }
+        private TutorialPowerup TutorialPowerup { get; set; }
         public UI(GameLabGame game)
         {
             Game = game;
@@ -45,13 +47,16 @@ namespace GameLab
             Lobby = new Lobby(Game, this);
             Tutorial = new Tutorial(Game, this);
             TutorialLobby = new TutorialLobby(Game, this);
-
+            TutorialWorkshop = new TutorialWorkshop(Game, this);
+            TutorialPowerup = new TutorialPowerup(Game, this);
             MainMenu.Initialize();
             GamePauseMenu.Initialize();
             LobbyPauseMenu.Initialize();
             Lobby.Initialize();
             Tutorial.Initialize();
             TutorialLobby.Initialize();
+            TutorialWorkshop.Initialize();
+            TutorialPowerup.Initialize();
         }
 
         public void Draw()
@@ -73,6 +78,10 @@ namespace GameLab
                 Tutorial.Draw();
             else if (Game.GameState == GameState.TutorialLobby)
                 TutorialLobby.Draw();
+            else if (Game.GameState == GameState.TutorialWorkshop)
+                TutorialWorkshop.Draw();
+            else if (Game.GameState == GameState.TutorialPowerup)
+                TutorialPowerup.Draw();
             else if (Game.GameState == GameState.GameOver && GameOver != null)
                 GameOver.Draw();
 
@@ -95,6 +104,10 @@ namespace GameLab
                 Tutorial.Update();
             else if (Game.GameState == GameState.TutorialLobby)
                 TutorialLobby.Update();
+            else if (Game.GameState == GameState.TutorialWorkshop)
+                TutorialWorkshop.Update();
+            else if (Game.GameState == GameState.TutorialPowerup)
+                TutorialPowerup.Update();
             else if (Game.GameState == GameState.GameOver)
             {
                 if (GameOver == null)

@@ -626,7 +626,13 @@ namespace GameLab
 
             if (closestInteractiveBuilding is TutorialBuilding tutorialBuilding) {
                 if (_playerInput.ToggleJoinShipPressed()) {
-                    _game.EnterTutorial();
+                    _game.EnterTutorial(BottleType.None);
+                }
+            }
+
+            if (closestInteractiveBuilding is TutorialBottleBuilding tutorialBottleBuilding) {
+                if (_playerInput.ToggleJoinShipPressed()) {
+                    _game.EnterTutorial(tutorialBottleBuilding.BottleType);
                 }
             }
 

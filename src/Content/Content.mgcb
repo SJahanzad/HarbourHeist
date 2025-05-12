@@ -1184,6 +1184,16 @@
 /processor:TiledMapProcessor
 /build:map/tutorial-lobby.tmx
 
+#begin map/tutorial-workshop.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/tutorial-workshop.tmx
+
+#begin map/tutorial-powerup.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:map/tutorial-powerup.tmx
+
 #begin Shader/Blur.fx
 /importer:EffectImporter
 /processor:EffectProcessor

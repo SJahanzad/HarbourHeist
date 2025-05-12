@@ -24,7 +24,7 @@ namespace GameLab
             buttons[1] = new MenuButton(
                 "Tutorial",
                 _ui,
-                (sender, args) => { _game.EnterTutorial(); }
+                (sender, args) => { _game.EnterTutorial(BottleType.None); }
             );
             buttons[2] = new MenuButton(
                 "Quit", 

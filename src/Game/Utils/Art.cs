@@ -56,6 +56,7 @@ namespace GameLab
         public static Texture2D AnchorSmith { get; private set; }
         public static Texture2D Brewery { get; private set; }
         public static Texture2D Tutorial { get; private set; }
+        public static Texture2D TutorialBottleBuilding { get; private set; }
         public static Texture2D ChangingRoom { get; private set; }
 
         public static Texture2D GenericBuildings { get; private set; }
@@ -156,6 +157,7 @@ namespace GameLab
             AnchorSmith = content.Load<Texture2D>("Art/Buildings/AnchorSmith");
             Brewery = content.Load<Texture2D>("Art/Buildings/Brewery");
             Tutorial = content.Load<Texture2D>("Art/Buildings/Tutorial");
+            TutorialBottleBuilding = content.Load<Texture2D>("Art/Buildings/Extras/Bottle");
             ChangingRoom = content.Load<Texture2D>("Art/Buildings/ChangingRoom");
             GenericBuildings = content.Load<Texture2D>("map/generic-buildings");
 

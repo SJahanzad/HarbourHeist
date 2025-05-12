@@ -18,6 +18,8 @@ namespace GameLab
         private KeyboardState _oldKeyboardState;
         private GamePadState[] _oldGamePadStates = new GamePadState[4];
         private bool _isSelected = false;
+        private bool _proximity = false;
+        private bool _prevProximity = false;
 
         public Tutorial(GameLabGame game, UI ui)
         {
@@ -44,7 +46,7 @@ namespace GameLab
             Label buttonText = new()
             {
                 Font = UI.FontSystem.GetFont(50),
-                Text = "Exit Tutorial",
+                Text = "Go Back",
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -80,6 +82,27 @@ namespace GameLab
             if (UI.Desktop.Root != Panel)
             {
                 UI.Desktop.Root = Panel;
+            }
+
+            _proximity = Utils.IsMiddleUIButtonSelected(Game);
+            if (_proximity != _prevProximity) {
+                if (_proximity)
+                {
+                    if (!_isSelected)
+                    {
+                        _isSelected = true;
+                        HighlightButton();
+                    }
+                }
+                else
+                {
+                    if (_isSelected)
+                    {
+                        _isSelected = false;
+                        HighlightButton();
+                    }
+                }
+                _prevProximity = _proximity;
             }
 
             var currentKeyboard = Keyboard.GetState();

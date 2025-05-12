@@ -9,14 +9,16 @@ namespace GameLab
         InGame,
         GameOver,
         Tutorial,
-        TutorialLobby
+        TutorialLobby,
+        TutorialWorkshop,
+        TutorialPowerup
     }
 
     public static class GameStateExtensions
     {
         public static bool IsTutorial(this GameState gameState)
         {
-            return gameState == GameState.Tutorial || gameState == GameState.TutorialLobby;
+            return gameState == GameState.Tutorial || gameState == GameState.TutorialLobby || gameState == GameState.TutorialWorkshop || gameState == GameState.TutorialPowerup;
         }
     }
 }

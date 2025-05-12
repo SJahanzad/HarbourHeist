@@ -38,6 +38,8 @@ namespace GameLab
         private MapManager ThirdMapManager { get; set; }
         private MapManager TutorialMapManager { get; set; }
         private MapManager TutorialLobbyMapManager { get; set; }
+        private MapManager TutorialWorkshopMapManager { get; set; }
+        private MapManager TutorialPowerupMapManager { get; set; }
         private MapManager _selectedMapManager;
         public MapManager? CurrentMapManager
         {
@@ -54,6 +56,14 @@ namespace GameLab
                 else if (GameState == GameState.TutorialLobby)
                 {
                     return TutorialLobbyMapManager;
+                }
+                else if (GameState == GameState.TutorialWorkshop)
+                {
+                    return TutorialWorkshopMapManager;
+                }
+                else if (GameState == GameState.TutorialPowerup)
+                {
+                    return TutorialPowerupMapManager;
                 }
                 else if (GameState == GameState.InGame || GameState == GameState.GameOver)
                 {
@@ -198,12 +208,16 @@ namespace GameLab
             LobbyMapManager = new MapManager(this, "lobby");
             TutorialMapManager = new MapManager(this, "tutorial");
             TutorialLobbyMapManager = new MapManager(this, "tutorial-lobby");
+            TutorialWorkshopMapManager = new MapManager(this, "tutorial-workshop");
+            TutorialPowerupMapManager = new MapManager(this, "tutorial-powerup");
             MainMapManager.LoadContent(Content, GraphicsDevice, Window);
             SecondMapManager.LoadContent(Content, GraphicsDevice, Window);
             ThirdMapManager.LoadContent(Content, GraphicsDevice, Window);
             LobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialLobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
+            TutorialWorkshopMapManager.LoadContent(Content, GraphicsDevice, Window);
+            TutorialPowerupMapManager.LoadContent(Content, GraphicsDevice, Window);
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -515,14 +529,22 @@ namespace GameLab
         /*
          * Go to tutorial.
          */
-        public void EnterTutorial()
+        public void EnterTutorial(BottleType bottleType)
         {
-            if (GameState != GameState.MainMenu && GameState != GameState.Lobby)
+            if (GameState != GameState.MainMenu && GameState != GameState.Lobby && GameState != GameState.TutorialLobby && GameState != GameState.TutorialWorkshop && GameState != GameState.TutorialPowerup && GameState != GameState.Tutorial)
             {
                 throw new InvalidOperationException("Invalid state transition to Tutorial.");
             }
 
-            NextGameState = GameState.TutorialLobby;
+            if (bottleType == BottleType.None) {
+                NextGameState = GameState.TutorialLobby;
+            } else if (bottleType == BottleType.Workshop) {
+                NextGameState = GameState.TutorialWorkshop;
+            } else if (bottleType == BottleType.Powerup) {
+                NextGameState = GameState.TutorialPowerup;
+            } else if (bottleType == BottleType.Full) {
+                NextGameState = GameState.Tutorial;
+            }
         }
 
         /*

@@ -605,6 +605,15 @@ namespace GameLab
                     case "tutorial":
                         building = new TutorialBuilding(_game, x, y, width, height);
                         break;
+                    case "bottle-workshop-tutorial":
+                        building = new TutorialBottleBuilding(_game, x, y, width, height, BottleType.Workshop);
+                        break;
+                    case "bottle-powerup-tutorial":
+                        building = new TutorialBottleBuilding(_game, x, y, width, height, BottleType.Powerup);
+                        break;
+                    case "bottle-full-tutorial":
+                        building = new TutorialBottleBuilding(_game, x, y, width, height, BottleType.Full);
+                        break;
                     case "changing_room":
                         building = new ChangingRoom(_game, x, y, width, height);
                         break;

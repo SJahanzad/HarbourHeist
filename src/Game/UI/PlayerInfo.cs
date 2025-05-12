@@ -22,7 +22,7 @@ namespace GameLab
             }
             Vector2 position1 = Game.CurrentMapManager.OrderListLocations[0];
             Vector2 position2 = Game.CurrentMapManager.OrderListLocations[1];
-            if (Game.GameState != GameState.TutorialLobby) {
+            if (Game.GameState != GameState.TutorialLobby && Game.GameState != GameState.TutorialWorkshop) {
                 DrawUI(spriteBatch, 0, position1, Game.CurrentMapManager.OrderListItemSize, scrollLength);
                 DrawUI(spriteBatch, 1, position2, Game.CurrentMapManager.OrderListItemSize, scrollLength);
             }
