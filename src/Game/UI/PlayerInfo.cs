@@ -17,7 +17,7 @@ namespace GameLab
             int scrollLength = 0;
             if (Game.GameState == GameState.InGame && Game.CurrentMapManager.Ship0 != null) {
                 scrollLength = (Game.CurrentMapManager.Ship0.OrderList.Count+4) / 2;
-            } else if (Game.GameState == GameState.Lobby || Game.GameState == GameState.TutorialLobby) {
+            } else if (Game.GameState == GameState.Lobby || Game.GameState == GameState.TutorialLobby || scrollLength == 0) {
                 scrollLength = 1;
             }
             Vector2 position1 = Game.CurrentMapManager.OrderListLocations[0];
