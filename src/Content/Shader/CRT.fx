@@ -20,10 +20,10 @@ float4 MainPS(PSInput input) : SV_Target
     float2 uv = input.UV;
 
     // — barrel / pincushion distortion —
-    float2 p = uv * 2 - 1;
+    /*float2 p = uv * 2 - 1;
     float  r2 = dot(p,p);
     p *= lerp(1.0, 1.01, r2);
-    uv = p * 0.5 + 0.5;
+    uv = p * 0.5 + 0.5;*/
 
     // check if uv is out of bounds
     if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1)

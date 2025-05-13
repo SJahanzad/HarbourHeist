@@ -1,6 +1,6 @@
 {
   "player": {
-    "maxSpeed": 5,
+    "maxSpeed": 3.5,
     "maxForce": 8,
     "coefficientOfRestitution": 0.2,
     "stoppingTime": 0.01,
@@ -9,15 +9,15 @@
       "maxSpeedMultiplier": 2,
       "maxForceMultiplier": 10,
       "duration": 0.25,
-      "cooldown": 1
+      "cooldown": 10
     },
     "hitboxRadius": 0.25,
     "playerRange": 1,
     "inventorySize": 3,
     "characters": {
       "runner": {
-        "maxSpeed": 7.5,
-        "maxForce": 12
+        "maxSpeed": 6.5,
+        "maxForce": 9
       },
       "carrier": {
         "inventorySize": 4

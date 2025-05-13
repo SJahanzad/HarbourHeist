@@ -3,7 +3,6 @@ namespace GameLab
     public class MainMenu : Menu
     {
         private GameLabGame _game;
-        private OptionsMenu _optionsMenu { get; set; }
 
 
         public MainMenu(GameLabGame game, UI ui) : base(ui)
@@ -14,7 +13,6 @@ namespace GameLab
         public void Initialize() 
         {
             var buttons = new MenuButton[3];
-            _optionsMenu = new OptionsMenu(_ui);
 
             buttons[0] = new MenuButton(
                 "Enter Lobby",
@@ -32,14 +30,7 @@ namespace GameLab
                 (sender, args) => { _game.Exit(); }
             );
 
-            var onEscapePressed = () =>
-            {
-                if (_panel.Widgets.Contains(_optionsMenu.Window))
-                {
-                    _panel.Widgets.Remove(_optionsMenu.Window);
-                }
-            };
-            _optionsMenu.Initialize();
+            var onEscapePressed = () => { };
             base.Initialize(buttons, onEscapePressed);
         }
     }

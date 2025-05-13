@@ -605,7 +605,7 @@ namespace GameLab
             } else {
                 NextGameState = GameState.GameOver;
                 SoundManager.PlayGameOverSound();
-                WinnerIndex = 0;
+                WinnerIndex = winnerIndex;
             }
 
         }
