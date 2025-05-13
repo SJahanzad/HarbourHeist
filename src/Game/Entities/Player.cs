@@ -178,8 +178,9 @@ namespace GameLab
         private int _inventoryIndex = 0;
 
         // Manage dashing
-        private float _dashStartTime = 0;
+        private float _dashStartTime = -1000;
         private bool _dashing = false;
+        private bool _dashingIsCoolingDown = false;
 
         // Manage stun
         private float _stunStartTime = 0;
@@ -255,24 +256,40 @@ namespace GameLab
             _playerInput.UpdateState(botResponse);
         }
 
-        private AnimatedSprite GetPlayerSprite(string startAnimation)
+        private AnimatedSprite GetPlayerSprite(string startAnimation, GameTime? gameTime = null)
         {
             AnimatedSprite result;
             if(Team.TeamNumber == 0 && _character == "runner")
             {
-                result = new AnimatedSprite(Art.DarkRunner, startAnimation);
+                if (gameTime != null && !CanDash(gameTime)) {
+                    result = new AnimatedSprite(Art.DashedDarkRunner, startAnimation);
+                } else {
+                    result = new AnimatedSprite(Art.DarkRunner, startAnimation);
+                }
             }
             else if(Team.TeamNumber == 0 && _character == "carrier")
             {
-                result = new AnimatedSprite(Art.DarkPirate, startAnimation);
+                if (gameTime != null && !CanDash(gameTime)) {
+                    result = new AnimatedSprite(Art.DashedDarkPirate, startAnimation);
+                } else {
+                    result = new AnimatedSprite(Art.DarkPirate, startAnimation);
+                }
             }
             else if(Team.TeamNumber == 1 && _character == "runner")
             {
-                result = new AnimatedSprite(Art.LightRunner, startAnimation);
+                if (gameTime != null && !CanDash(gameTime)) {
+                    result = new AnimatedSprite(Art.DashedLightRunner, startAnimation);
+                } else {
+                    result = new AnimatedSprite(Art.LightRunner, startAnimation);
+                }
             }
             else
             {
-                result = new AnimatedSprite(Art.LightPirate, startAnimation);
+                if (gameTime != null && !CanDash(gameTime)) {
+                    result = new AnimatedSprite(Art.DashedLightPirate, startAnimation);
+                } else {
+                    result = new AnimatedSprite(Art.LightPirate, startAnimation);
+                }
             }
             return result;
             //return new AnimatedSprite(Art.DarkPirate, startAnimation);
@@ -434,17 +451,33 @@ namespace GameLab
             // Start dashing
             if (
                 _playerInput.DashPressed() &&
-                totalSeconds - _dashStartTime > config.Player.Dash.Cooldown
+                CanDash(gameTime) &&
+                _playerInput.GetMovementDirection() != Direction.None
             )
             {
                 _dashing = true;
-                _dashStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+                _dashStartTime = (float) totalSeconds;
             }
             // Stop dashing
-            if (totalSeconds - _dashStartTime > config.Player.Dash.Duration)
+            if (_dashing && totalSeconds - _dashStartTime > config.Player.Dash.Duration)
             {
                 _dashing = false;
+                _dashingIsCoolingDown = true;
+                AnimatedSprite = GetPlayerSprite(AnimatedSprite.CurrentAnimation, gameTime);
             }
+            if (_dashingIsCoolingDown && CanDash(gameTime)) {
+                _dashingIsCoolingDown = false;
+                AnimatedSprite = GetPlayerSprite(AnimatedSprite.CurrentAnimation, gameTime);
+                if (AnimationState == AnimationState.Idle) {
+                    AnimatedSprite.Controller.Speed = 0.2;
+                }
+            }
+        }
+
+        private bool CanDash(GameTime gameTime) {
+            Config config = GetConfig();
+            double totalSeconds = gameTime.TotalGameTime.TotalSeconds;
+            return totalSeconds - _dashStartTime > config.Player.Dash.Cooldown;
         }
 
         /**
@@ -601,7 +634,7 @@ namespace GameLab
                         Team.RemovePlayer(this);
                         lobbyShip.Team.AddPlayer(this);
                         Team = lobbyShip.Team;
-                        AnimatedSprite = GetPlayerSprite("front");
+                        AnimatedSprite = GetPlayerSprite("front", gameTime);
                     }
                     else
                     {
@@ -618,7 +651,7 @@ namespace GameLab
                     } else {
                         _character = "carrier";
                     }
-                    AnimatedSprite = GetPlayerSprite("idle");
+                    AnimatedSprite = GetPlayerSprite("idle", gameTime);
                     Inventory = new Item[InventorySize];
                     _inventoryIndex = 0;
                 }
@@ -779,8 +812,8 @@ namespace GameLab
                     {
                         Utils.SetAnimationImmediate(AnimatedSprite, "idle", gameTime);
                         AnimationState = AnimationState.Idle;
-                        AnimatedSprite.Controller.Speed = 0.2;
                     }
+                    AnimatedSprite.Controller.Speed = 0.2;
                     break;
             }
         }

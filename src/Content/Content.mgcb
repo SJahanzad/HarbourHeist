@@ -554,6 +554,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/Dark.png
 
+#begin Art/Pirate/Dashed/Dark.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Pirate/Dashed/Dark.png
+
 #begin Art/Pirate/NPC/NPC1.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -590,6 +602,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/DarkRunner.png
 
+#begin Art/Pirate/Dashed/DarkRunner.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Pirate/Dashed/DarkRunner.png
+
 #begin Art/Pirate/Light.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -602,6 +626,18 @@
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/Light.png
 
+#begin Art/Pirate/Dashed/Light.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Pirate/Dashed/Light.png
+
 #begin Art/Pirate/LightRunner.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -613,6 +649,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Art/Pirate/LightRunner.png
+
+#begin Art/Pirate/Dashed/LightRunner.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Art/Pirate/Dashed/LightRunner.png
 
 #begin Art/Pirate/Shadow.png
 /importer:TextureImporter

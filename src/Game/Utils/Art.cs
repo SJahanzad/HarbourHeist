@@ -15,9 +15,13 @@ namespace GameLab
     {
         // Player textures
         public static SpriteSheet DarkPirate { get; private set;}
+        public static SpriteSheet DashedDarkPirate { get; private set;}
         public static SpriteSheet DarkRunner { get; private set;}
+        public static SpriteSheet DashedDarkRunner { get; private set;}
         public static SpriteSheet LightPirate { get; private set;}
+        public static SpriteSheet DashedLightPirate { get; private set;}
         public static SpriteSheet LightRunner { get; private set;}
+        public static SpriteSheet DashedLightRunner { get; private set;}
         public static SpriteSheet[] NPCPirate { get; private set;}
 
         public static Texture2D Shadow { get; private set; }
@@ -118,9 +122,13 @@ namespace GameLab
             // Player textures
             // Dark Pirate
             DarkPirate = LoadPirateAnimation(content, "Dark", 32, 32);
+            DashedDarkPirate = LoadPirateAnimation(content, "Dashed/Dark", 32, 32);
             LightPirate = LoadPirateAnimation(content, "Light", 32, 32);
+            DashedLightPirate = LoadPirateAnimation(content, "Dashed/Light", 32, 32);
             DarkRunner = LoadPirateAnimation(content, "DarkRunner", 32, 64);
+            DashedDarkRunner = LoadPirateAnimation(content, "Dashed/DarkRunner", 32, 64);
             LightRunner = LoadPirateAnimation(content, "LightRunner", 32, 64);
+            DashedLightRunner = LoadPirateAnimation(content, "Dashed/LightRunner", 32, 64);
             Shadow = content.Load<Texture2D>("Art/Pirate/Shadow");
             NPCPirate = new SpriteSheet[] {
                 LoadPirateAnimation(content, "NPC/NPC1", 32, 32),
