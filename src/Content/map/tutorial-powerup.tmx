@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="27" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="37">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="27" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="48">
  <tileset firstgid="1" source="tiles.tsx"/>
  <tileset firstgid="401" source="buildings.tsx"/>
  <tileset firstgid="440" source="actions.tsx"/>
@@ -193,6 +193,48 @@
   <object id="33" x="480" y="128">
    <properties>
     <property name="Name" value="powerup"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="38" x="128" y="144">
+   <properties>
+    <property name="Name" value="powerup"/>
+    <property name="PowerupType" value="Speed"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="43" x="128" y="208">
+   <properties>
+    <property name="Name" value="powerup"/>
+    <property name="PowerupType" value="Brawl"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="44" x="128" y="272">
+   <properties>
+    <property name="Name" value="powerup"/>
+    <property name="PowerupType" value="InventoryUnion"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="45" x="128" y="336">
+   <properties>
+    <property name="Name" value="powerup"/>
+    <property name="PowerupType" value="ItemDestroy"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="46" x="128" y="400">
+   <properties>
+    <property name="Name" value="powerup"/>
+    <property name="PowerupType" value="ItemWildcard"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="47" x="128" y="464">
+   <properties>
+    <property name="Name" value="powerup"/>
+    <property name="PowerupType" value="Stealing"/>
    </properties>
    <point/>
   </object>

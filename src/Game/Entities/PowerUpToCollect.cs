@@ -31,7 +31,7 @@ namespace GameLab
 
 
         // Constructor
-        public PowerUpToCollect(Building[,] Map, GameTime gameTime, Vector2? location=null)
+        public PowerUpToCollect(Building[,] Map, GameTime gameTime, Vector2? location=null, PowerUp? powerupType=null)
         {
             CurrentState = State.OnFloor;
             _spawnTime = (float) gameTime.TotalGameTime.TotalSeconds;
@@ -56,7 +56,11 @@ namespace GameLab
             }
             AnimatedSprite = new AnimatedSprite(Art.PowerUpToCollect, "default");
             
-            PowerUp = GetRandomPowerup();
+            if (powerupType == null || powerupType == PowerUp.None) {
+                PowerUp = GetRandomPowerup();
+            } else {
+                PowerUp = powerupType.Value;
+            }
             //PowerUp = PowerUp.InventoryUnion;
         }  
 

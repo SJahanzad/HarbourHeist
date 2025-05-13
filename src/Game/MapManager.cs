@@ -25,6 +25,7 @@ namespace GameLab
         public Vector2[] OrderListLocations { get; private set; }
         public Vector2 OrderListItemSize { get; private set; }
         public List<Vector2> FixedPowerupLocations { get; private set; }
+        public List<PowerUp> FixedPowerupTypes { get; private set; }
         public Building[,] Map { get; private set; }
 
         public int NumSquaresX { get; private set; }
@@ -189,6 +190,7 @@ namespace GameLab
             int indexDark = 0;
 
             FixedPowerupLocations = new List<Vector2>();
+            FixedPowerupTypes = new List<PowerUp>();
 
             foreach (var obj in objectLayer.Objects)
             {
@@ -224,6 +226,11 @@ namespace GameLab
                             break;
                         case "powerup":
                             FixedPowerupLocations.Add(location);
+                            PowerUp powerupType = PowerUp.None;
+                            if (obj.Properties.ContainsKey("PowerupType")) {
+                                powerupType = (PowerUp)Enum.Parse(typeof(PowerUp), obj.Properties["PowerupType"]);
+                            }
+                            FixedPowerupTypes.Add(powerupType);
                             break;
                         default:
                             throw new Exception($"Found unknown object type '{name}' in map {_mapName}");
@@ -411,7 +418,7 @@ namespace GameLab
                 if (powerUp.CurrentState != PowerUpToCollect.State.OnFloor)
                 {
                     // Replace powerup
-                    var newPowerUp = new PowerUpToCollect(Map, gameTime, powerUp.Location);
+                    var newPowerUp = new PowerUpToCollect(Map, gameTime, powerUp.Location, powerUp.PowerUp);
                     newFixedPowerUps.Add(newPowerUp);
                     PowerUpsToCollect.Add(newPowerUp);
                 }
@@ -821,9 +828,10 @@ namespace GameLab
             }
 
             // Add fixed powerups
-            foreach (var location in FixedPowerupLocations)
+            for (int i = 0; i < FixedPowerupLocations.Count; i++)
             {
-                var powerUp = new PowerUpToCollect(Map, gameTime, location);
+                var location = FixedPowerupLocations[i];
+                var powerUp = new PowerUpToCollect(Map, gameTime, location, FixedPowerupTypes[i]);
                 FixedPowerUps.Add(powerUp);
                 PowerUpsToCollect.Add(powerUp);
             }
