@@ -22,9 +22,10 @@ by the keyboard.
 | Action | PlayStation | XBox | Keyboard |
 |--------|----------|----------|----------|
 | Movement | Left joystick | Left joystick | WASD |
-| Dashing | Circle | B | Space |
+| Dashing | R2 | Right Trigger | Space |
 | Join ship in lobby | X | A | Enter |
-| Pick up items | Triangle | Y | E |
-| Drop off items | X | A | Q |
-| Navigate inventory | L1/R1 | Left shoulder/right shoulder | Arrow left/right |
-| Activate power-up | L2 | Left trigger | Left Shift |
+| Interact with lobby buildings | X | A | Enter |
+| Pick up items | X | A | E |
+| Drop off items | O | B | Q |
+| Navigate inventory | L1 / R1 | Left shoulder / Right shoulder | Left / Right Arrows |
+| Activate power-up | L2 | Left trigger | P |
