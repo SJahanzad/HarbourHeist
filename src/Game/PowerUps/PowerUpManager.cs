@@ -247,9 +247,15 @@ namespace GameLab
 
         public void UseStealingPowerUp(GameTime gameTime, Player player, GameLabGame game, IPlayerInputWrapper playerInput) {
             Random random = new Random();
-            int r = random.Next(0, 1); 
-            int randomizedOpponentIndex = (((player.Team.TeamNumber + 1) % 2) * 2 + r) % 4;
-            Player randomizedOpponent = game.Players[randomizedOpponentIndex];
+            Team opponentTeam;
+            if (player.Team.TeamNumber == 0) {
+                opponentTeam = game.Team1;
+            } else {
+                opponentTeam = game.Team0;
+            }
+            var opponents = opponentTeam.Players;
+            int randomizedOpponentIndex = random.Next(0, 1);
+            Player randomizedOpponent = opponents[randomizedOpponentIndex];
             int itemIndex = randomizedOpponent.GetRandomItemIndex(random);
             if (itemIndex == -1) {
                 randomizedOpponent = randomizedOpponent.Team.GetTeamMate(randomizedOpponent);
