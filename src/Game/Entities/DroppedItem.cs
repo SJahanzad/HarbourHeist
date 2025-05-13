@@ -51,6 +51,18 @@ namespace GameLab
                 scale,
                 layer: LayerManager.GetEntityLayer(bottomPosition)
             );
+
+            DrawShadow(spriteBatch);
+        }
+
+        private void DrawShadow(SpriteBatchWrapper spriteBatch)
+        {
+            spriteBatch.Draw(
+                Art.Shadow,
+                Position - new Vector2(Constants.TileSize/2, Constants.TileSize/3),
+                Color.White,
+                layer: LayerManager.GetEntityLayer(Position)-0.01f
+            );
         }
 
         public void Update(GameTime gameTime)
