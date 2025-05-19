@@ -19,7 +19,7 @@ namespace GameLab
             // Do nothing
         }
 
-        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags = true)
         {
             base.Draw(spriteBatch, texture);
         }

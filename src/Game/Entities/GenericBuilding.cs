@@ -22,7 +22,7 @@ namespace GameLab
             // Do nothing
         }
 
-        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags = true)
         {
             Vector2 position = new Vector2(SquareX, SquareY) * Constants.TileSize;
             var layer = LayerManager.GetEntityLayer(position + Vector2.UnitY * Constants.TileSize * Height);

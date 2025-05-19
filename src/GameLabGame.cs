@@ -17,6 +17,7 @@ namespace GameLab
         //RL Server:
         private RLServer _rlServer { get; set; }
         private bool _rlMode; //skip everything not required for bot training
+        public float mainMenuStartTime { get; private set; } = 0f;
 
         // Graphics
         private GraphicsDeviceManager _graphics { get; set; }
@@ -65,7 +66,7 @@ namespace GameLab
                 {
                     return TutorialPowerupMapManager;
                 }
-                else if (GameState == GameState.InGame || GameState == GameState.GameOver)
+                else if (GameState == GameState.InGame || GameState == GameState.GameOver || GameState == GameState.MainMenu || GameState == GameState.Paused)
                 {
                     return _selectedMapManager;
                 }
@@ -169,9 +170,12 @@ namespace GameLab
             // State management
             PreviousGameState = GameState.NotStarted;
             GameState = GameState.NotStarted;
-            if(_rlMode) {
+            if (_rlMode)
+            {
                 NextGameState = GameState.InGame;
-            } else {
+            }
+            else
+            {
                 NextGameState = GameState.MainMenu;
             }
 
@@ -218,6 +222,8 @@ namespace GameLab
             TutorialLobbyMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialWorkshopMapManager.LoadContent(Content, GraphicsDevice, Window);
             TutorialPowerupMapManager.LoadContent(Content, GraphicsDevice, Window);
+            // For TitleScreen, pre-select map
+            SelectMap(0);
 
             // Create NPCs
             NPCs = new NPC[ConfigurationManager.GetConfig().NPC.NumNPCs];
@@ -252,7 +258,6 @@ namespace GameLab
 
         protected override void Update(GameTime gameTime)
         {
-
             if(_rlMode) { // has to be the last thing to observe
                 _rlServer.UpdateBotMovement(GameState);
             }
@@ -279,7 +284,6 @@ namespace GameLab
 
             // Update music
             UpdateMusic(gameTime, GameState);
-
             // In game stuff
             if (
                 GameState == GameState.InGame ||
@@ -293,9 +297,20 @@ namespace GameLab
                 World.Step(t);
                 UpdateWin(gameTime);
             }
-            if(_rlMode) { // has to be the last thing to observe
-                _rlServer.SendBotStates(GameState);
+            else if (GameState == GameState.MainMenu)
+            {
+                CurrentMapManager.UpdateTitleScreen(gameTime);
+                World.Step(t);
+
+                if (mainMenuStartTime == 0)
+                {
+                    mainMenuStartTime = (float)gameTime.TotalGameTime.TotalSeconds;
+                }
             }
+            if (_rlMode)
+                { // has to be the last thing to observe
+                    _rlServer.SendBotStates(GameState);
+                }
             if(_rlMode && GameState == GameState.GameOver) {
                 NextGameState = GameState.InGame;
             }
@@ -440,36 +455,62 @@ namespace GameLab
 
             GraphicsDevice.Clear(Color.Black);
 
-            if(CurrentMapManager == null)
+            if (CurrentMapManager == null)
             {
-                UI.Draw();
+                Console.WriteLine("CurrentMapManager is null");
+                UI.Draw(gameTime);
                 return;
             }
+            else if (GameState == GameState.MainMenu || GameState == GameState.Paused)
+            {
+                var spriteBatch = CurrentMapManager.SpriteBatch;
 
-            var spriteBatch = CurrentMapManager.SpriteBatch;
+                spriteBatch.BeginDrawing(GameState == GameState.GameOver);
+                CurrentMapManager.DrawMap(gameTime);
 
-            spriteBatch.BeginDrawing(GameState == GameState.GameOver);
-            CurrentMapManager.DrawMap(gameTime);
+                spriteBatch.Begin();
 
-            spriteBatch.Begin();
+                CurrentMapManager.Draw(gameTime);
+                DrawPlayers(spriteBatch, gameTime);
+                //PlayerInfo.Draw(spriteBatch, gameTime);
+                spriteBatch.End();
+                spriteBatch.EndDrawing();
+                spriteBatch.Begin();
 
-            CurrentMapManager.Draw(gameTime); 
-            DrawPlayers(spriteBatch, gameTime);
-            PlayerInfo.Draw(spriteBatch, gameTime);
+                spriteBatch.End();
+                //CurrentMapManager.IntroHighlightManager.Draw(gameTime);
+                spriteBatch.Apply();
+                base.Draw(gameTime);
+                UI.Draw(gameTime);
+            }
+            else
+            {
 
-            spriteBatch.End();
+                var spriteBatch = CurrentMapManager.SpriteBatch;
 
-            spriteBatch.EndDrawing();
+                spriteBatch.BeginDrawing(GameState == GameState.GameOver);
+                CurrentMapManager.DrawMap(gameTime);
 
-            spriteBatch.Begin();
-            UI.Draw();
-            spriteBatch.End();
+                spriteBatch.Begin();
 
-            CurrentMapManager.IntroHighlightManager.Draw(gameTime);
+                CurrentMapManager.Draw(gameTime);
+                DrawPlayers(spriteBatch, gameTime);
+                PlayerInfo.Draw(spriteBatch, gameTime);
 
-            spriteBatch.Apply();
+                spriteBatch.End();
 
-            base.Draw(gameTime);
+                spriteBatch.EndDrawing();
+
+                spriteBatch.Begin();
+                UI.Draw(gameTime);
+                spriteBatch.End();
+
+                CurrentMapManager.IntroHighlightManager.Draw(gameTime);
+
+                spriteBatch.Apply();
+
+                base.Draw(gameTime);
+            }
         }
 
         private void DrawPlayers(SpriteBatchWrapper spriteBatch, GameTime gameTime)
@@ -522,7 +563,7 @@ namespace GameLab
             {
                 throw new InvalidOperationException("Invalid state transition to Lobby.");
             }
-
+            _selectedMapManager = LobbyMapManager;
             NextGameState = GameState.Lobby;
         }
 
@@ -582,7 +623,6 @@ namespace GameLab
             {
                 throw new InvalidOperationException("Invalid state transition to MainMenu.");
             }
-
             NextGameState = GameState.MainMenu;
         }
 

@@ -27,7 +27,7 @@ namespace GameLab
         {
         }
 
-        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags = true)
         {
             Texture2D texture = null;
             switch (Item)
@@ -47,7 +47,7 @@ namespace GameLab
                     );
             }
             base.Draw(spriteBatch, texture);
-            DrawPickupFlag(spriteBatch, gameTime);
+            if(drawFlags) DrawPickupFlag(spriteBatch, gameTime);
         }
 
         public void DrawPickupFlag(SpriteBatchWrapper spriteBatch, GameTime gameTime)

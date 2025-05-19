@@ -376,6 +376,27 @@ namespace GameLab
             AnimationManager.UpdateAnimations(gameTime);
         }
 
+        public void UpdateTitleScreen(GameTime gameTime)
+        {
+            _tiledMapRenderer.Update(gameTime);
+
+            // Update buildings
+            for (int i = 0; i < Map.GetLength(0); i++)
+            {
+                for (int j = 0; j < Map.GetLength(1); j++)
+                {
+                    Map[i, j].Update(gameTime);
+                }
+            }
+            
+            UpdateNPCs(gameTime);
+            //UpdatePowerups(gameTime);
+            //UpdateDropped(gameTime);
+            //IntroHighlightManager.Update(gameTime);
+            AnimationManager.GenerateMapAnimation(Map, gameTime);
+            AnimationManager.UpdateAnimations(gameTime);
+        }
+
         private void UpdateNPCs(GameTime gameTime)
         {
             // Update NPCs
@@ -488,7 +509,7 @@ namespace GameLab
             {
                 for (int j = 0; j < Map.GetLength(1); j++)
                 {
-                    Map[i, j].Draw(gameTime, SpriteBatch);
+                    Map[i, j].Draw(gameTime, SpriteBatch, drawFlags: _game.GameState != GameState.MainMenu && _game.GameState != GameState.Paused);
                 }
             }
 

@@ -4,6 +4,7 @@ using System.IO;
 using FontStashSharp;
 using Myra.Graphics2D;
 using Microsoft.Xna.Framework;
+using System;
 
 namespace GameLab
 {
@@ -59,11 +60,20 @@ namespace GameLab
             TutorialPowerup.Initialize();
         }
 
-        public void Draw()
+        public void Draw(GameTime gameTime)
         {
             if (Game.GameState == GameState.MainMenu)
-                MainMenu.Draw();
-            else if (Game.GameState == GameState.Paused && Game.PreviousGameState == GameState.InGame) {
+            {
+                float now = (float)gameTime.TotalGameTime.TotalSeconds;
+                if (now - Game.mainMenuStartTime < 5)
+                {
+                    Game.SpriteBatchWrapper.Begin();
+                    Game.SpriteBatchWrapper.Draw(Art.Splash, new Rectangle(0, 0, Game.CurrentMapManager.PixelWidth, Game.CurrentMapManager.PixelHeight), Color.White);
+                    Game.SpriteBatchWrapper.End();
+                }
+            }
+            else if (Game.GameState == GameState.Paused && Game.PreviousGameState == GameState.InGame)
+            {
                 GamePauseMenu.Draw();
                 _lobbyPause = false;
             }
@@ -90,13 +100,15 @@ namespace GameLab
 
         public void Update(GameTime gameTime)
         {
-            if (Game.GameState == GameState.MainMenu)
+            float now = (float)gameTime.TotalGameTime.TotalSeconds;
+            if (Game.GameState == GameState.MainMenu && now - Game.mainMenuStartTime > 5)
                 MainMenu.Update(gameTime);
             else if (Game.GameState == GameState.Paused && !_lobbyPause)
                 GamePauseMenu.Update(gameTime);
             else if (Game.GameState == GameState.Paused && _lobbyPause)
                 LobbyPauseMenu.Update(gameTime);
-            else if (Game.GameState == GameState.InGame) {
+            else if (Game.GameState == GameState.InGame)
+            {
                 Desktop.Root = null;
                 GameOver = null;
             }

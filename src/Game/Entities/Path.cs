@@ -15,7 +15,7 @@ namespace GameLab
         ) : base(game, squareX, squareY, width, height)
         { }
 
-        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags)
         {
             // Don't need to do anything because this is handled by the TiledMapRenderer
         }

@@ -66,7 +66,7 @@ namespace GameLab
             AnimatedSprite.Update(gameTime);
         }
 
-        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags = true)
         {
             //Draw ship
             base.DrawAnimated(spriteBatch, AnimatedSprite, layer: LayerManager.GetEntityLayer(new Vector2(SquareX, SquareY) * Constants.TileSize));   

@@ -22,7 +22,7 @@ namespace GameLab
         // Copy of the game object
         protected GameLabGame _game;
 
-        abstract public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch);
+        abstract public void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags = true);
         abstract public void Update(GameTime gameTime);
 
         // Add the building to the world (for physics)

@@ -151,7 +151,7 @@ namespace GameLab
             }
         }
 
-        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags = true)
         {
             // Draw item ready indicator
             if (_readyItem != null)
@@ -220,7 +220,7 @@ namespace GameLab
                     buildingMiddleX - allIndicatorsWidth / 2 + margin * (i + 1) + ItemFlag.Width * i,
                     screenPosition.Y - ItemFlag.Height * 0.75f
                 );
-                indicator.Draw(gameTime, spriteBatch, position);
+                if (drawFlags) indicator.Draw(gameTime, spriteBatch, position);
             }
 
 

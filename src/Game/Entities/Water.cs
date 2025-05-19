@@ -17,7 +17,7 @@ namespace GameLab
             this.Solid = true;
         }
 
-        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch)
+        public override void Draw(GameTime gameTime, SpriteBatchWrapper spriteBatch, bool drawFlags = true)
         {
             // Don't need to do anthign because this is handled by the TiledMapRenderer
         }
