@@ -1,6 +1,9 @@
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D;
 using Myra.Graphics2D.UI;
+using Myra.Graphics2D.Brushes;
+using Myra.Graphics2D.TextureAtlases;
+using System;
 
 namespace GameLab
 {
@@ -25,18 +28,33 @@ namespace GameLab
             {
                 Text = "Game Over",
                 Font = _ui.FontSystem.GetFont(150),
-                Padding = new Thickness(0, 0, 0, 150),
+                Padding = new Thickness(0, 30, 0, 20),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                TextColor = Color.Black
+                TextColor = TeamIndex == 0 ? Color.Black : Color.White
             };
             string teamWonText = "Team " + (TeamIndex == 0 ? "Dark" : "Light") + " has looted and left!";
             Label teamWonLabel = new()
             {
                 Text = teamWonText,
                 Font = _ui.FontSystem.GetFont(50),
+                Padding = new Thickness(UI.BUTTON_WIDTH / 2, 0, UI.BUTTON_WIDTH / 2, 60),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                TextColor = Color.Black
+                TextColor = TeamIndex == 0 ? Color.Black : Color.White
             };
+
+
+            VerticalStackPanel scrollPanel = new()
+            {
+                Width = teamWonLabel.Width,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Border = new SolidBrush(Color.Transparent),
+                BorderThickness = UI.BORDER_THICKNESS,
+                Margin = new Thickness(0, 0, 0, 100),
+            };
+
+            scrollPanel.Background = new TextureRegion(Art.MainMenuScroll);
+
 
             VerticalStackPanel centered = new()
             {
@@ -57,8 +75,10 @@ namespace GameLab
             );
             _buttons = new(_ui, buttons);
 
-            centered.Widgets.Add(gameOverLabel);
-            centered.Widgets.Add(teamWonLabel);
+            scrollPanel.Widgets.Add(gameOverLabel);
+            scrollPanel.Widgets.Add(teamWonLabel);
+
+            centered.Widgets.Add(scrollPanel);
             centered.Widgets.Add(_buttons.Widget);
 
             _panel = new()
