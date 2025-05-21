@@ -65,12 +65,24 @@ namespace GameLab
             if (Game.GameState == GameState.MainMenu)
             {
                 float now = (float)gameTime.TotalGameTime.TotalSeconds;
+                Rectangle splashScreenRect;
                 if (now - Game.mainMenuStartTime < Game.SplashScreenDuration)
                 {
-                    Game.SpriteBatchWrapper.Begin();
-                    Game.SpriteBatchWrapper.Draw(Art.Splash, new Rectangle(0, 0, Game.CurrentMapManager.PixelWidth, Game.CurrentMapManager.PixelHeight), Color.White);
-                    Game.SpriteBatchWrapper.End();
+                    splashScreenRect = new Rectangle(0, 0, Game.CurrentMapManager.PixelWidth, Game.CurrentMapManager.PixelHeight);
                 }
+                else
+                {
+                    int height = (int)(BUTTON_HEIGHT * 1.5f);
+                    int width = height * 3 / 2;
+                    // TODO: Figure out arbitrary offset
+                    int x = (Game.CurrentMapManager.PixelWidth - width) / 2 + 15;
+                    int y = (int)((Game.CurrentMapManager.PixelHeight - height - BUTTON_HEIGHT * 3.5) / 2);
+                    splashScreenRect = new Rectangle(x, y, width, height);
+                }
+
+                Game.SpriteBatchWrapper.Begin();
+                Game.SpriteBatchWrapper.Draw(Art.Splash, splashScreenRect, Color.White);
+                Game.SpriteBatchWrapper.End();
             }
             else if (Game.GameState == GameState.Paused && Game.PreviousGameState == GameState.InGame)
             {
