@@ -26,14 +26,16 @@ namespace GameLab
                 Text = "Game Over",
                 Font = _ui.FontSystem.GetFont(150),
                 Padding = new Thickness(0, 0, 0, 150),
-                HorizontalAlignment = HorizontalAlignment.Center
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextColor = Color.Black
             };
             string teamWonText = "Team " + (TeamIndex == 0 ? "Dark" : "Light") + " has looted and left!";
             Label teamWonLabel = new()
             {
                 Text = teamWonText,
                 Font = _ui.FontSystem.GetFont(50),
-                HorizontalAlignment = HorizontalAlignment.Center
+                HorizontalAlignment = HorizontalAlignment.Center,
+                TextColor = Color.Black
             };
 
             VerticalStackPanel centered = new()
