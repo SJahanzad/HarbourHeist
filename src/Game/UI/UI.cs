@@ -65,7 +65,7 @@ namespace GameLab
             if (Game.GameState == GameState.MainMenu)
             {
                 float now = (float)gameTime.TotalGameTime.TotalSeconds;
-                if (now - Game.mainMenuStartTime < 5)
+                if (now - Game.mainMenuStartTime < Game.SplashScreenDuration)
                 {
                     Game.SpriteBatchWrapper.Begin();
                     Game.SpriteBatchWrapper.Draw(Art.Splash, new Rectangle(0, 0, Game.CurrentMapManager.PixelWidth, Game.CurrentMapManager.PixelHeight), Color.White);
@@ -101,7 +101,7 @@ namespace GameLab
         public void Update(GameTime gameTime)
         {
             float now = (float)gameTime.TotalGameTime.TotalSeconds;
-            if (Game.GameState == GameState.MainMenu && now - Game.mainMenuStartTime > 5)
+            if (Game.GameState == GameState.MainMenu && now - Game.mainMenuStartTime > Game.SplashScreenDuration)
                 MainMenu.Update(gameTime);
             else if (Game.GameState == GameState.Paused && !_lobbyPause)
                 GamePauseMenu.Update(gameTime);

@@ -21,7 +21,7 @@ namespace GameLab
                 public float InventoryOpenDuration { get; set; }
                 public float RumbleDuration { get; set; }
                 public float LongRumbleDuration { get; set; }
-
+                public float SplashScreenDuration { get; set; }
                 public class ItemFlagConfig
                 {
                     public float AnimationSpeed { get; set; }

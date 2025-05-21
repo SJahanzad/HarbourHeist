@@ -121,6 +121,7 @@
     "inventoryOpenDuration": 1.0,
     "rumbleDuration": 0.1,
     "longRumbleDuration": 0.5,
+    "splashScreenDuration": 3.0,
     "itemFlag": {
       "animationSpeed": 5.0,
       "animationScale": 2.0,

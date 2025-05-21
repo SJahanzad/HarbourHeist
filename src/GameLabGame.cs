@@ -114,6 +114,8 @@ namespace GameLab
 
         public Effect CRTEffect;
 
+        public float SplashScreenDuration { get; private set; }
+
         public GameLabGame()
         {
             _graphics = new GraphicsDeviceManager(this) {
@@ -200,6 +202,9 @@ namespace GameLab
             Players[1] = new Player(PlayerIndex.Two, Team1, this, _graphics.GraphicsDevice, _rlMode);
             Players[2] = new Player(PlayerIndex.Three, Team0, this, _graphics.GraphicsDevice, _rlMode);
             Players[3] = new Player(PlayerIndex.Four, Team1, this, _graphics.GraphicsDevice, _rlMode);
+
+            // Set splash screen duration
+            SplashScreenDuration = config.UI.SplashScreenDuration;
 
             if(_rlMode) {
                 _rlServer = new RLServer(ConfigurationManager.GetConfig().RLServer.Port, new[] { Players[2], Players[3]});
