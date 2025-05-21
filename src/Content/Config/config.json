@@ -17,7 +17,8 @@
     "characters": {
       "runner": {
         "maxSpeed": 6.5,
-        "maxForce": 9
+        "maxForce": 9,
+        "stoppingTime": 0.005
       },
       "carrier": {
         "inventorySize": 4
