@@ -15,7 +15,7 @@ namespace GameLab
         public void Draw(SpriteBatchWrapper spriteBatch, GameTime gameTime)
         {
             int scrollLength = 0;
-            if (Game.GameState == GameState.InGame && Game.CurrentMapManager.Ship0 != null) {
+            if ((Game.GameState == GameState.InGame || Game.GameState == GameState.GameOver) && Game.CurrentMapManager.Ship0 != null) {
                 scrollLength = (Game.CurrentMapManager.Ship0.OrderList.Count+4) / 2;
             } else if (Game.GameState == GameState.Lobby || Game.GameState == GameState.TutorialLobby || scrollLength == 0) {
                 scrollLength = 1;
