@@ -724,11 +724,11 @@ namespace GameLab
                 // Handle dropping off
                 if (_playerInput.DropOffPressed())
                 {
-                    Item toDrop = Inventory[_inventoryIndex];
-                    bool droppedOff = ship.DropOff(gameTime, this, toDrop);
+                    int droppedOffOffset = ship.DropOff(gameTime, this, _inventoryIndex);
 
-                    if (droppedOff)
+                    if (droppedOffOffset > -1)
                     {
+                        _inventoryIndex = (droppedOffOffset + _inventoryIndex) % Inventory.Length;
                         RemoveSelectedItem();
                         SoundManager.PlayPirateSound();
                     }

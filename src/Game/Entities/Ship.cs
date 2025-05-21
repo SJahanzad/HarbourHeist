@@ -138,29 +138,43 @@ namespace GameLab
         /**
          * Drop off an item at the ship.
          */
-        public bool DropOff(GameTime gameTime, Player player, Item item)
+        public int DropOff(GameTime gameTime, Player player, int itemIndex)
         {   
             // Check if the player belongs to the same team as this ship.
             if (player.Team.TeamNumber != this.TeamIndex)
             {
-                return false;
+                return -1;
             }
 
-            // Check if the ship can store the item
-            if (!Storage.ContainsKey(item))
-            {
-                return false;
+            Item[] playerInventory = player.Inventory;
+            Item item;
+            int successfulDropOff = -1;
+            for (int i = 0; i < playerInventory.Length; i++) {
+                item = playerInventory[(itemIndex + i) % playerInventory.Length];
+                if (item == Item.None) {
+                    continue;
+                }
+
+                // Check if the ship can store the item
+                if (!Storage.ContainsKey(item))
+                {
+                    continue;
+                }
+                // Do not allow dropoff of items not on the orderlist or more than on the orderlist
+                if (deltaOrderList[item] <= 0) {
+                    continue;
+                }
+
+                player.Team.AddBagItem(item);
+                
+                // Workshop can store the item
+                Storage[item]++;
+                deltaOrderList[item]--;
+                successfulDropOff = i;
+                break;
             }
 
-            player.Team.AddBagItem(item);
-            
-            // TODO: do not allow dropoff of items not on the orderlist or more than on the orderlist
-            
-            // Workshop can store the item
-            Storage[item]++;
-            deltaOrderList[item]--;
-
-            return true;
+            return successfulDropOff;
         }
 
         public void SetOrderList(Dictionary<Item,int> newList)
