@@ -106,5 +106,17 @@ namespace GameLab
             }
             return false;
         }
+
+        public static bool SkipIntroPressed()
+        {
+            foreach (var input in _inputs)
+            {
+                if (input.SkipIntroPressed())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

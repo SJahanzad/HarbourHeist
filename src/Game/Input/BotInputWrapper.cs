@@ -161,5 +161,10 @@ namespace GameLab
         {
             return false;
         }
+
+        public bool SkipIntroPressed()
+        {
+            return false;
+        }
     }
 }

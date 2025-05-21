@@ -21,6 +21,7 @@ namespace GameLab
         private const Buttons MENU_RIGHT_KEY = Buttons.DPadRight;
         private const Buttons MENU_SELECT_KEY = Buttons.A;
         private const Buttons MENU_BACK_KEY = Buttons.Start;
+        private Buttons[] SKIP_INTRO_KEYS = {Buttons.Back, Buttons.Start, Buttons.A, Buttons.B};
 
         // State variables
         private GamePadState _currentState;
@@ -196,6 +197,16 @@ namespace GameLab
         public bool MenuRightPressed()
         {
             return IsButtonPressed(MENU_RIGHT_KEY);
+        }
+
+        public bool SkipIntroPressed()
+        {
+            foreach (Buttons key in SKIP_INTRO_KEYS)
+            {
+                if (IsButtonPressed(key))
+                    return true;
+            }
+            return false;
         }
     }
 }

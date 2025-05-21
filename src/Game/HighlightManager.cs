@@ -163,6 +163,13 @@ namespace GameLab
         {
             if (HighlightState == HighlightState.None) return;
 
+            if (AllPlayerInput.SkipIntroPressed()) {
+                HighlightState = HighlightState.None;
+                _currentIndex = 0;
+                _timer = 0;
+                return;
+            }
+
             _timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (HighlightState == HighlightState.Spotlights && _timer >= _highlightDuration)
             {

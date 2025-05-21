@@ -183,5 +183,10 @@ namespace GameLab
         {
             return IsButtonPressed(Keys.Right);
         }
+
+        public bool SkipIntroPressed()
+        {
+            return IsButtonPressed(Keys.Space) || IsButtonPressed(Keys.Enter);
+        }
     }
 }
