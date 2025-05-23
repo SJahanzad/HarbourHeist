@@ -1,0 +1,7 @@
+Game name: Harbor Heist
+
+Long description: 
+You are a member of an infamous pirate crew and you have heard rumours of great treasure near the island of Koh Gamui. Unfortunately, another crew has also caught wind of this and you are now in a race to get there first. However, no self-respecting pirate crew would sail off to bounty before doing a supply run. You decide to make a stop at Koh Gamui to steal the essential supplies, but your rival crew also just arrived there. Whoever finishes the supply run first is likely to be able to claim the treasure, so make haste!
+
+Short description:
+Race to complete a supply run before your rival pirate crew and be the first to sail off to great treasure!
